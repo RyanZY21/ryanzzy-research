@@ -13,12 +13,10 @@ import hashlib
 import http.server
 import json
 import os
-import re
 import shutil
 import tempfile
 import threading
 import unittest
-import urllib.parse
 
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 from playwright.sync_api import sync_playwright
@@ -26,6 +24,9 @@ from playwright.sync_api import sync_playwright
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RT2003 = "ryantey2003"
 PASSWORD = "test-Password-2026"
+# per-person passwords: "<slot id>-xxxx-xxxx-xxxx"; the slot wraps {k, n: name, x: last valid day}
+GUEST, GUEST_NAME = "tst2-abcd-efgh-jkmn", "测试访客"
+EXPIRED = "old2-abcd-efgh-jkmn"
 ITEMS = [
     {"id": "t-li", "title": "碳酸锂价格周评", "type": "price", "sector": "ess", "summary": "碳酸锂现货", "date": "2026-12-08", "region": ["中国"]},
     {"id": "t-sys", "title": "储能系统集成商出货", "type": "report", "sector": "ess", "summary": "PCS 与电池舱", "date": "2026-12-07", "region": ["欧洲"]},
@@ -62,6 +63,8 @@ def make_data(folder, page=False):
     kek = hashlib.pbkdf2_hmac("sha256", PASSWORD.encode(), salt, 600000, 32)
     key = {"generator": RT2003 + "-research-site", "v": 1, "kid": "testkid00001", "kdf": "PBKDF2-SHA256", "iter": 600000,
            "salt": b64(salt), "wrapIv": b64(wrap_iv), "wrapped": b64(AESGCM(kek).encrypt(wrap_iv, raw, None))}
+    if page:
+        key["slots"] = [guest_slot(GUEST, raw, GUEST_NAME, "2099-12-31"), guest_slot(EXPIRED, raw, "过期访客", "2020-01-01")]
     plain = json.dumps({"generator": RT2003 + "-research-site", "exported_at": "2026-12-10T00:00:00+00:00",
                         "count": len(ITEMS), "items": ITEMS}, ensure_ascii=False).encode()
     box = {"generator": RT2003 + "-research-site", "v": 1, "kid": key["kid"], "iv": b64(iv),
@@ -77,6 +80,15 @@ def make_data(folder, page=False):
             with open(os.path.join(folder, "data", "page_" + name + "_" + RT2003 + ".enc"), "w") as f:
                 json.dump({"generator": RT2003 + "-research-site", "v": 1, "kid": key["kid"], "iv": b64(piv),
                            "ct": b64(AESGCM(raw).encrypt(piv, gzip.compress(body.encode()), None))}, f)
+    return raw
+
+
+def guest_slot(password, raw, name, last_day):
+    """One person's slot, the way the library page writes it (build_site publishes id/salt/iv/w only)."""
+    salt, iv = os.urandom(16), os.urandom(12)
+    kek = hashlib.pbkdf2_hmac("sha256", password.encode(), salt, 600000, 32)
+    body = json.dumps({"k": b64(raw), "n": name, "x": last_day}, ensure_ascii=False).encode()
+    return {"id": password[:4], "salt": b64(salt), "iv": b64(iv), "w": b64(AESGCM(kek).encrypt(iv, body, None))}
 
 
 class QuietHandler(http.server.SimpleHTTPRequestHandler):
@@ -104,7 +116,7 @@ class SiteTest(unittest.TestCase):
             shutil.copy(os.path.join(ROOT, "index.html"), d)
         for d in (cls.tmp, cls.empty):
             shutil.copytree(os.path.join(ROOT, "assets"), os.path.join(d, "assets"))
-        make_data(cls.tmp, page=True)
+        cls.raw = make_data(cls.tmp, page=True)
         make_data(cls.nomap)
         cls.srv, cls.srv_empty, cls.srv_nomap = Server(cls.tmp), Server(cls.empty), Server(cls.nomap)
         cls.pw = sync_playwright().start()
@@ -125,9 +137,7 @@ class SiteTest(unittest.TestCase):
         p.on("pageerror", lambda e: p.errors.append(str(e)))
         return p
 
-    def unlock(self, p, password=PASSWORD, name="测试访客"):
-        if not p.input_value("#user"):
-            p.fill("#user", name)
+    def unlock(self, p, password=PASSWORD):
         p.fill("#pw", password)
         p.press("#pw", "Enter")
         p.wait_for_timeout(2500)
@@ -138,6 +148,47 @@ class SiteTest(unittest.TestCase):
         self.assertIn("密码不对", p.inner_text("#lockMsg"))
         self.assertFalse(p.is_visible("#app"))
         self.assertEqual(p.errors, [])
+
+    def test_guest_password(self):
+        p = self.page(); p.goto(self.srv.url)
+        self.unlock(p, "  TST2-abcd-efgh-jkmn ")  # spaces and capitals are forgiven
+        self.assertTrue(p.is_visible("#app"))
+        who = p.inner_text("#who")
+        self.assertIn(GUEST_NAME, who)
+        self.assertIn("2099-12-31", who)
+        self.assertEqual(p.errors, [])
+
+    def test_owner_has_no_visitor_label(self):
+        p = self.page(); p.goto(self.srv.url)
+        self.unlock(p)
+        self.assertTrue(p.is_visible("#app"))
+        self.assertFalse(p.is_visible("#who"))
+
+    def test_expired_and_stopped_guest_passwords(self):
+        p = self.page(); p.goto(self.srv.url)
+        self.unlock(p, EXPIRED)
+        self.assertIn("2020-01-01 到期", p.inner_text("#lockMsg"))
+        self.assertFalse(p.is_visible("#app"))
+        self.unlock(p, "gone-abcd-efgh-jkmn")  # right shape, slot no longer published
+        self.assertIn("已停用或到期", p.inner_text("#lockMsg"))
+        self.assertFalse(p.is_visible("#app"))
+        self.assertEqual(p.errors, [])
+
+    def test_remembered_guest(self):
+        k = b64(self.raw)
+        cases = ((GUEST[:4], "2099-12-31", True), ("zzzz", "", False), (EXPIRED[:4], "2020-01-01", False))
+        for slot, last_day, opens in cases:
+            p = self.page(); p.goto(self.srv.url)
+            p.evaluate("v => localStorage.setItem('rz2003-research-key', JSON.stringify(v))",
+                       {"kid": "testkid00001", "k": k, "s": slot, "n": "记住的访客", "x": last_day})
+            p.reload(); p.wait_for_timeout(1500)
+            self.assertEqual(p.is_visible("#app"), opens, slot)
+            if opens:
+                self.assertIn("记住的访客", p.inner_text("#who"))
+            else:  # stopped or run out: this device forgets the key too
+                self.assertIsNone(p.evaluate("localStorage.getItem('rz2003-research-key')"))
+            self.assertEqual(p.errors, [])
+            p.close()
 
     def test_unlock_and_storage_chain(self):
         p = self.page(); p.goto(self.srv.url)
@@ -277,35 +328,8 @@ class SiteTest(unittest.TestCase):
         p.click("#pwToggle")
         self.assertEqual(p.get_attribute("#pw", "type"), "password")
         self.assertFalse(p.is_visible("#capsMsg"))
-        p.fill("#pw", PASSWORD); p.press("#pw", "Enter"); p.wait_for_timeout(600)
-        self.assertIn("先填一个名字", p.inner_text("#lockMsg"))  # any name will do, but one is asked for
-        self.assertFalse(p.is_visible("#app"))
         self.unlock(p)
-        self.assertTrue(p.is_visible("#app"))
         self.assertEqual(p.get_attribute("#pw", "type"), "password")
-        self.assertEqual(p.errors, [])
-
-    def test_visit_log(self):
-        """The name is sent to the visit sheet on entry (password and remembered device); it never gates entry."""
-        log, hits = "https://visit-log.test/exec", []
-        with open(os.path.join(ROOT, "index.html"), encoding="utf-8") as f:
-            html = f.read()
-        self.assertEqual(html.count('const VISIT_LOG = "'), 1)
-        html = re.sub(r'const VISIT_LOG = "[^"]*";', 'const VISIT_LOG = "' + log + '";', html)
-        p = self.page()
-        p.route("**/index.html*", lambda r: r.fulfill(status=200, content_type="text/html; charset=utf-8", body=html))
-        p.route(log + "*", lambda r: (hits.append(urllib.parse.parse_qs(urllib.parse.urlparse(r.request.url).query)), r.fulfill(status=200, body="ok")))
-        p.goto(self.srv.url)
-        p.check("#remember")
-        self.unlock(p, name="  王五 ")
-        self.assertTrue(p.is_visible("#app"))
-        self.assertEqual([(h["u"][0], h["how"][0]) for h in hits], [("王五", "密码")])
-        p.reload(); p.wait_for_timeout(2000)
-        self.assertTrue(p.is_visible("#app"))
-        self.assertEqual([(h["u"][0], h["how"][0]) for h in hits][1:], [("王五", "记住的设备")])
-        self.assertEqual(hits[0]["src"], ["ryantey2003"])
-        p.click("#lockBtn"); p.wait_for_timeout(800)
-        self.assertEqual(p.evaluate("[localStorage.getItem('rz2003-research-key'), localStorage.getItem('rz2003-research-user')]"), [None, None])
         self.assertEqual(p.errors, [])
 
     def test_map_click_and_region_pages(self):

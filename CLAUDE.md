@@ -29,7 +29,8 @@
 
 ## 页面结构（2026-12-10 改版）
 
-- 登录页：左边深色介绍栏（标题、三项功能、淡色世界地图，只用公开的地图文件，不显示任何资料内容），右边「欢迎回来」：先填「你的名字」（随便填，不校验，不影响登录；只用来记录谁进来过），再填访问密码（显示/隐藏、大写锁定提示、在这台设备记住、解密中转圈）。
+- 登录页：左边深色介绍栏（标题、三项功能、淡色世界地图，只用公开的地图文件，不显示任何资料内容），右边「欢迎回来」密码框（显示/隐藏、大写锁定提示、在这台设备记住、解密中转圈）。
+- 访问密码一人一个：Ryan 用自己的主密码；别人要看，Ryan 在资料库页面「访问密码」里填名字生成一个（形如 `abcd-efgh-jkmn-pqrs`，默认 30 天），发给对方。访客登录后左下角显示「访客 名字 · 密码有效至 日期」。到期或被停用的密码登不进，记住过的设备也会被锁回登录页。没有登录记录和在线名单（要另接实时数据库，暂不做）。
 - 左侧目录（编号 01、02…）：首页、最近更新、问资料库（打开 claude.ai 上的资料库页面）；产业链（光伏、储能、储能拆解平台，加上 `NAV_NODES` 里单独列出的环节，现在是 AIDC，再到未归入环节）；国家与地区；资料类型。窄屏收成左上角菜单。
 - 顶栏：当前位置、搜索框（首页隐藏，用大搜索框）、「资料库主页 ↗」。右下角浮动按钮「问资料库」同样打开 claude.ai 资料库页面（`LIBRARY_URL`，只有 Ryan 的账号打得开）。
 - 首页：标题与大搜索框、常查词（`OFTEN` 里有结果的前 5 个）、世界地图、5 个数字（资料数、光伏相关、储能相关、国家与地区、近 7 天资料）、「光储从原料到终端」流程、最近更新。
@@ -48,11 +49,10 @@
 - **更新产业链核心数据**：改私有仓库 `site-pages/chain-knowledge_ryantey2003.json`。结构 `{updated, nodes: {"ess:cell": {head, mix: [{title, unit, parts: [{n, v}], q, src, asof}], facts: [{k, t, q, src, asof}]}}}`；`k` 是 占比/产量/产能/出货/价格/装机/需求/订单/企业/政策/判断；每条必须有原文摘录 `q`（来源条目里逐字存在）和来源条目 `src`。`mix` 最多 6 段，`unit` 为 `%` 且合计不足 100 时自动补「其他 / 未列出」。
 - **更新财报数据**：在私有仓库运行 `python3 tools/build_fin_ryantey2003.py <A股光伏财务情报平台 platform.html>`，会重写 `site-pages/fin-pv_ryantey2003.json`，下次同步加密上线。
 - **加一个独立页面**：在私有仓库 `site-pages/` 放 `<名字>_ryantey2003.html`，下次同步会加密成 `data/page_<名字>_ryantey2003.enc`；再在本仓库 `index.html` 的 `const PAGES` 加一项 `{n 显示名, chain 挂在哪条链后面, lead 一句说明}`。删掉 `site-pages/` 里的文件，下次同步会删掉对应的 `.enc`。
-- **进入记录**：登录成功（密码或记住的设备）后，`logVisit` 把名字、方式、电脑/手机用 GET 发到 `const VISIT_LOG`（Ryan 的 Google 表格上的 Apps Script 网页应用，脚本在私有仓库 `tools/visit_log_ryantey2003.gs`），表格「进入记录」页每次加一行。`VISIT_LOG` 为空就什么都不发。只发名字，不发密码和资料。勾了「记住」时名字存在本机 `rz2003-research-user`，按「锁定」一起清掉。
 - **本机预览**：`python3 -m http.server 8000`，然后打开 http://localhost:8000 ；用 Ryan 的网站密码登录，看到的是最近一次推上来的真实数据。
 
 ## 数据格式（与私有仓库 `tools/build_site_ryantey2003.py` 一致）
 
-- 钥匙文件：`{generator, v, kid, kdf: "PBKDF2-SHA256", iter, salt, wrapIv, wrapped}`，base64。
+- 钥匙文件：`{generator, v, kid, kdf: "PBKDF2-SHA256", iter, salt, wrapIv, wrapped, slots?}`，base64。`salt/wrapIv/wrapped` 是 Ryan 主密码包的原始钥匙。`slots` 是访客密码：`[{id, salt, iv, w}]`，`id` 是密码第一段（4 个字符，公开），`w` 用该访客密码（同样 PBKDF2 600,000 次）包着 `{k, n 名字, x 最后有效日 YYYY-MM-DD 或空}`。同步时已过期的不发布；停用一个访客会换新钥匙（`kid` 变），其余访客的密码不变。
 - 数据文件：`{generator, v, kid, iv, ct}`；解密后 gunzip，得到 `{generator, exported_at, count, items}`。
-- 「在这台设备记住」把原始钥匙存在浏览器 localStorage 的 `rz2003-research-key`，`kid` 变了自动作废。
+- 「在这台设备记住」把 `{kid, k, s 槽位 id 或 owner, n, x}` 存在浏览器 localStorage 的 `rz2003-research-key`；`kid` 变了、访客槽位不在了或过了 `x`，自动作废。

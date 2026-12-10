@@ -80,8 +80,6 @@ a{color:var(--blue)}
 .rz2003-lock .sub{margin:.45rem 0 2.1rem;color:var(--ink-3)}
 .rz2003-lock .lbl{display:block;margin:0 0 .5rem;font-size:.9rem;font-weight:500;color:var(--ink-2)}
 .rz2003-field{position:relative}
-.rz2003-lock .lbl-pw{margin-top:1.15rem}
-.rz2003-user input{padding-right:1rem;letter-spacing:normal}
 .rz2003-field input{width:100%;height:3.3rem;padding:0 4.9rem 0 2.95rem;border:1px solid var(--line);border-radius:10px;background:var(--bg);font-size:1.08rem;letter-spacing:.04em;transition:border-color .15s,box-shadow .15s,background .15s}
 .rz2003-field input:hover{border-color:#C5CBD3}
 .rz2003-field input:focus{outline:none;border-color:var(--accent);background:#fff;box-shadow:0 0 0 4px var(--accent-soft)}
@@ -137,6 +135,8 @@ a{color:var(--blue)}
 .rz2003-side-foot{margin-top:auto;padding:1rem .8rem 0;border-top:1px solid var(--line);font-size:.82rem;color:var(--ink-3);display:flex;flex-direction:column;gap:.6rem;align-items:flex-start}
 .rz2003-side-foot b{font-family:var(--f-num);color:var(--ink);font-size:.92rem}
 .rz2003-side-foot .rz2003-btn{min-height:36px;padding:.25rem .9rem;font-size:.85rem}
+.rz2003-who{color:var(--ink-2);line-height:1.5}
+.rz2003-who b{font-family:var(--f-body);font-size:.88rem}
 .rz2003-pane{min-width:0}
 .rz2003-bar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:1rem;min-height:5.2rem;padding:.9rem var(--rz2003-gut);background:rgba(255,255,255,.96);backdrop-filter:saturate(1.4) blur(8px);border-bottom:1px solid var(--line)}
 .rz2003-crumb{flex:1 1 auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.95rem;color:var(--ink-3)}
@@ -445,15 +445,11 @@ body[data-page=p] .rz2003-main{max-width:none;padding-bottom:2rem}
   <div class="rz2003-lock-art" id="lockArt" aria-hidden="true"></div>
 </section>
 <div class="rz2003-lock-pane">
-<form id="lockForm" autocomplete="on" novalidate data-ryantey2003="unlock-form">
+<form id="lockForm" autocomplete="on" data-ryantey2003="unlock-form">
   <h2>欢迎回来</h2>
-  <p class="sub">填上你的名字和访问密码，进入研究面板。</p>
-  <label class="lbl" for="user">你的名字</label>
-  <div class="rz2003-field rz2003-user" id="userField" data-ryantey2003="visitor-name">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M4.8 20.2c.9-3.6 3.8-5.7 7.2-5.7s6.3 2.1 7.2 5.7"/></svg>
-    <input id="user" type="text" name="username" autocomplete="username" required maxlength="40" autocapitalize="off" spellcheck="false" aria-describedby="lockMsg">
-  </div>
-  <label class="lbl lbl-pw" for="pw">访问密码</label>
+  <p class="sub">输入访问密码，进入研究面板。<br>没有密码，请找 Ryan 开通。</p>
+  <input type="text" name="username" value="ryanzzy-research" autocomplete="username" hidden>
+  <label class="lbl" for="pw">访问密码</label>
   <div class="rz2003-field" id="pwField">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>
     <input id="pw" type="password" autocomplete="current-password" required aria-describedby="lockMsg">
@@ -463,7 +459,7 @@ body[data-page=p] .rz2003-main{max-width:none;padding-bottom:2rem}
   <label class="remember"><input type="checkbox" id="remember"> 在这台设备记住 <small>（公用电脑不要勾）</small></label>
   <button class="rz2003-go" id="goBtn" type="submit"><span class="spin" aria-hidden="true"></span><span class="txt">进入研究面板</span><span class="arr" aria-hidden="true">→</span></button>
   <div class="msg" id="lockMsg" role="status"></div>
-  <div class="rz2003-lock-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4.5 6v5.5c0 4.5 3.2 8.3 7.5 9.5 4.3-1.2 7.5-5 7.5-9.5V6L12 3Z"/><path d="m8.8 12.2 2.2 2.2 4.3-4.4"/></svg><span>资料以 AES-256 加密存放。密码只在你的浏览器里用来解密，不会发送到任何服务器。名字不影响登录，只和进入时间一起记下，用来了解谁在用。</span></div>
+  <div class="rz2003-lock-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4.5 6v5.5c0 4.5 3.2 8.3 7.5 9.5 4.3-1.2 7.5-5 7.5-9.5V6L12 3Z"/><path d="m8.8 12.2 2.2 2.2 4.3-4.4"/></svg><span>资料以 AES-256 加密存放。密码只在你的浏览器里用来解密，不会发送到任何服务器。</span></div>
 </form>
 </div>
 </div>
@@ -472,7 +468,7 @@ body[data-page=p] .rz2003-main{max-width:none;padding-bottom:2rem}
 <aside class="rz2003-side" id="side" data-ryantey2003="sidebar">
   <a class="rz2003-logo" href="#/" data-ryantey2003="home"><span class="rz2003-tile" aria-hidden="true"><span><sup>14</sup>Si</span><span><sup>3</sup>Li</span></span><span class="rz2003-name"><b>光储·硅/锂研究</b><small>RYANZZY · PV &amp; ESS</small></span></a>
   <nav class="rz2003-nav" id="nav" aria-label="目录" data-ryantey2003="nav"></nav>
-  <div class="rz2003-side-foot"><div id="stats"></div><div id="synced"></div><button class="rz2003-btn" id="lockBtn" type="button">锁定</button></div>
+  <div class="rz2003-side-foot"><div class="rz2003-who" id="who" hidden data-ryantey2003="visitor"></div><div id="stats"></div><div id="synced"></div><button class="rz2003-btn" id="lockBtn" type="button">锁定</button></div>
 </aside>
 <div class="rz2003-scrim" id="scrim" hidden></div>
 <div class="rz2003-pane">
@@ -492,10 +488,10 @@ body[data-page=p] .rz2003-main{max-width:none;padding-bottom:2rem}
 const RYANTEY2003 = "ryantey2003";
 const FILES = {key: "data/key_" + RYANTEY2003 + ".json", data: "data/library_" + RYANTEY2003 + ".enc", map: "assets/world_" + RYANTEY2003 + ".json"};
 const STORE = "rz2003-research-key";
-const USER = "rz2003-research-user";  // the visitor's name, kept on this device only when "remember" is ticked
-// who came in: the name, how (password or a remembered device) and phone/computer go to Ryan's visit sheet
-// (a Google Apps Script web app, ryantey2003). The name never gates entry; empty = record nothing.
-const VISIT_LOG = "";
+// per-person passwords (ryantey2003): "abcd-efgh-jkmn-pqrs", the first group names the person's slot in the key file;
+// the slot wraps {k, n: name, x: last valid day}. Ryan's own password opens the main slot (salt / wrapIv / wrapped).
+const GUEST_RE = /^([a-z2-9]{4})-[a-z2-9]{4}-[a-z2-9]{4}-[a-z2-9]{4}$/;
+const today = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
 // ryantey2003 · the library's own page on claude.ai; the link opens only for Ryan's account
 const LIBRARY_URL = "https://claude.ai/artifact/MQZrCy3JbyXMcKXL5DMfA6";
 const TYPES = {meeting:{n:"会议小结",c:"#A8302C"}, report:{n:"研究报告",c:"#1E5FB3"}, note:{n:"知识条目",c:"#2C2C2C"}, policy:{n:"政策",c:"#B7791F"},
@@ -587,26 +583,39 @@ async function openPage(key){
   S.pages.set(key, html);
   return html;
 }
+async function openWrap(password, salt, iter, iv, w){
+  try { return new Uint8Array(await crypto.subtle.decrypt({name: "AES-GCM", iv: b64d(iv)}, await kek(password, {salt, iter}), b64d(w))); } catch (e) { return null; }
+}
+const fail = (why, x) => { const err = new Error(why); err[why] = x || true; return err; };
 async function unlockWithPassword(password, remember){
   const key = await fetchJson(FILES.key);
-  let raw;
-  try { raw = new Uint8Array(await crypto.subtle.decrypt({name: "AES-GCM", iv: b64d(key.wrapIv)}, await kek(password, key), b64d(key.wrapped))); }
-  catch (e) { const err = new Error("bad"); err.bad = true; throw err; }
+  const g = password.replace(/\s+/g, "").toLowerCase().match(GUEST_RE);
+  const slot = g && arr(key.slots).find(s => s.id === g[1]);
+  let raw = null, who = null;
+  if (slot) {
+    const p = await openWrap(g[0], slot.salt, key.iter, slot.iv, slot.w);
+    let m = null; try { m = p && JSON.parse(new TextDecoder().decode(p)); } catch (e) {}
+    if (m && typeof m.k === "string") {
+      if (m.x && m.x < today()) throw fail("expired", m.x);
+      raw = b64d(m.k); who = {s: slot.id, n: String(m.n || ""), x: String(m.x || "")};
+    }
+  }
+  if (!raw && (raw = await openWrap(password, key.salt, key.iter, key.wrapIv, key.wrapped))) who = {s: "owner", n: "", x: ""};
+  if (!raw) throw fail(g && !slot ? "gone" : "bad");
   const data = await openData(raw);
-  if (remember) { try { localStorage.setItem(STORE, JSON.stringify({kid: key.kid, k: b64e(raw)})); } catch (e) {} }
+  S.who = who;
+  if (remember) { try { localStorage.setItem(STORE, JSON.stringify({kid: key.kid, k: b64e(raw), s: who.s, n: who.n, x: who.x})); } catch (e) {} }
   return data;
 }
 async function unlockRemembered(){
   let saved = null; try { saved = JSON.parse(localStorage.getItem(STORE) || "null"); } catch (e) {}
   if (!saved || !saved.k) return null;
   const key = await fetchJson(FILES.key);
-  if (key.kid !== saved.kid) { try { localStorage.removeItem(STORE); } catch (e) {} return null; }
-  try { return await openData(b64d(saved.k)); } catch (e) { try { localStorage.removeItem(STORE); } catch (e2) {} return null; }
-}
-function logVisit(name, how){
-  if (!VISIT_LOG) return;
-  const q = new URLSearchParams({u: (name || "未填名字").slice(0, 40), how, d: matchMedia("(max-width: 860px)").matches ? "手机" : "电脑", src: "ryantey2003", t: String(Date.now())});
-  try { fetch(VISIT_LOG + "?" + q, {mode: "no-cors", cache: "no-store", keepalive: true, credentials: "omit", referrerPolicy: "no-referrer"}).catch(() => {}); } catch (e) {}
+  const forget = () => { try { localStorage.removeItem(STORE); } catch (e) {} return null; };
+  if (key.kid !== saved.kid) return forget();
+  // a person's password that was stopped (slot gone) or has run out no longer opens this device either
+  if (saved.s && saved.s !== "owner" && (!arr(key.slots).some(s => s.id === saved.s) || (saved.x && saved.x < today()))) return forget();
+  try { const data = await openData(b64d(saved.k)); S.who = {s: saved.s || "owner", n: saved.n || "", x: saved.x || ""}; return data; } catch (e) { return forget(); }
 }
 let mapP = null;  // fetched once: the lock screen draws it as a backdrop, the home panel colours it
 function loadMap(){ return mapP || (mapP = fetch(FILES.map).then(r => r.ok ? r.json() : null).catch(() => null)); }
@@ -1100,12 +1109,15 @@ window.addEventListener("hashchange", route);
 $("menuBtn").addEventListener("click", () => menu(!document.body.classList.contains("rz2003-menu-open")));
 $("scrim").addEventListener("click", () => menu(false));
 document.addEventListener("keydown", ev => { if (ev.key === "Escape") menu(false); });
-$("lockBtn").addEventListener("click", () => { try { localStorage.removeItem(STORE); localStorage.removeItem(USER); } catch (e) {} location.hash = ""; location.reload(); });
+$("lockBtn").addEventListener("click", () => { try { localStorage.removeItem(STORE); } catch (e) {} location.hash = ""; location.reload(); });
 $("libLink").href = $("ask").href = LIBRARY_URL;
 
 async function enter(payload){
   load(payload); geoIndex(await loadMap()); await Promise.all([loadKnow(), loadFin()]);
   $("nav").innerHTML = navHtml();
+  const w = S.who && S.who.s !== "owner" ? S.who : null;
+  $("who").hidden = !w;
+  if (w) $("who").innerHTML = "访客 <b>" + esc(w.n || "未署名") + "</b>" + (w.x ? "<br>密码有效至 " + esc(w.x) : "");
   $("lock").hidden = true; $("app").hidden = false; route();
 }
 /* ---------- lock screen ---------- */
@@ -1115,17 +1127,10 @@ $("pwToggle").addEventListener("click", () => { showPw($("pw").type === "passwor
 for (const t of ["keydown", "keyup"]) $("pw").addEventListener(t, ev => { if (ev.getModifierState) $("capsMsg").hidden = !ev.getModifierState("CapsLock"); });
 $("pw").addEventListener("input", () => { delete $("pwField").dataset.bad; });
 $("lockForm").addEventListener("submit", async ev => {
-  ev.preventDefault();
-  const name = $("user").value.trim(), pw = $("pw").value, msg = $("lockMsg");
-  if (!name) { msg.className = "msg"; msg.textContent = "先填一个名字，随便填，不影响登录。"; $("user").focus(); return; }
-  if (!pw) { $("pw").focus(); return; }
-  msg.className = "msg busy"; msg.textContent = ""; busy(true);
-  try {
-    const data = await unlockWithPassword(pw, $("remember").checked);
-    try { if ($("remember").checked) localStorage.setItem(USER, name); else localStorage.removeItem(USER); } catch (e) {}
-    logVisit(name, "密码"); $("pw").value = ""; showPw(false); await enter(data);
-  }
-  catch (e) { msg.className = "msg"; msg.textContent = e.bad ? "密码不对，请再试一次。" : "资料读取失败，请稍后刷新重试。"; $("pwField").dataset.bad = "1"; $("pw").select(); }
+  ev.preventDefault(); const pw = $("pw").value; if (!pw) { $("pw").focus(); return; }
+  const msg = $("lockMsg"); msg.className = "msg busy"; msg.textContent = ""; busy(true);
+  try { const data = await unlockWithPassword(pw, $("remember").checked); $("pw").value = ""; showPw(false); await enter(data); }
+  catch (e) { msg.className = "msg"; msg.textContent = e.bad ? "密码不对，请再试一次。" : e.expired ? "这个密码已在 " + e.expired + " 到期，请找 Ryan 重新开通。" : e.gone ? "这个密码已停用或到期，请找 Ryan 重新开通。" : "资料读取失败，请稍后刷新重试。"; $("pwField").dataset.bad = "1"; $("pw").select(); }
   finally { busy(false); }
 });
 // backdrop for the brand panel: the public country outlines only, China picked out; nothing from the encrypted library
@@ -1136,9 +1141,9 @@ loadMap().then(m => {
 });
 (async () => {
   if (!window.crypto || !crypto.subtle || typeof DecompressionStream === "undefined") { $("lockMsg").textContent = "这个浏览器太旧，打不开加密资料，请换用新版 Chrome、Safari 或 Edge。"; return; }
-  try { const data = await unlockRemembered(); if (data) { let n = ""; try { n = localStorage.getItem(USER) || ""; } catch (e) {} logVisit(n, "记住的设备"); await enter(data); return; } } catch (e) {}
+  try { const data = await unlockRemembered(); if (data) { await enter(data); return; } } catch (e) {}
   try { const r = await fetch("data/key_ryantey2003.json?t=" + Date.now(), {method: "HEAD", cache: "no-store"}); if (r.status === 404) { $("lockMsg").className = "msg busy"; $("lockMsg").textContent = "资料还没上传：在资料库里设好网站密码后，下一次同步就会出现。"; } } catch (e) {}
-  $("user").value ? $("pw").focus() : $("user").focus();
+  $("pw").focus();
 })();
 }
 </script>
