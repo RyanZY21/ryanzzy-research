@@ -684,7 +684,12 @@ const REGIONS = {东南亚:SEA, 南亚:SAS, 东亚:EAS, 中亚:CAS, 大洋洲:OC
 const NAV_NODES = ["ess:aidc"];
 /* ryantey2003 · whole pages stored encrypted in data/page_<key>_ryantey2003.enc with the same data key; opened at #/p/<key>.
    chain / node = where they belong: linked from that chain's page and that node's page (not a line of their own in the directory). */
-const PAGES = {"storage-teardown": {n: "储能拆解平台", chain: "ess", node: "ess:system",
+const PAGES = {
+  "trade-flow": {n: "光伏贸易流向", chain: "pv", node: "pv:trade",
+    lead: "2026 年 1—7 月电池片、组件进出口：流向地图、桑基图、国家排名、月度贸易量和双边明细，可按 GW、吨、美元切换。"},
+  "pv-projects": {n: "光伏终端项目库", chain: "pv", node: "pv:install",
+    lead: "全球约 9.6 万个光伏项目单元的地图与项目表、分布式国家汇总；欧盟 NZIA 政策场景测算；382 条全球光伏政策（截至 2026-07-31）。"},
+  "storage-teardown": {n: "储能拆解平台", chain: "ess", node: "ess:system",
   lead: "从 5.016 MWh 储能舱一层层拆到电池簇、电池包、314Ah 电芯，再到原料 → 关键材料 → 电芯部件的产业链；点部件看参数、代表企业和关联金属。"}};
 const OFTEN = ["TOPCon", "碳酸锂", "组件 FOB", "AIDC", "储能招标", "印度", "多晶硅", "容量电价", "户储", "美国", "电芯"];
 
