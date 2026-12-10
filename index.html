@@ -455,7 +455,7 @@ $("lockForm").addEventListener("submit", async ev => {
 (async () => {
   if (!window.crypto || !crypto.subtle || typeof DecompressionStream === "undefined") { $("lockMsg").textContent = "这个浏览器太旧，打不开加密资料，请换用新版 Chrome、Safari 或 Edge。"; return; }
   try { const data = await unlockRemembered(); if (data) { enter(data); return; } } catch (e) {}
-  try { const r = await fetch("data/key_ryantey2003.json?t=" + Date.now(), {method: "HEAD", cache: "no-store"}); if (r.status === 404) { $("lockMsg").className = "msg busy"; $("lockMsg").textContent = "资料还没上传：在资料库桌面应用设好密码后，下一次同步就会出现。"; } } catch (e) {}
+  try { const r = await fetch("data/key_ryantey2003.json?t=" + Date.now(), {method: "HEAD", cache: "no-store"}); if (r.status === 404) { $("lockMsg").className = "msg busy"; $("lockMsg").textContent = "资料还没上传：在资料库里设好网站密码后，下一次同步就会出现。"; } } catch (e) {}
   $("pw").focus();
 })();
 }
