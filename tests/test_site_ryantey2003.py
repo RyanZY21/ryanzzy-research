@@ -38,8 +38,11 @@ def b64(x):
     return base64.b64encode(x).decode()
 
 
-def make_data(folder):
-    """Write data/ in the same format as tools/build_site_ryantey2003.py, with PASSWORD."""
+PAGE_HTML = "<!DOCTYPE html><title>t</title><p id=m>拆解台测试页</p><script>document.getElementById('m').textContent += ' ok'</script>"
+
+
+def make_data(folder, page=False):
+    """Write data/ in the same format as tools/build_site_ryantey2003.py, with PASSWORD (and a whole page when page=True)."""
     raw, salt, wrap_iv, iv = os.urandom(32), os.urandom(16), os.urandom(12), os.urandom(12)
     kek = hashlib.pbkdf2_hmac("sha256", PASSWORD.encode(), salt, 600000, 32)
     key = {"generator": RT2003 + "-research-site", "v": 1, "kid": "testkid00001", "kdf": "PBKDF2-SHA256", "iter": 600000,
@@ -53,6 +56,11 @@ def make_data(folder):
         json.dump(key, f)
     with open(os.path.join(folder, "data", "library_" + RT2003 + ".enc"), "w") as f:
         json.dump(box, f)
+    if page:
+        piv = os.urandom(12)
+        with open(os.path.join(folder, "data", "page_storage-teardown_" + RT2003 + ".enc"), "w") as f:
+            json.dump({"generator": RT2003 + "-research-site", "v": 1, "kid": key["kid"], "iv": b64(piv),
+                       "ct": b64(AESGCM(raw).encrypt(piv, gzip.compress(PAGE_HTML.encode()), None))}, f)
 
 
 class QuietHandler(http.server.SimpleHTTPRequestHandler):
@@ -80,7 +88,7 @@ class SiteTest(unittest.TestCase):
             shutil.copy(os.path.join(ROOT, "index.html"), d)
         for d in (cls.tmp, cls.empty):
             shutil.copytree(os.path.join(ROOT, "assets"), os.path.join(d, "assets"))
-        make_data(cls.tmp)
+        make_data(cls.tmp, page=True)
         make_data(cls.nomap)
         cls.srv, cls.srv_empty, cls.srv_nomap = Server(cls.tmp), Server(cls.empty), Server(cls.nomap)
         cls.pw = sync_playwright().start()
@@ -173,6 +181,29 @@ class SiteTest(unittest.TestCase):
         self.assertEqual(p.get_attribute('#nav a[aria-current="page"]', "href"), "#/c/ess")
         self.assertEqual(p.errors, [])
 
+    def test_teardown_platform_page(self):
+        p = self.page(); p.goto(self.srv.url)
+        self.unlock(p)
+        nav = p.inner_text("#nav")
+        i_ess, i_td, i_aidc = nav.find("储能产业链"), nav.find("储能拆解平台"), nav.find("AIDC")
+        self.assertTrue(0 <= i_ess < i_td < i_aidc, nav)
+        self.assertEqual(p.get_attribute(".rz2003-flowbox .hd a", "href"), "#/p/storage-teardown")
+        p.click('#nav a[href="#/p/storage-teardown"]'); p.wait_for_timeout(800)
+        self.assertEqual(p.get_attribute('#nav a[aria-current="page"]', "href"), "#/p/storage-teardown")
+        self.assertIn("allow-scripts", p.get_attribute("#pageFrame iframe", "sandbox"))
+        self.assertNotIn("allow-same-origin", p.get_attribute("#pageFrame iframe", "sandbox"))
+        self.assertEqual(p.frame_locator("#pageFrame iframe").locator("#m").inner_text(), "拆解台测试页 ok")
+        with p.context.expect_page() as info:  # 新窗口打开：同样放在沙盒里
+            p.click("#pageOpen")
+        w = info.value; w.wait_for_load_state()
+        self.assertNotIn("allow-same-origin", w.get_attribute("iframe", "sandbox"))
+        self.assertEqual(w.frame_locator("iframe").locator("#m").inner_text(), "拆解台测试页 ok")
+        self.assertEqual(w.evaluate("document.title"), "储能拆解平台")
+        w.close()
+        p.goto(self.srv.url + "#/c/ess"); p.wait_for_timeout(400)
+        self.assertIn("储能拆解平台", p.inner_text(".rz2003-pagecard"))
+        self.assertEqual(p.errors, [])
+
     def test_map_click_and_region_pages(self):
         p = self.page(); p.goto(self.srv.url)
         self.unlock(p)
@@ -204,6 +235,8 @@ class SiteTest(unittest.TestCase):
         self.unlock(p)
         self.assertTrue(p.is_visible("#app"))
         self.assertIn("地图文件没读到", p.inner_text("#view"))
+        p.goto(self.srv_nomap.url + "#/p/storage-teardown"); p.wait_for_timeout(600)
+        self.assertIn("还没加密上传", p.inner_text("#view"))
         p.goto(self.srv_nomap.url + "#/g/中国"); p.wait_for_timeout(400)
         self.assertIn("碳酸锂价格周评", p.inner_text("#view"))
 

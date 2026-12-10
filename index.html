@@ -171,6 +171,14 @@ body[data-page=home] #topSearch{display:none}
 .rz2003-row.empty .nd{background:transparent}
 .rz2003-row.empty .nd em{color:var(--ink-3)}
 .rz2003-note{margin:-.4rem 0 1.1rem;color:var(--ink-2);font-size:.95rem}
+.rz2003-pagecard{display:flex;flex-direction:column;gap:.2rem;margin:0 0 1.2rem;padding:1rem 1.2rem;border:1px solid var(--line);border-left:3px solid var(--blue);background:#fff;text-decoration:none;color:var(--ink)}
+.rz2003-pagecard b{color:var(--blue);font-size:1.05rem}
+.rz2003-pagecard span{color:var(--ink-2);font-size:.92rem}
+.rz2003-pagecard:hover{border-color:var(--blue)}
+.rz2003-frame{border:1px solid var(--line);background:var(--bg);height:max(36rem,calc(100vh - 15rem))}
+.rz2003-frame iframe{display:block;width:100%;height:100%;border:0;background:#fff}
+.rz2003-frame-msg{padding:3rem 1rem;text-align:center;color:var(--ink-2)}
+body[data-page=p] .rz2003-main{max-width:none;padding-bottom:2rem}
 .rz2003-geo{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,26rem),1fr));gap:1.2rem;margin-top:1.6rem}
 .rz2003-geo h3{margin:0 0 .5rem;font-size:1.05rem}
 .rz2003-geo td a{color:var(--ink);text-decoration:none}
@@ -380,6 +388,10 @@ const REGIONS = {东南亚:SEA, 南亚:SAS, 东亚:EAS, 中亚:CAS, 大洋洲:OC
   中东北非:[...ME, ...NAF], 中东非:[...ME, ...AFR], 中东与非洲:[...ME, ...AFR], 拉美:LATAM, 拉丁美洲:LATAM, 北美:NAM, 美洲:[...NAM, ...LATAM]};
 // ryantey2003 · single chain nodes that also get their own line in the directory, after the chains (label = the node name)
 const NAV_NODES = ["ess:aidc"];
+/* ryantey2003 · whole pages stored encrypted in data/page_<key>_ryantey2003.enc with the same data key; opened at #/p/<key>.
+   chain = the value chain they belong to (listed under it in the directory and linked from its page). */
+const PAGES = {"storage-teardown": {n: "储能拆解平台", chain: "ess",
+  lead: "从 5.016 MWh 储能舱一层层拆到电池簇、电池包、314Ah 电芯，再到原料 → 关键材料 → 电芯部件的产业链；点部件看参数、代表企业和关联金属。"}};
 const OFTEN = ["TOPCon", "碳酸锂", "组件 FOB", "AIDC", "储能招标", "印度", "多晶硅", "容量电价", "户储", "美国", "电芯"];
 
 const $ = id => document.getElementById(id);
@@ -387,7 +399,7 @@ const esc = v => String(v == null ? "" : v).replace(/[&<>"']/g, c => ({"&":"&amp
 const safeUrl = u => typeof u === "string" && /^https:\/\//.test(u) ? u : "";
 const arr = v => Array.isArray(v) ? v : [];
 const typeOf = k => TYPES[k] || {n: k || "未分类", c: "#94A3B8"};
-const S = {items: [], byId: new Map(), exportedAt: "", q: "", geo: null, names: new Map(), cname: new Map(), a2: new Map(), byC: new Map(), byL: new Map(), keys: new Set()};
+const S = {items: [], byId: new Map(), exportedAt: "", q: "", dataKey: null, kid: "", pages: new Map(), geo: null, names: new Map(), cname: new Map(), a2: new Map(), byC: new Map(), byL: new Map(), keys: new Set()};
 
 /* ---------- crypto: PBKDF2-SHA256 → key-encryption key → AES-GCM data key ---------- */
 const b64d = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
@@ -397,12 +409,26 @@ async function kek(password, key){
   const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(password), "PBKDF2", false, ["deriveKey"]);
   return crypto.subtle.deriveKey({name: "PBKDF2", salt: b64d(key.salt), iterations: key.iter, hash: "SHA-256"}, base, {name: "AES-GCM", length: 256}, false, ["decrypt"]);
 }
+async function unseal(k, box){
+  const plain = await crypto.subtle.decrypt({name: "AES-GCM", iv: b64d(box.iv)}, k, b64d(box.ct));
+  return new Response(new Blob([plain]).stream().pipeThrough(new DecompressionStream("gzip"))).text();
+}
 async function openData(rawKey){
   const k = await crypto.subtle.importKey("raw", rawKey, "AES-GCM", false, ["decrypt"]);
   const box = await fetchJson(FILES.data);
-  const plain = await crypto.subtle.decrypt({name: "AES-GCM", iv: b64d(box.iv)}, k, b64d(box.ct));
-  const stream = new Blob([plain]).stream().pipeThrough(new DecompressionStream("gzip"));
-  return JSON.parse(await new Response(stream).text());
+  const data = JSON.parse(await unseal(k, box));
+  S.dataKey = k; S.kid = box.kid || "";
+  return data;
+}
+// a whole page (see PAGES): decrypted once per visit, kept in memory only
+async function openPage(key){
+  if (S.pages.has(key)) return S.pages.get(key);
+  let box;
+  try { box = await fetchJson("data/page_" + key + "_" + RYANTEY2003 + ".enc"); } catch (e) { throw new Error("missing"); }
+  if (!S.dataKey || (box.kid && S.kid && box.kid !== S.kid)) throw new Error("stale");
+  const html = await unseal(S.dataKey, box);
+  S.pages.set(key, html);
+  return html;
 }
 async function unlockWithPassword(password, remember){
   const key = await fetchJson(FILES.key);
@@ -558,7 +584,7 @@ function navHtml(){
   const ext = (href, label) => '<a href="' + esc(href) + '" target="_blank" rel="noopener noreferrer"><em>' + String(++i).padStart(2, "0") + "</em><span>" + esc(label) + " ↗</span></a>";
   const other = S.items.filter(x => !x._n.length).length, cn = inCountry("CHN").length;
   let h = link("#/", "资料库首页") + link("#/r", "最近更新") + ext(LIBRARY_URL, "问资料库（Claude）");
-  h += "<h4>产业链</h4>" + CHAINS.map(ch => link("#/c/" + ch.k, ch.n, inChain(ch.k).length)).join("") +
+  h += "<h4>产业链</h4>" + CHAINS.map(ch => link("#/c/" + ch.k, ch.n, inChain(ch.k).length) + Object.entries(PAGES).filter(([, pg]) => pg.chain === ch.k).map(([key, pg]) => link("#/p/" + key, pg.n)).join("")).join("") +
     NAV_NODES.map(key => { const {nd} = nodeOf(key); return nd ? link("#/n/" + key, nd.n, S.items.filter(x => x._n.includes(key)).length) : ""; }).join("") +
     (other ? link("#/n/other", "未归入环节", other) : "");
   h += "<h4>国家与地区</h4>" + link("#/g", "国家与地区", S.keys.size) + (cn ? link("#/g/CHN", "中国", cn) : "") + link("#/g/@overseas", "海外市场", overseas().length) + link("#/g/@none", "未标地区", S.items.filter(x => !arr(x.region).length).length);
@@ -647,7 +673,7 @@ function home(){
     '</div><figure class="rz2003-map">' + mapHtml() + legendHtml() + "</figure></section>";
   h += '<section class="rz2003-kpis" aria-label="资料概况">' + [[N, "份资料", "#/a"], [pv, "光伏相关", "#/s/pv"], [ess, "储能相关", "#/s/ess"], [G, "国家与地区", "#/g"], [recent7, "近 7 天资料", "#/w"]]
     .map(([v, l, href]) => '<a class="rz2003-kpi" href="' + href + '"><b>' + v.toLocaleString("en-US") + "</b><span>" + l + " ↗</span></a>").join("") + "</section>";
-  h += '<section class="rz2003-flowbox" data-ryantey2003="flow"><div class="hd"><h2>光储从原料到终端</h2><a href="#/c/ess">储能产业链全景 →</a></div>' + CHAINS.map(lane).join("") + "</section>";
+  h += '<section class="rz2003-flowbox" data-ryantey2003="flow"><div class="hd"><h2>光储从原料到终端</h2><a href="#/p/storage-teardown">储能拆解平台 →</a></div>' + CHAINS.map(lane).join("") + "</section>";
   const rec = S.items.slice().sort(byDate).slice(0, 10);
   h += '<div class="rz2003-sec"><h2>最近更新</h2><a class="more" href="#/r">全部 →</a></div><ul class="rz2003-recent">' + rec.map(x => '<li><a href="#/e/' + encodeURIComponent(x.id) + '"><time>' + esc(dateKey(x).slice(0, 10)) + "</time><span>" + esc(x.title) + "</span>" + badge(x) + "</a></li>").join("") + "</ul>";
   return h;
@@ -708,8 +734,14 @@ function route(){
   else if (kind === "n") { const {ch, nd} = nodeOf(arg); h = listView(nodeLabel(arg), S.items.filter(x => x._n.includes(arg)), filterType, nd ? nd.up + " → " + nd.n + " → " + nd.down : "");
     if (ch) { crumb = [[ch.n, "#/c/" + ch.k], [nd ? nd.n : arg]]; nav = NAV_NODES.includes(arg) ? "#/n/" + arg : "#/c/" + ch.k; } }
   else if (kind === "c" && CHAINS.some(z => z.k === arg)) { const ch = CHAINS.find(z => z.k === arg), list = inChain(ch.k);
-    h = '<div class="rz2003-head"><h1>' + esc(ch.n) + '</h1><span class="count">' + list.length + ' 份</span></div><p class="rz2003-note">' + esc(ch.lead) + '</p><section class="rz2003-flowbox">' + lane(ch) + "</section>" + listBody(list, filterType);
+    h = '<div class="rz2003-head"><h1>' + esc(ch.n) + '</h1><span class="count">' + list.length + ' 份</span></div><p class="rz2003-note">' + esc(ch.lead) + "</p>" +
+      Object.entries(PAGES).filter(([, pg]) => pg.chain === ch.k).map(([key, pg]) => '<a class="rz2003-pagecard" href="#/p/' + key + '"><b>' + esc(pg.n) + " →</b><span>" + esc(pg.lead) + "</span></a>").join("") +
+      '<section class="rz2003-flowbox">' + lane(ch) + "</section>" + listBody(list, filterType);
     crumb = [[ch.n]]; nav = "#/c/" + ch.k; }
+  else if (kind === "p" && PAGES[arg]) { const pg = PAGES[arg], ch = CHAINS.find(z => z.k === pg.chain);
+    h = '<div class="rz2003-head"><h1>' + esc(pg.n) + '</h1><button class="rz2003-btn" id="pageOpen" type="button" disabled>新窗口打开 ↗</button></div><p class="rz2003-note">' + esc(pg.lead) + "</p>" +
+      '<div class="rz2003-frame" id="pageFrame" data-page="' + esc(arg) + '" data-ryantey2003="page"><div class="rz2003-frame-msg">正在解密…</div></div>';
+    crumb = ch ? [[ch.n, "#/c/" + ch.k], [pg.n]] : [[pg.n]]; nav = "#/p/" + arg; page = "p"; }
   else if (kind === "t" && TYPES[arg]) { h = listView(TYPES[arg].n, S.items.filter(x => x.type === arg), "", ""); crumb = [["资料类型"], [TYPES[arg].n]]; nav = "#/t/" + arg; }
   else if (kind === "g" && !arg) { h = geoView(); crumb = [["国家与地区"]]; nav = "#/g"; }
   else if (kind === "g") {
@@ -731,6 +763,23 @@ function route(){
   for (const a of $("nav").querySelectorAll("[data-nav]")) { if (a.dataset.nav === nav) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); }
   if (kind !== "q") { $("q").value = ""; window.scrollTo(0, 0); }
   menu(false);
+  if (page === "p") showPage(arg);
+}
+const PAGE_SANDBOX = "allow-scripts allow-popups allow-popups-to-escape-sandbox allow-downloads";  // never allow-same-origin: pages must not reach the site key
+async function showPage(key){
+  const box = $("pageFrame"); if (!box) return;
+  let html;
+  try { html = await openPage(key); }
+  catch (e) { if ($("pageFrame") === box) box.innerHTML = '<div class="rz2003-frame-msg">' + (e.message === "missing" ? "这个页面还没加密上传到网站，下一次资料库同步后就会出现。" : "页面打不开：钥匙已更换，请点左下角「锁定」后重新输入密码。") + "</div>"; return; }
+  if ($("pageFrame") !== box) return;  // the reader moved on while it was decrypting
+  const f = document.createElement("iframe");
+  f.title = PAGES[key].n; f.setAttribute("sandbox", PAGE_SANDBOX);
+  f.srcdoc = html; box.innerHTML = ""; box.appendChild(f);
+  const b = $("pageOpen"); b.disabled = false;
+  // A blob: window shares this site's origin (and the remembered key), so the new window only holds the same sandboxed frame.
+  const win = '<!doctype html><html lang="zh-CN" data-ryantey2003="page-window"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + esc(PAGES[key].n) +
+    '</title><style>html,body,iframe{margin:0;border:0;width:100%;height:100%;display:block}</style><iframe title="' + esc(PAGES[key].n) + '" sandbox="' + PAGE_SANDBOX + '" srcdoc="' + esc(html) + '"></iframe></html>';
+  b.onclick = () => { const u = URL.createObjectURL(new Blob([win], {type: "text/html"})); window.open(u, "_blank", "noopener"); setTimeout(() => URL.revokeObjectURL(u), 60000); };
 }
 $("view").addEventListener("click", ev => {
   const b = ev.target.closest("[data-ft]"); if (b) { filterType = b.dataset.ft; route(); return; }

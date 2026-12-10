@@ -14,6 +14,7 @@
 | `tools/build_world_map_ryantey2003.mjs` | 重新生成地图文件的脚本（用法写在文件开头） |
 | `data/key_ryantey2003.json` | 用密码包好的数据钥匙（PBKDF2-SHA256 600,000 次 → AES-GCM），没有原始钥匙 |
 | `data/library_ryantey2003.enc` | 全部条目：JSON → gzip → AES-GCM |
+| `data/page_<名字>_ryantey2003.enc` | 整页加密的独立页面（现在只有 `storage-teardown` 储能拆解平台），同一把钥匙；明文页面在私有仓库 `site-pages/` |
 | `tests/test_site_ryantey2003.py` | 浏览器测试，自带测试密码和测试数据，不碰 `data/` |
 | `.github/workflows/site-test_ryantey2003.yml` | 每次推送自动跑测试 |
 
@@ -28,10 +29,11 @@
 
 ## 页面结构（2026-12-10 改版）
 
-- 左侧目录（编号 01、02…）：首页、最近更新、问资料库（打开 claude.ai 上的资料库页面）；产业链（光伏、储能，加上 `NAV_NODES` 里单独列出的环节，现在是 AIDC，再到未归入环节）；国家与地区；资料类型。窄屏收成左上角菜单。
+- 左侧目录（编号 01、02…）：首页、最近更新、问资料库（打开 claude.ai 上的资料库页面）；产业链（光伏、储能、储能拆解平台，加上 `NAV_NODES` 里单独列出的环节，现在是 AIDC，再到未归入环节）；国家与地区；资料类型。窄屏收成左上角菜单。
 - 顶栏：当前位置、搜索框（首页隐藏，用大搜索框）、「资料库主页 ↗」。右下角浮动按钮「问资料库」同样打开 claude.ai 资料库页面（`LIBRARY_URL`，只有 Ryan 的账号打得开）。
 - 首页：标题与大搜索框、常查词（`OFTEN` 里有结果的前 5 个）、世界地图、5 个数字（资料数、光伏相关、储能相关、国家与地区、近 7 天资料）、「光储从原料到终端」流程、最近更新。
 - 地图按条目的 `region`（地区）字段着色：深浅 = 直接写了这个国家的资料数（1 / 2–4 / 5–9 / 10–29 / 30+）；斜线 = 只在所在大区（东南亚、欧洲等）里提到。全球、出口不上地图。
+- 独立页面（`PAGES`）：`#/p/storage-teardown` 储能拆解平台。网站解锁后再取 `data/page_storage-teardown_ryantey2003.enc`，解密后放进沙盒 iframe（`allow-scripts`，不给 `allow-same-origin`，页面读不到网站的钥匙）；「新窗口打开 ↗」用同一份内容开新标签页。入口：左侧目录、首页流程框右上角、储能产业链页顶部卡片。页面里的 3D 要从 cdn.jsdelivr.net 加载 three.js r128。
 - 网址：`#/g` 国家与地区总表，`#/g/IND` 某国（本国 + 所在大区），`#/g/东南亚` 某个标注，`#/g/@overseas` 海外，`#/g/@none` 未标地区，`#/w` 近 7 天资料（按资料自己的日期），`#/s/pv`、`#/s/ess` 光伏 / 储能相关，`#/a` 全部。
 
 ## 常见改动
@@ -40,6 +42,7 @@
 - **资料类型**：找 `const TYPES`；左侧目录里的顺序看 `TYPE_ORDER`。
 - **地区**：国家按中文名自动认（地图文件里有）；简称写进 `ALIAS`（如 印尼、澳洲）；大区写进 `REGIONS`（ISO 三位代码列表）。地图配色在 CSS 的 `--m1` 到 `--m5`，改之前先确认从浅到深、单一色相。
 - **常查词**：找 `const OFTEN`。
+- **加一个独立页面**：在私有仓库 `site-pages/` 放 `<名字>_ryantey2003.html`，下次同步会加密成 `data/page_<名字>_ryantey2003.enc`；再在本仓库 `index.html` 的 `const PAGES` 加一项 `{n 显示名, chain 挂在哪条链后面, lead 一句说明}`。删掉 `site-pages/` 里的文件，下次同步会删掉对应的 `.enc`。
 - **本机预览**：`python3 -m http.server 8000`，然后打开 http://localhost:8000 ；用 Ryan 的网站密码登录，看到的是最近一次推上来的真实数据。
 
 ## 数据格式（与私有仓库 `tools/build_site_ryantey2003.py` 一致）
