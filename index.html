@@ -1528,9 +1528,12 @@ $("nav").addEventListener("click", ev => { const a = ev.target.closest("[data-ai
     if (x + w > innerWidth - 8) x = ev.clientX - w - 14; if (y < 8) y = ev.clientY + 18;
     tip.style.left = x + "px"; tip.style.top = y + "px";
   };
-  document.addEventListener("pointermove", show, {passive: true});
-  document.addEventListener("pointerdown", show, {passive: true});
-  window.addEventListener("scroll", clear, {passive: true, capture: true});
+  let last = null;
+  const track = ev => { last = {x: ev.clientX, y: ev.clientY}; show(ev); };
+  document.addEventListener("pointermove", track, {passive: true});
+  document.addEventListener("pointerdown", track, {passive: true});
+  // on scroll, look again at what is under the pointer: keep the label if it is still on a chart
+  window.addEventListener("scroll", () => { if (!last || (tip.hidden && !on)) return; show({target: document.elementFromPoint(last.x, last.y), clientX: last.x, clientY: last.y}); }, {passive: true, capture: true});
 })();
 
 /* ryantey2003 · sidebar width: drag its edge (or arrow keys on the handle); remembered on this device, double-click resets */

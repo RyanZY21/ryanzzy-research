@@ -394,9 +394,8 @@ class SiteTest(unittest.TestCase):
         self.assertTrue(p.locator(".rz2003-bar").bounding_box()["height"] - 2 <= y < 900, y)  # on screen, not under the sticky bar
         # pointing at a chart shows that period's value with a guide line
         h = p.locator("#cd-0 .rz2003-sc >> nth=0").locator("rect.hit").nth(1)
-        h.scroll_into_view_if_needed()
         p.wait_for_function("() => new Promise(r => { const y = scrollY; setTimeout(() => r(scrollY === y), 300); })")  # smooth scrolling has stopped
-        bb = h.bounding_box(); p.mouse.move(bb["x"] + bb["width"] / 2, bb["y"] + bb["height"] / 2); p.wait_for_timeout(150)
+        h.hover(); p.wait_for_timeout(300)
         self.assertTrue(p.is_visible(".rz2003-tipbox"))
         self.assertEqual(p.inner_text(".rz2003-tipbox"), "2026-10：148.8 万吨")
         self.assertEqual(p.locator("#cd-0 .rz2003-sc >> nth=0").locator("line.xh").count(), 1)
