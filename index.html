@@ -224,13 +224,15 @@ const CHAINS = [
     {k:"equip", n:"设备", re:/设备|整线|技改/i},
     {k:"install", n:"装机与项目", re:/装机|项目库|电站|PPA|RUPTL|PLN|开发商|招标|需求|installation/i},
     {k:"trade", n:"贸易与政策", re:/出口|进口|贸易|关税|232|双反|AD\/CVD|301|ALMM|DCR|TKDN|本地含量|本土含量|政策|消费税|能效|NZIA|CBAM|原产地/i}]},
-  {k:"ess", n:"储能产业链", sub:"锂", c:"#1E5FB3", lead:"从锂资源到储能电站：材料、电芯、系统、招标、需求与市场机制。", sectors:["ess","pvess","other",""], nodes:[
+  {k:"ess", n:"储能产业链", sub:"锂", c:"#1E5FB3", lead:"从锂资源到储能电站：材料、电芯、系统，再到 AIDC 与电力，以及招标、需求与市场机制。", sectors:["ess","pvess","other",""], nodes:[
     {k:"lithium", n:"锂资源与锂盐", re:/碳酸锂|氢氧化锂|锂矿|锂辉石|锂云母|盐湖|锂资源|锂盐|lithium/i},
     {k:"material", n:"电池材料", re:/正极|负极|电解液|隔膜|磷酸铁锂|LFP|三元|前驱体|石墨|钠电|钠离子|六氟|铜箔|主材/i},
     {k:"cell", n:"电芯", re:/电芯|储能电池|动力电池|314Ah|587|588|大电芯|宁德|海辰|亿纬|比亚迪|中创新航|楚能|瑞浦|国轩|CATL|Hithium|EVE/i},
     {k:"system", n:"系统集成", re:/系统集成|集成商|PCS|变流器|电池舱|直流舱|构网|BMS|温控|液冷|SST|储能系统/i},
+    {k:"aidc", n:"AIDC", re:/AIDC|数据中心|算力|智算|data ?cent|备电|UPS|固态变压器|SST|HVDC|服务器电源/i},
+    {k:"power", n:"电力", re:/电力|电网|电价|现货|容量电价|调峰|调频|辅助服务|输配|特高压|发电|负荷|RUPTL|power market|grid/i},
     {k:"tender", n:"招标与项目", re:/招标|中标|订单|拍卖|EPC|项目/i},
-    {k:"demand", n:"装机与需求", re:/装机|需求|AIDC|工商储|户储|出货|数据中心/i},
+    {k:"demand", n:"装机与需求", re:/装机|需求|工商储|户储|出货/i},
     {k:"market", n:"政策与市场", re:/容量电价|现货|电价|政策|退税|REITs|电力市场|补贴|收益/i}]}];
 
 const $ = id => document.getElementById(id);
