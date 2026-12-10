@@ -246,7 +246,7 @@ class SiteTest(unittest.TestCase):
         self.assertEqual(p.get_attribute('.rz2003-mapbox path[data-i="VNM"]', "class"), "tr")  # only its region 东南亚
         self.assertIsNone(p.get_attribute('.rz2003-mapbox path[data-i="RUS"]', "class"))
         self.assertTrue(p.get_attribute("#libLink", "href").startswith("https://claude.ai/"))
-        self.assertEqual(p.locator(".rz2003-tile .si").count() + p.locator(".rz2003-tile .li").count(), 4)  # Si and Li tiles, lock screen and sidebar
+        self.assertEqual(p.locator(".rz2003-tile .si").count() + p.locator(".rz2003-tile .li").count(), 6)  # Si and Li badge: lock screen, sidebar, top bar (shown when the sidebar is folded)
         self.assertEqual(p.errors, [])
 
     def test_chain_segments_in_directory(self):
@@ -416,6 +416,27 @@ class SiteTest(unittest.TestCase):
         self.assertEqual(p.locator(".rz2003-cd, .rz2003-subnav, .rz2003-glance").count(), 0)  # no data for this node: nothing empty shown
         self.assertEqual(p.errors, [])
 
+    def test_fold_sidebar(self):
+        p = self.page(); p.goto(self.srv.url)
+        self.unlock(p)
+        self.assertFalse(p.is_visible("#menuBtn")); self.assertFalse(p.is_visible(".rz2003-bar-logo"))
+        p.click("#sideFold"); p.wait_for_timeout(200)  # ≡ next to the logo folds the sidebar away
+        self.assertFalse(p.is_visible("#side")); self.assertFalse(p.is_visible(".rz2003-grip"))
+        self.assertLess(p.locator(".rz2003-pane").bounding_box()["x"], 2)  # the page takes the whole width
+        self.assertTrue(p.is_visible("#menuBtn")); self.assertTrue(p.is_visible(".rz2003-bar-logo"))
+        p.reload(); self.unlock(p)
+        self.assertFalse(p.is_visible("#side"))  # remembered on this device
+        p.click("#menuBtn"); p.wait_for_timeout(200)  # ≡ in the top bar brings it back
+        self.assertTrue(p.is_visible("#side")); self.assertFalse(p.is_visible(".rz2003-bar-logo"))
+        self.assertEqual(p.get_attribute("#sideFold", "aria-expanded"), "true")
+        m = self.page(390, 844); m.goto(self.srv.url)  # phone: ≡ in the drawer closes it
+        self.unlock(m)
+        m.click("#menuBtn"); m.wait_for_timeout(400)
+        self.assertGreaterEqual(m.locator("#side").bounding_box()["x"], -1)
+        m.click("#sideFold"); m.wait_for_timeout(400)
+        self.assertLess(m.locator("#side").bounding_box()["x"], -100)
+        self.assertEqual(p.errors + m.errors, [])
+
     def test_sidebar_width_and_no_counts(self):
         p = self.page(); p.goto(self.srv.url)
         self.unlock(p)
@@ -429,6 +450,14 @@ class SiteTest(unittest.TestCase):
         self.assertLess(abs(p.locator("#side").bounding_box()["width"] - w1), 2)  # remembered
         p.dblclick(".rz2003-grip"); p.wait_for_timeout(100)
         self.assertLess(abs(p.locator("#side").bounding_box()["width"] - w0), 2)
+        # the logo scales with the sidebar and is never cut off, down to the narrowest drag width
+        g = p.locator(".rz2003-grip").bounding_box()
+        p.mouse.move(g["x"] + 4, 400); p.mouse.down(); p.mouse.move(20, 400, steps=5); p.mouse.up()
+        for _ in range(2):
+            side, logo = p.locator("#side").bounding_box(), p.locator("#side .rz2003-logo").bounding_box()
+            self.assertLessEqual(logo["x"] + logo["width"], side["x"] + side["width"] - 8)
+            self.assertTrue(p.evaluate("() => { const a = document.querySelector('#side .rz2003-logo'); return a.scrollWidth <= a.clientWidth + 1; }"))
+            p.dblclick(".rz2003-grip"); p.wait_for_timeout(100)
         self.assertEqual(p.errors, [])
 
     def test_fits_the_screen(self):

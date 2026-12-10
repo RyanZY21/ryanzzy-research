@@ -39,27 +39,18 @@ a{color:var(--blue)}
 .rz2003-btn:hover{background:var(--surface-2)}
 .rz2003-btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
 .rz2003-btn.pri:hover{background:var(--accent-ink)}
-/* brand: two element tiles (Si 14, Li 3) + name */
-.rz2003-logo{display:flex;align-items:center;gap:.85rem;text-decoration:none;color:var(--ink)}
-.rz2003-tile{display:flex;flex:none;background:#fff;border-top:3px solid var(--accent);box-shadow:0 0 0 1px var(--line)}
-.rz2003-tile > span{position:relative;width:2.3rem;height:2.7rem;display:grid;place-items:center;padding-top:.2rem;font:700 1.5rem/1 var(--f-serif);color:var(--accent)}
-.rz2003-tile > span + span{border-left:1px solid var(--grid)}
-.rz2003-tile sup{position:absolute;top:.22rem;right:.28rem;font:600 .55rem/1 var(--f-num);color:var(--ink-3)}
-/* ryantey2003 · element tiles: one cell per element, coloured rule on top (PV red, ESS blue), number, symbol, name */
-.rz2003-tile{gap:.28rem;background:none;border-top:0;box-shadow:none}
-.rz2003-tile > span{width:2.45rem;height:2.75rem;padding:0;border-radius:5px;background:#fff;box-shadow:inset 0 0 0 1px var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;font:700 1.22rem/1 var(--f-body);letter-spacing:-.01em;overflow:hidden}
-.rz2003-tile > span + span{border-left:0}
-.rz2003-tile > span::before{content:"";position:absolute;left:0;right:0;top:0;height:3px}
-.rz2003-tile > .si{color:var(--accent)}
-.rz2003-tile > .si::before{background:var(--accent)}
-.rz2003-tile > .li{color:var(--blue)}
-.rz2003-tile > .li::before{background:var(--blue)}
-.rz2003-tile > span sup{top:.36rem;left:.34rem;right:auto;font:600 .5rem/1 var(--f-num);color:var(--ink-3)}
-.rz2003-tile > span small{position:absolute;bottom:.26rem;font:500 .46rem/1 var(--f-body);color:var(--ink-3);letter-spacing:.08em}
+/* ryantey2003 · brand lockup: serif small-caps wordmark RYANZZY, a Si/Li element badge on its shoulder (PV red, ESS blue),
+   serif slogan underneath. Every size is in em off .rz2003-logo, so one font-size scales the whole lockup and it never clips. */
+.rz2003-logo{display:inline-flex;flex-direction:column;align-items:flex-start;align-self:flex-start;gap:.16em;font-size:1.6rem;line-height:1;white-space:nowrap;text-decoration:none;color:var(--ink)}
+.rz2003-word{display:flex;align-items:flex-start;gap:.07em}
+.rz2003-wm{font:400 1em/1 Georgia,"Times New Roman","Noto Serif SC",serif;letter-spacing:.03em;text-transform:uppercase}
+.rz2003-wm small{font-size:.78em;letter-spacing:.05em}
+.rz2003-tile{display:flex;flex:none;gap:.06em;margin-top:-.24em;font-size:.4em}
+.rz2003-tile > span{width:1.95em;height:2.05em;border-radius:.26em;display:flex;align-items:center;justify-content:center;font:700 1em/1 var(--f-body);letter-spacing:-.01em;color:#fff}
+.rz2003-tile > .si{background:var(--accent)}
+.rz2003-tile > .li{background:var(--blue)}
+.rz2003-slogan{font:400 .5em/1.3 var(--f-serif);letter-spacing:.16em;color:var(--ink-2)}
 .rz2003-foot-acts{display:flex;gap:.4rem}
-.rz2003-name{white-space:nowrap}
-.rz2003-name b{display:block;font-size:1.02rem;line-height:1.3;letter-spacing:.01em}
-.rz2003-name small{display:block;margin-top:.2rem;font:600 .6rem/1.3 var(--f-num);letter-spacing:.12em;color:var(--ink-3)}
 </style>
 <style>
 /* lock screen */
@@ -72,9 +63,8 @@ a{color:var(--blue)}
 .rz2003-lock-art svg{display:block;width:100%;height:auto}
 .rz2003-lock-art path{fill:rgba(255,255,255,.055);stroke:rgba(255,255,255,.13);stroke-width:.45;stroke-linejoin:round}
 .rz2003-lock-art path.hot{fill:rgba(230,163,155,.22);stroke:rgba(230,163,155,.45)}
-.rz2003-lock-brand .rz2003-name b{color:#fff}
-.rz2003-lock-brand .rz2003-name small{color:#9AA3AF}
-.rz2003-lock-brand .rz2003-tile{box-shadow:none}
+.rz2003-lock-brand .rz2003-logo{font-size:clamp(1.7rem,2.3vw,2.4rem);color:#fff}
+.rz2003-lock-brand .rz2003-slogan{color:#AEB5C0}
 .rz2003-lock-copy{max-width:34rem}
 .rz2003-lock-eyebrow{font:600 .78rem/1.4 var(--f-num);letter-spacing:.22em;color:#E6A39B;text-transform:uppercase}
 .rz2003-lock-copy h1{margin:.9rem 0 1rem;font:900 clamp(2.5rem,4.2vw,4.4rem)/1.08 var(--f-serif);letter-spacing:.02em}
@@ -143,7 +133,12 @@ a{color:var(--blue)}
 /* app shell: left directory, top bar, main */
 #app{display:grid;grid-template-columns:var(--rz2003-side) minmax(0,1fr);min-height:100vh;background:linear-gradient(to right,var(--bg) calc(var(--rz2003-side) - 1px),var(--line) 0 var(--rz2003-side),var(--surface) 0)}
 .rz2003-side{position:sticky;top:0;height:100vh;overflow-y:auto;overscroll-behavior:contain;background:var(--bg);border-right:1px solid var(--line);padding:2rem 1.1rem 1.4rem;display:flex;flex-direction:column;gap:1.6rem}
-.rz2003-side .rz2003-logo{padding:0 .5rem}
+.rz2003-side{container-type:inline-size}  /* the sidebar logo takes its size from the sidebar width (default or dragged) */
+.rz2003-side-head{display:flex;align-items:center;gap:.35rem;margin-left:-.35rem}
+/* the lockup is about 6.1em wide; it gets whatever the sidebar leaves after the ≡ button, so it shrinks instead of clipping */
+.rz2003-side .rz2003-logo{font-size:clamp(.8rem,calc((100cqi - 3rem) / 6.1),1.95rem)}
+.rz2003-bar-logo{display:none;font-size:1.45rem}
+.rz2003-side-head .rz2003-logo,.rz2003-bar .rz2003-bar-logo{align-self:center}
 .rz2003-nav{display:flex;flex-direction:column;gap:.1rem}
 .rz2003-nav h4{margin:.9rem .7rem .25rem;font-size:.72rem;font-weight:700;color:var(--ink-3);letter-spacing:.1em}
 .rz2003-nav a{display:flex;align-items:center;gap:.75rem;min-height:2.25rem;padding:.3rem .7rem;border-radius:5px;color:var(--ink);text-decoration:none;font-size:.92rem}
@@ -187,8 +182,19 @@ a{color:var(--blue)}
 body[data-page=home] #topSearch{display:none}
 .rz2003-ext{color:var(--accent);text-decoration:none;font-size:.95rem;white-space:nowrap}
 .rz2003-ext:hover{text-decoration:underline}
-.rz2003-menu{display:none;align-items:center;justify-content:center;width:44px;height:44px;flex:none;border:1px solid var(--line);border-radius:5px;background:#fff;cursor:pointer}
-.rz2003-menu svg{width:1.2rem;height:1.2rem;stroke:var(--ink)}
+.rz2003-menu{display:none;align-items:center;justify-content:center;width:2.6rem;height:2.6rem;min-width:40px;min-height:40px;flex:none;border:0;border-radius:6px;background:none;cursor:pointer;color:var(--ink)}
+.rz2003-menu:hover{background:var(--surface-2)}
+.rz2003-menu:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.rz2003-fold{display:inline-flex}
+/* ryantey2003 · ≡ folds the sidebar away on wide screens (remembered per device); the top bar then shows ≡ and the logo */
+@media (min-width:961px){
+  body.rz2003-side-hidden #app{grid-template-columns:minmax(0,1fr);background:var(--surface)}
+  body.rz2003-side-hidden .rz2003-side,body.rz2003-side-hidden .rz2003-grip{display:none}
+  body.rz2003-side-hidden .rz2003-menu,body.rz2003-side-hidden .rz2003-bar-logo{display:inline-flex}
+  body.rz2003-side-hidden .rz2003-bar{gap:.8rem}
+  body.rz2003-side-hidden .rz2003-bar-logo{margin-right:.4rem;padding-right:1.2rem;border-right:1px solid var(--line)}
+}
+.rz2003-menu svg{width:1.35rem;height:1.35rem;stroke:currentColor}
 .rz2003-scrim{position:fixed;inset:0;z-index:35;background:rgba(20,22,26,.32)}
 .rz2003-main{max-width:var(--rz2003-max);padding:1.6rem var(--rz2003-gut) 6rem}
 .rz2003-sec{margin:2.4rem 0 1rem;display:flex;align-items:baseline;gap:.7rem;flex-wrap:wrap}
@@ -603,7 +609,7 @@ svg .xd{fill:var(--surface);stroke:var(--ink);stroke-width:2;pointer-events:none
 <body data-page="lock">
 <div class="rz2003-lock" id="lock" data-ryantey2003="lock">
 <section class="rz2003-lock-brand" aria-label="网站介绍">
-  <div class="rz2003-logo"><span class="rz2003-tile" aria-hidden="true" data-ryantey2003="elements"><span class="si"><sup>14</sup>Si<small>硅</small></span><span class="li"><sup>3</sup>Li<small>锂</small></span></span><span class="rz2003-name"><b>光储·硅/锂研究</b><small>RYANZZY · PV &amp; ESS</small></span></div>
+  <div class="rz2003-logo" data-ryantey2003="brand"><span class="rz2003-word"><span class="rz2003-wm">R<small>yanzz</small>y</span><span class="rz2003-tile" aria-hidden="true" data-ryantey2003="elements"><span class="si">Si</span><span class="li">Li</span></span></span><span class="rz2003-slogan">光储 · 硅/锂研究</span></div>
   <div class="rz2003-lock-copy">
     <div class="rz2003-lock-eyebrow">PV · ESS · Research</div>
     <h1>光储·硅/锂研究</h1>
@@ -639,14 +645,16 @@ svg .xd{fill:var(--surface);stroke:var(--ink);stroke-width:2;pointer-events:none
 
 <div id="app" hidden data-ryantey2003="app">
 <aside class="rz2003-side" id="side" data-ryantey2003="sidebar">
-  <a class="rz2003-logo" href="#/" data-ryantey2003="home"><span class="rz2003-tile" aria-hidden="true" data-ryantey2003="elements"><span class="si"><sup>14</sup>Si<small>硅</small></span><span class="li"><sup>3</sup>Li<small>锂</small></span></span><span class="rz2003-name"><b>光储·硅/锂研究</b><small>RYANZZY · PV &amp; ESS</small></span></a>
+  <div class="rz2003-side-head" data-ryantey2003="side-head"><button class="rz2003-menu rz2003-fold" id="sideFold" type="button" aria-label="收起目录" title="收起目录" aria-expanded="true" aria-controls="side"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+  <a class="rz2003-logo" href="#/" data-ryantey2003="home" aria-label="RYANZZY 光储·硅/锂研究 · 首页"><span class="rz2003-word"><span class="rz2003-wm">R<small>yanzz</small>y</span><span class="rz2003-tile" aria-hidden="true" data-ryantey2003="elements"><span class="si">Si</span><span class="li">Li</span></span></span><span class="rz2003-slogan">光储 · 硅/锂研究</span></a></div>
   <nav class="rz2003-nav" id="nav" aria-label="目录" data-ryantey2003="nav"></nav>
   <div class="rz2003-side-foot"><div class="rz2003-who" id="who" hidden data-ryantey2003="visitor"></div><div id="stats"></div><div id="synced"></div><span class="rz2003-foot-acts"><button class="rz2003-btn" id="refreshBtn" type="button" title="重新读取最新的资料和价格">刷新</button><button class="rz2003-btn" id="lockBtn" type="button">锁定</button></span></div>
 </aside>
 <div class="rz2003-scrim" id="scrim" hidden></div>
 <div class="rz2003-pane">
   <header class="rz2003-bar" data-ryantey2003="bar">
-    <button class="rz2003-menu" id="menuBtn" type="button" aria-label="打开目录" aria-expanded="false" aria-controls="side"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+    <button class="rz2003-menu" id="menuBtn" type="button" aria-label="打开目录" title="打开目录" aria-expanded="false" aria-controls="side"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+    <a class="rz2003-logo rz2003-bar-logo" href="#/" data-ryantey2003="bar-logo" aria-label="RYANZZY 光储·硅/锂研究 · 首页"><span class="rz2003-word"><span class="rz2003-wm">R<small>yanzz</small>y</span><span class="rz2003-tile" aria-hidden="true" data-ryantey2003="elements"><span class="si">Si</span><span class="li">Li</span></span></span><span class="rz2003-slogan">光储 · 硅/锂研究</span></a>
     <nav class="rz2003-crumb" id="crumb" aria-label="当前位置"></nav>
     <label class="rz2003-search" id="topSearch"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="q" type="search" placeholder="搜索标题、正文、公司、地区…" autocomplete="off" aria-label="搜索"></label>
     <a class="rz2003-ext" id="libLink" href="#" target="_blank" rel="noopener noreferrer">资料库主页 ↗</a>
@@ -1484,7 +1492,16 @@ $("view").addEventListener("focusout", hideTips);
 $("view").addEventListener("submit", ev => { if (ev.target.id !== "heroSearch") return; ev.preventDefault(); const v = $("hq").value.trim(); if (v) location.hash = "#/q/" + encodeURIComponent(v); });
 let qt; $("q").addEventListener("input", ev => { clearTimeout(qt); qt = setTimeout(() => { const v = ev.target.value.trim(); location.hash = v ? "#/q/" + encodeURIComponent(v) : "#/"; }, 250); });
 window.addEventListener("hashchange", route);
-$("menuBtn").addEventListener("click", () => menu(!document.body.classList.contains("rz2003-menu-open")));
+const SIDE_HIDDEN_KEY = "rz2003-side-hidden", wide = () => matchMedia("(min-width:961px)").matches;
+const sideHidden = (on, focus) => {
+  document.body.classList.toggle("rz2003-side-hidden", on);
+  $("sideFold").setAttribute("aria-expanded", String(!on));
+  try { on ? localStorage.setItem(SIDE_HIDDEN_KEY, "1") : localStorage.removeItem(SIDE_HIDDEN_KEY); } catch (e) {}
+  if (focus) $(on ? "menuBtn" : "sideFold").focus();
+};
+try { if (localStorage.getItem(SIDE_HIDDEN_KEY) === "1") document.body.classList.add("rz2003-side-hidden"); } catch (e) {}
+$("menuBtn").addEventListener("click", () => wide() ? sideHidden(false, true) : menu(!document.body.classList.contains("rz2003-menu-open")));
+$("sideFold").addEventListener("click", () => wide() ? sideHidden(true, true) : menu(false));
 $("scrim").addEventListener("click", () => menu(false));
 document.addEventListener("keydown", ev => { if (ev.key === "Escape") { if ($("zoom") && !$("zoom").hidden) closeZoom(); else menu(false); } });
 // ryantey2003 · 刷新: fetch the newest encrypted data with the key already in memory, keep the directory as it is

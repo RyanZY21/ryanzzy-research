@@ -41,7 +41,8 @@
 - **问资料库（网站内嵌 Claude）**：右下角「问资料库」和目录「问资料库（AI）」在网站里打开右侧面板，不再跳 claude.ai。第一次要贴一把 Anthropic API 钥匙，只存在这台电脑浏览器的 localStorage `rz2003-ai-key`（模型选择 `rz2003-ai-model`，默认 claude-opus-5-5，可换 claude-sonnet-5-5），从不写进网站文件；访客用自己的钥匙。调用用官方 SDK（`assets/anthropic-sdk_ryantey2003.mjs`，@anthropic-ai/sdk 1.19.0 用 esbuild 打成一个浏览器 ESM 文件，`dangerouslyAllowBrowser`，面板第一次发问时才加载；许可证在 `assets/anthropic-sdk_LICENSE_ryantey2003.txt`）。工具在浏览器里跑：search_library、read_entry（解密后的条目）、chain_node（环节价格、指标、核心数据）、fin_companies（财报）。流式输出、手动工具循环（最多 10 轮）、effort medium、服务端 refusal fallback（`fallbacks: "default"`）。要 SMM 实时价格仍到 claude.ai 资料库页面的问资料库（那里接 SMM-MCP）。测试里用 `window.RZ2003_AI_SDK` 换成假客户端。
 - 侧栏底部「刷新」：用内存里的钥匙重新取最新加密数据、重画目录和当前页，不用重新输密码（钥匙换过则重新解锁）。
 - 目录三层：产业链（光伏、储能）→ 环节 → 细分产业（链接 `#/n/<环节>/<序号>`，跳到环节页对应的细分产业段）；财报分析在两条链后面，展开是 11 个环节；未归入环节放在资料类型最后。
-- 标志：两块元素格（Si 红 = 光伏，Li 蓝 = 储能），格子里有原子序数、符号和中文名。
+- 标志（2026-12-10 改，仿维基百科那种感觉，不照搬）：衬线小型大写字标 RYANZZY，结尾肩上挂 Si（红 = 光伏）/ Li（蓝 = 储能）两格实心元素徽章，下面一行衬线副标题「光储 · 硅/锂研究」。尺寸全用 em，`.rz2003-logo` 一个字号控制整组；侧栏是尺寸容器（`container-type:inline-size`），字号 `clamp(.8rem, calc((100cqi - 3rem) / 6.1), 1.95rem)`，拖到最窄 180px 也不截字（`test_sidebar_width_and_no_counts` 检查）。登录页、侧栏、顶栏三处用同一套标记。
+- 收起目录：侧栏标志左边的 ≡（`#sideFold`）在宽屏（961px 以上）把侧栏整个收起，正文占满宽度；顶栏出现 ≡（`#menuBtn`）和小标志，点 ≡ 再展开。状态存在本设备 localStorage `rz2003-side-hidden`。手机上 ≡ 仍是打开 / 关闭抽屉（`test_fold_sidebar`）。
 - 尺寸随屏幕走：根字号 `clamp(13px, min(0.5vw + 8.6px, 1.65vh + 1.5px), 24px)`（小屏、矮屏更小，少滚动），内容最宽 `140rem`（跟字号一起放大），大屏不留空白；宽度 960px 以上首页地图都在标题右边。改布局时用 `tests/` 里的 `test_fits_the_screen` 检查 1280 和 2560 两种宽度。
 - 光伏产业链 10 个环节：工业硅、多晶硅、硅片、电池片、组件、辅材、逆变器与系统、设备、装机与项目、贸易与政策。储能 9 个：锂资源与锂盐、电池材料、电芯、系统集成、AIDC、电力、招标与项目、装机与需求、政策与市场。
 - 产业链页（`#/c/…`）先是「环节与细分产业」卡片：每个环节的细分产业、领头价格和近 1 月涨跌、价格 / 数据 / 资料数量。
