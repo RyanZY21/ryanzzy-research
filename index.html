@@ -51,15 +51,72 @@ a{color:var(--blue)}
 </style>
 <style>
 /* lock screen */
-.rz2003-lock{min-height:100vh;display:grid;place-items:center;padding:var(--rz2003-pad);background:var(--bg)}
-.rz2003-lock form{width:min(30rem,100%);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:2.2rem 2rem 1.8rem;box-shadow:0 18px 50px rgba(20,22,26,.08)}
-.rz2003-lock label{display:block;margin:1.6rem 0 .4rem;font-size:.92rem;color:var(--ink-2)}
-.rz2003-lock input[type=password]{width:100%;font-size:1.15rem;padding:.75rem .95rem;border:1px solid var(--line);border-radius:6px;background:var(--bg)}
-.rz2003-lock .row{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-top:1rem;flex-wrap:wrap}
-.rz2003-lock .remember{display:flex;align-items:center;gap:.45rem;font-size:.9rem;color:var(--ink-2);margin:0}
-.rz2003-lock .remember input{width:1.1rem;height:1.1rem}
-.rz2003-lock .msg{min-height:1.5rem;margin-top:.9rem;font-size:.9rem;color:var(--accent)}
+.rz2003-lock{min-height:100vh;min-height:100dvh;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(26rem,1fr);background:var(--surface)}
+/* left: brand panel (static copy only — nothing from the encrypted library shows before unlocking) */
+.rz2003-lock-brand{position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;gap:2.5rem;padding:clamp(28px,4vw,72px);background:#14171C;color:#fff}
+.rz2003-lock-brand::before{content:"";position:absolute;inset:0;z-index:-2;background:radial-gradient(70% 60% at 88% 105%,rgba(168,48,44,.55),transparent 70%),radial-gradient(50% 45% at -5% -10%,rgba(30,95,179,.28),transparent 70%)}
+.rz2003-lock-art{position:absolute;left:-4%;right:-18%;bottom:6%;z-index:-1;pointer-events:none;opacity:0;transition:opacity .8s ease}
+.rz2003-lock-art.on{opacity:1}
+.rz2003-lock-art svg{display:block;width:100%;height:auto}
+.rz2003-lock-art path{fill:rgba(255,255,255,.055);stroke:rgba(255,255,255,.13);stroke-width:.45;stroke-linejoin:round}
+.rz2003-lock-art path.hot{fill:rgba(230,163,155,.22);stroke:rgba(230,163,155,.45)}
+.rz2003-lock-brand .rz2003-name b{color:#fff}
+.rz2003-lock-brand .rz2003-name small{color:#9AA3AF}
+.rz2003-lock-brand .rz2003-tile{box-shadow:none}
+.rz2003-lock-copy{max-width:34rem}
+.rz2003-lock-eyebrow{font:600 .78rem/1.4 var(--f-num);letter-spacing:.22em;color:#E6A39B;text-transform:uppercase}
+.rz2003-lock-copy h1{margin:.9rem 0 1rem;font:900 clamp(2.5rem,4.2vw,4.4rem)/1.08 var(--f-serif);letter-spacing:.02em}
+.rz2003-lock-copy p{margin:0;font-size:1.08rem;line-height:1.75;color:#C3CAD4}
+.rz2003-lock-feats{list-style:none;margin:2.4rem 0 0;padding:0;display:grid;gap:1.15rem;max-width:30rem}
+.rz2003-lock-feats li{display:grid;grid-template-columns:2.4rem 1fr;gap:.2rem .9rem;padding-top:1.15rem;border-top:1px solid rgba(255,255,255,.12)}
+.rz2003-lock-feats i{grid-row:span 2;font:600 .95rem/1.5 var(--f-num);font-style:normal;color:#E6A39B}
+.rz2003-lock-feats b{font-weight:600;line-height:1.45}
+.rz2003-lock-feats span{font-size:.9rem;line-height:1.55;color:#AEB6C2}
+.rz2003-lock-foot{font:600 .68rem/1.5 var(--f-num);letter-spacing:.16em;color:#7F8895}
+/* right: the sign-in form */
+.rz2003-lock-pane{display:grid;place-items:center;padding:clamp(28px,4vw,72px);background:var(--surface)}
+.rz2003-lock form{width:min(25rem,100%)}
+.rz2003-lock h2{margin:0;font:700 1.85rem/1.25 var(--f-body);letter-spacing:.01em}
+.rz2003-lock .sub{margin:.45rem 0 2.1rem;color:var(--ink-3)}
+.rz2003-lock .lbl{display:block;margin:0 0 .5rem;font-size:.9rem;font-weight:500;color:var(--ink-2)}
+.rz2003-field{position:relative}
+.rz2003-field input{width:100%;height:3.3rem;padding:0 4.9rem 0 2.95rem;border:1px solid var(--line);border-radius:10px;background:var(--bg);font-size:1.08rem;letter-spacing:.04em;transition:border-color .15s,box-shadow .15s,background .15s}
+.rz2003-field input:hover{border-color:#C5CBD3}
+.rz2003-field input:focus{outline:none;border-color:var(--accent);background:#fff;box-shadow:0 0 0 4px var(--accent-soft)}
+.rz2003-field[data-bad] input{border-color:var(--accent);background:#fff}
+.rz2003-field > svg{position:absolute;left:1rem;top:50%;width:1.15rem;height:1.15rem;transform:translateY(-50%);color:var(--ink-3);pointer-events:none}
+.rz2003-eye{position:absolute;right:.4rem;top:50%;transform:translateY(-50%);display:inline-flex;align-items:center;gap:.35rem;min-height:2.6rem;padding:0 .75rem;border:0;border-radius:8px;background:none;color:var(--ink-2);font-size:.86rem;cursor:pointer}
+.rz2003-eye:hover{background:var(--surface-2)}
+.rz2003-eye svg{width:1.1rem;height:1.1rem}
+.rz2003-caps{margin:.5rem 0 0;font-size:.84rem;color:var(--warn)}
+.rz2003-lock .remember{display:flex;align-items:center;gap:.55rem;margin:1.15rem 0 0;font-size:.92rem;color:var(--ink-2);cursor:pointer}
+.rz2003-lock .remember input{width:1.1rem;height:1.1rem;margin:0;accent-color:var(--accent)}
+.rz2003-lock .remember small{color:var(--ink-3);font-size:.82rem}
+.rz2003-go{display:flex;align-items:center;justify-content:center;gap:.55rem;width:100%;height:3.3rem;margin-top:1.6rem;border:0;border-radius:10px;background:var(--accent);color:#fff;font-size:1.04rem;font-weight:600;letter-spacing:.04em;cursor:pointer;transition:background .15s,transform .15s}
+.rz2003-go:hover{background:var(--accent-ink)}
+.rz2003-go:active{transform:translateY(1px)}
+.rz2003-go[disabled]{cursor:progress;background:var(--accent-ink)}
+.rz2003-go .spin{display:none;width:1.05rem;height:1.05rem;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:rz2003-spin .8s linear infinite}
+.rz2003-go[disabled] .spin{display:block}
+.rz2003-go[disabled] .arr{display:none}
+@keyframes rz2003-spin{to{transform:rotate(360deg)}}
+.rz2003-lock .msg{min-height:1.5rem;margin-top:.85rem;font-size:.9rem;color:var(--accent)}
 .rz2003-lock .msg.busy{color:var(--ink-3)}
+.rz2003-lock-note{display:flex;gap:.7rem;margin-top:1.6rem;padding-top:1.4rem;border-top:1px solid var(--grid);font-size:.84rem;line-height:1.6;color:var(--ink-3)}
+.rz2003-lock-note svg{flex:none;width:1.1rem;height:1.1rem;margin-top:.15rem;color:var(--down)}
+.rz2003-lock form,.rz2003-lock-copy{animation:rz2003-rise .5s ease both}
+@keyframes rz2003-rise{from{opacity:0;transform:translateY(8px)}}
+@media (max-width:860px){
+  .rz2003-lock{grid-template-columns:1fr;grid-template-rows:auto 1fr}
+  .rz2003-lock-brand{gap:1.4rem;padding:24px 20px 30px}
+  .rz2003-lock-copy h1{margin:.6rem 0 .6rem;font-size:2.1rem}
+  .rz2003-lock-copy p{font-size:.95rem}
+  .rz2003-lock-feats,.rz2003-lock-foot{display:none}
+  .rz2003-lock-art{right:-30%;bottom:-8%}
+  .rz2003-lock-pane{place-items:start center;padding:28px 20px 40px}
+  .rz2003-lock h2{font-size:1.5rem}
+  .rz2003-lock .sub{margin-bottom:1.5rem}
+}
 </style>
 <style>
 /* app shell: left directory, top bar, main */
@@ -171,6 +228,74 @@ body[data-page=home] #topSearch{display:none}
 .rz2003-row.empty .nd{background:transparent}
 .rz2003-row.empty .nd em{color:var(--ink-3)}
 .rz2003-note{margin:-.4rem 0 1.1rem;color:var(--ink-2);font-size:.95rem}
+/* ryantey2003 · 财报分析: A-share PV company statements (encrypted page "fin-pv") */
+.rz2003-fkpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(11rem,1fr));gap:1px;margin:1.2rem 0 1.6rem;background:var(--line);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.rz2003-fkpis > div{padding:1rem 1.1rem;background:var(--surface)}
+.rz2003-fkpis b{display:block;font:600 1.7rem/1.2 var(--f-num)}
+.rz2003-fkpis span{font-size:.84rem;color:var(--ink-3)}
+.rz2003-fbars{margin:.6rem 0 1.8rem;padding:1.1rem 1.2rem .9rem;border:1px solid var(--line);border-radius:8px}
+.rz2003-fbars h3,.rz2003-fchart h3{margin:0 0 .8rem;font-size:1rem;font-weight:600}
+.rz2003-fbar{display:grid;grid-template-columns:7.5rem 1fr 5.2rem;align-items:center;gap:.8rem;min-height:2rem;text-decoration:none;color:var(--ink);border-radius:4px}
+.rz2003-fbar:hover{background:var(--surface-2)}
+.rz2003-fbar > span:first-child{font-size:.9rem;text-align:right}
+.rz2003-fbar .tr{position:relative;height:16px}
+.rz2003-fbar .tr::before{content:"";position:absolute;left:var(--z);top:-6px;bottom:-6px;border-left:1px solid #9AA3AF}
+.rz2003-fbar .tr i{position:absolute;top:0;bottom:0;border-radius:0 4px 4px 0;background:var(--blue)}
+.rz2003-fbar .tr i.neg{border-radius:4px 0 0 4px;background:var(--accent)}
+.rz2003-fbar > span:last-child{font:500 .88rem/1 var(--f-num);font-variant-numeric:tabular-nums}
+.rz2003-fbars .cap{margin:.7rem 0 0;font-size:.78rem;color:var(--ink-3)}
+.rz2003-tw td.neg{color:var(--accent)}
+.rz2003-tw td a{color:var(--blue);text-decoration:none;font-weight:500}
+.rz2003-tw tr.grp td{background:var(--bg);font-weight:600;color:var(--ink-2);text-align:left}
+.rz2003-tw tbody tr:hover td{background:#FAFBFC}
+.rz2003-fcharts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,22rem),1fr));gap:1.2rem;margin:1rem 0 1.6rem}
+.rz2003-fchart{padding:1rem 1.1rem .6rem;border:1px solid var(--line);border-radius:8px}
+.rz2003-fchart svg{display:block;width:100%;height:auto}
+.rz2003-fchart .gl{stroke:var(--grid);stroke-width:1}
+.rz2003-fchart .zl{stroke:#9AA3AF;stroke-width:1}
+.rz2003-fchart rect{fill:var(--blue)}
+.rz2003-fchart rect.neg{fill:var(--accent)}
+.rz2003-fchart rect.q{fill:#8FB0DA}
+.rz2003-fchart text{font:500 11px var(--f-num);fill:var(--ink-3)}
+.rz2003-fchart text.v{fill:var(--ink);font-weight:600}
+.rz2003-fcard{display:flex;align-items:baseline;gap:.4rem 1rem;flex-wrap:wrap;margin:1.2rem 0;padding:1rem 1.2rem;border:1px solid var(--line);border-left:3px solid var(--blue);border-radius:8px;text-decoration:none;color:var(--ink)}
+.rz2003-fcard b{font-size:1.02rem}
+.rz2003-fcard span{font-size:.9rem;color:var(--ink-3)}
+.rz2003-fcard:hover{background:var(--surface-2)}
+.rz2003-fsrc{font-size:.8rem;color:var(--ink-3);margin:.8rem 0 0}
+/* ryantey2003 · chain knowledge: core figures distilled from the entries (encrypted page "chain-knowledge") */
+.rz2003-know{margin:1.2rem 0 2.4rem;padding:1.35rem clamp(1rem,2vw,1.7rem) 1.1rem;border:1px solid var(--line);border-top:3px solid var(--c,var(--accent));border-radius:8px;background:var(--surface)}
+.rz2003-know .kh{display:flex;align-items:baseline;justify-content:space-between;gap:.4rem 1rem;flex-wrap:wrap;margin-bottom:1.1rem}
+.rz2003-know .kh h2{margin:0;font:700 1.25rem/1.3 var(--f-body)}
+.rz2003-know .kh span{font-size:.82rem;color:var(--ink-3)}
+.rz2003-mixes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,26rem),1fr));gap:1.3rem 2.2rem;margin-bottom:1.3rem}
+.rz2003-mix h3{margin:0 0 .55rem;font-size:.95rem;font-weight:600;line-height:1.45}
+.rz2003-seg{display:flex;gap:2px;height:28px}
+.rz2003-seg > span{display:flex;align-items:center;min-width:3px;padding-left:.4rem;border-radius:4px;overflow:hidden;white-space:nowrap;font:600 .8rem/1 var(--f-num);color:#fff}
+.rz2003-seg > span.dk{color:#0b0b0b}
+.rz2003-mix .lg{display:flex;flex-wrap:wrap;gap:.25rem 1.05rem;margin-top:.55rem;font-size:.84rem;color:var(--ink-2)}
+.rz2003-mix .lg i{display:inline-block;width:.72rem;height:.72rem;margin-right:.38rem;border-radius:2px;vertical-align:-.06rem}
+.rz2003-mix .from{margin-top:.35rem}
+.rz2003-facts{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,24rem),1fr));column-gap:2.2rem}
+.rz2003-fact{display:grid;grid-template-columns:auto 1fr;align-items:start;gap:.2rem .75rem;padding:.8rem 0 .75rem;border-top:1px solid var(--grid)}
+.rz2003-fact .k{grid-row:span 2;min-width:2.9rem;padding:.12rem .4rem;border-radius:4px;background:var(--surface-2);font-size:.76rem;font-weight:600;line-height:1.5;text-align:center;color:var(--ink-2)}
+.rz2003-fact .k.v{background:var(--blue-soft);color:var(--blue)}
+.rz2003-fact .k.p{background:var(--accent-soft);color:var(--accent-ink)}
+.rz2003-fact .k.j{background:var(--amber-soft);color:var(--warn)}
+.rz2003-fact p{margin:0;line-height:1.6}
+.rz2003-know .from{font-size:.78rem;line-height:1.5;color:var(--ink-3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rz2003-know .from a{color:var(--ink-3);text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:2px}
+.rz2003-know .from a:hover{color:var(--blue)}
+.rz2003-kgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,24rem),1fr));gap:1.2rem}
+.rz2003-kn{padding:1.05rem 1.15rem .6rem;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+.rz2003-kn .nh{display:flex;align-items:baseline;justify-content:space-between;gap:1rem;margin-bottom:.7rem;text-decoration:none;color:var(--ink)}
+.rz2003-kn .nh b{font-size:1.08rem}
+.rz2003-kn .nh span{font-size:.82rem;color:var(--blue);white-space:nowrap}
+.rz2003-kn .rz2003-mix{margin-bottom:.8rem}
+.rz2003-kn .rz2003-facts{grid-template-columns:1fr}
+.rz2003-row .ex a.hd{font-weight:500}
+.rz2003-row .ex.kh{white-space:normal;align-items:flex-start;line-height:1.38}
+.rz2003-row .ex.kh a.hd{flex:1 1 auto;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;text-overflow:clip}
 .rz2003-pagecard{display:flex;flex-direction:column;gap:.2rem;margin:0 0 1.2rem;padding:1rem 1.2rem;border:1px solid var(--line);border-left:3px solid var(--blue);background:#fff;text-decoration:none;color:var(--ink)}
 .rz2003-pagecard b{color:var(--blue);font-size:1.05rem}
 .rz2003-pagecard span{color:var(--ink-2);font-size:.92rem}
@@ -302,17 +427,39 @@ body[data-page=p] .rz2003-main{max-width:none;padding-bottom:2rem}
 </head>
 <body data-page="lock">
 <div class="rz2003-lock" id="lock" data-ryantey2003="lock">
-<form id="lockForm" autocomplete="on" data-ryantey2003="unlock-form">
+<section class="rz2003-lock-brand" aria-label="网站介绍">
   <div class="rz2003-logo"><span class="rz2003-tile" aria-hidden="true"><span><sup>14</sup>Si</span><span><sup>3</sup>Li</span></span><span class="rz2003-name"><b>光储·硅/锂研究</b><small>RYANZZY · PV &amp; ESS</small></span></div>
-  <input type="text" name="username" value="ryanzzy-research" autocomplete="username" hidden>
-  <label for="pw">输入密码查看</label>
-  <input id="pw" type="password" autocomplete="current-password" required>
-  <div class="row">
-    <label class="remember"><input type="checkbox" id="remember"> 在这台设备记住</label>
-    <button class="rz2003-btn pri" type="submit">进入</button>
+  <div class="rz2003-lock-copy">
+    <div class="rz2003-lock-eyebrow">PV · ESS · Research</div>
+    <h1>光储·硅/锂研究</h1>
+    <p>光伏与储能的价格、政策、企业动向和产业链要点，按环节和国家整理，每个工作日更新。</p>
+    <ol class="rz2003-lock-feats">
+      <li><i>01</i><b>产业链要点</b><span>光伏 8 个环节、储能 9 个环节：技术路线占比、产能产量、价格与企业动向</span></li>
+      <li><i>02</i><b>国家与地区</b><span>世界地图按资料覆盖着色，点国家直达当地的项目、政策与价格</span></li>
+      <li><i>03</i><b>储能拆解平台</b><span>从 5 MWh 储能舱一层层拆到电芯，再追到原料</span></li>
+    </ol>
   </div>
+  <div class="rz2003-lock-foot">RYANZZY · PV &amp; ESS RESEARCH</div>
+  <div class="rz2003-lock-art" id="lockArt" aria-hidden="true"></div>
+</section>
+<div class="rz2003-lock-pane">
+<form id="lockForm" autocomplete="on" data-ryantey2003="unlock-form">
+  <h2>欢迎回来</h2>
+  <p class="sub">输入访问密码，进入研究面板。</p>
+  <input type="text" name="username" value="ryanzzy-research" autocomplete="username" hidden>
+  <label class="lbl" for="pw">访问密码</label>
+  <div class="rz2003-field" id="pwField">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>
+    <input id="pw" type="password" autocomplete="current-password" required aria-describedby="lockMsg">
+    <button class="rz2003-eye" id="pwToggle" type="button" aria-pressed="false" aria-controls="pw"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/></svg><span>显示</span></button>
+  </div>
+  <p class="rz2003-caps" id="capsMsg" hidden>大写锁定已打开</p>
+  <label class="remember"><input type="checkbox" id="remember"> 在这台设备记住 <small>（公用电脑不要勾）</small></label>
+  <button class="rz2003-go" id="goBtn" type="submit"><span class="spin" aria-hidden="true"></span><span class="txt">进入研究面板</span><span class="arr" aria-hidden="true">→</span></button>
   <div class="msg" id="lockMsg" role="status"></div>
+  <div class="rz2003-lock-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4.5 6v5.5c0 4.5 3.2 8.3 7.5 9.5 4.3-1.2 7.5-5 7.5-9.5V6L12 3Z"/><path d="m8.8 12.2 2.2 2.2 4.3-4.4"/></svg><span>资料以 AES-256 加密存放。密码只在你的浏览器里用来解密，不会发送到任何服务器。</span></div>
 </form>
+</div>
 </div>
 
 <div id="app" hidden data-ryantey2003="app">
@@ -399,7 +546,7 @@ const esc = v => String(v == null ? "" : v).replace(/[&<>"']/g, c => ({"&":"&amp
 const safeUrl = u => typeof u === "string" && /^https:\/\//.test(u) ? u : "";
 const arr = v => Array.isArray(v) ? v : [];
 const typeOf = k => TYPES[k] || {n: k || "未分类", c: "#94A3B8"};
-const S = {items: [], byId: new Map(), exportedAt: "", q: "", dataKey: null, kid: "", pages: new Map(), geo: null, names: new Map(), cname: new Map(), a2: new Map(), byC: new Map(), byL: new Map(), keys: new Set()};
+const S = {items: [], byId: new Map(), exportedAt: "", q: "", dataKey: null, kid: "", pages: new Map(), know: null, fin: null, geo: null, names: new Map(), cname: new Map(), a2: new Map(), byC: new Map(), byL: new Map(), keys: new Set()};
 
 /* ---------- crypto: PBKDF2-SHA256 → key-encryption key → AES-GCM data key ---------- */
 const b64d = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
@@ -446,7 +593,8 @@ async function unlockRemembered(){
   if (key.kid !== saved.kid) { try { localStorage.removeItem(STORE); } catch (e) {} return null; }
   try { return await openData(b64d(saved.k)); } catch (e) { try { localStorage.removeItem(STORE); } catch (e2) {} return null; }
 }
-async function loadMap(){ try { const r = await fetch(FILES.map); return r.ok ? await r.json() : null; } catch (e) { return null; } }
+let mapP = null;  // fetched once: the lock screen draws it as a backdrop, the home panel colours it
+function loadMap(){ return mapP || (mapP = fetch(FILES.map).then(r => r.ok ? r.json() : null).catch(() => null)); }
 
 /* ---------- data shaping ---------- */
 function blobOf(x){
@@ -584,7 +732,7 @@ function navHtml(){
   const ext = (href, label) => '<a href="' + esc(href) + '" target="_blank" rel="noopener noreferrer"><em>' + String(++i).padStart(2, "0") + "</em><span>" + esc(label) + " ↗</span></a>";
   const other = S.items.filter(x => !x._n.length).length, cn = inCountry("CHN").length;
   let h = link("#/", "资料库首页") + link("#/r", "最近更新") + ext(LIBRARY_URL, "问资料库（Claude）");
-  h += "<h4>产业链</h4>" + CHAINS.map(ch => link("#/c/" + ch.k, ch.n, inChain(ch.k).length) + Object.entries(PAGES).filter(([, pg]) => pg.chain === ch.k).map(([key, pg]) => link("#/p/" + key, pg.n)).join("")).join("") +
+  h += "<h4>产业链</h4>" + CHAINS.map(ch => link("#/c/" + ch.k, ch.n, inChain(ch.k).length) + (S.fin && ch.k === FIN_CHAIN ? link("#/f", "财报分析", S.fin.companies.length) : "") + Object.entries(PAGES).filter(([, pg]) => pg.chain === ch.k).map(([key, pg]) => link("#/p/" + key, pg.n)).join("")).join("") +
     NAV_NODES.map(key => { const {nd} = nodeOf(key); return nd ? link("#/n/" + key, nd.n, S.items.filter(x => x._n.includes(key)).length) : ""; }).join("") +
     (other ? link("#/n/other", "未归入环节", other) : "");
   h += "<h4>国家与地区</h4>" + link("#/g", "国家与地区", S.keys.size) + (cn ? link("#/g/CHN", "中国", cn) : "") + link("#/g/@overseas", "海外市场", overseas().length) + link("#/g/@none", "未标地区", S.items.filter(x => !arr(x.region).length).length);
@@ -624,6 +772,134 @@ function mapTip(ev){
   tip.style.left = x + "px"; tip.style.top = y + "px";
 }
 
+/* ---------- 财报分析 ----------
+   ryantey2003 · A-share PV listed companies' statements from Ryan's "A股光伏财务情报平台", compacted by
+   tools/build_fin_ryantey2003.py in the private repo and encrypted like a page ("fin-pv"). Amounts in 亿元, ratios in %. */
+async function loadFin(){ try { const f = JSON.parse(await openPage("fin-pv")); S.fin = f && arr(f.companies).length ? f : null; } catch (e) { S.fin = null; } }
+const FIN_CHAIN = "pv";
+const finIdx = label => S.fin.periods.indexOf(label);
+const finV = (c, k, label) => { const r = c.d[k]; return r ? r[finIdx(label)] ?? null : null; };
+const finLast = () => S.fin.periods.filter(p => p.endsWith("A")).pop();
+const finPrev = () => { const a = S.fin.periods.filter(p => p.endsWith("A")); return a[a.length - 2]; };
+const finQ = () => S.fin.periods[S.fin.periods.length - 1].endsWith("A") ? "" : S.fin.periods[S.fin.periods.length - 1];
+function fAmt(v){ if (v == null) return "—"; const a = Math.abs(v), d = a >= 100 ? 0 : a >= 10 ? 1 : 2; return v.toLocaleString("en-US", {minimumFractionDigits: d, maximumFractionDigits: d}); }
+const fPct = v => v == null ? "—" : v.toFixed(1) + "%";
+const fYoy = (a, b) => a == null || b == null || !b ? null : (a - b) / Math.abs(b) * 100;
+const finCos = stage => S.fin.companies.filter(c => !stage || c.s === stage);
+const sum = (cos, k, label) => { let t = 0, n = 0; for (const c of cos) { const v = finV(c, k, label); if (v != null) { t += v; n++; } } return n ? t : null; };
+const td = (v, txt, cls) => '<td' + (cls || (v != null && v < 0) ? ' class="' + (cls || "neg") + '"' : "") + ">" + txt + "</td>";
+const finStages = node => S.fin ? S.fin.stages.filter(z => !node || z.node === node) : [];
+function finSrc(){ return '<p class="rz2003-fsrc">来源：' + esc(S.fin.source) + "。数据截至 " + esc(S.fin.as_of) + "，" + esc(S.fin.period_note) + "；金额单位 " + esc(S.fin.unit) + "。</p>"; }
+function finBars(rows, title, cap){
+  const vals = rows.map(r => r.v ?? 0), lo = Math.min(0, ...vals), hi = Math.max(0, ...vals), span = hi - lo || 1, z = -lo / span * 100;
+  return '<div class="rz2003-fbars" data-ryantey2003="fin-bars"><h3>' + esc(title) + "</h3>" + rows.map(r => { const w = Math.abs(r.v ?? 0) / span * 100;
+    return '<a class="rz2003-fbar" href="' + r.href + '" title="' + esc(r.n + "：" + fAmt(r.v) + " 亿元") + '"><span>' + esc(r.n) + '</span><span class="tr" style="--z:' + z.toFixed(2) + '%"><i class="' + (r.v < 0 ? "neg" : "") + '" style="left:' + (r.v < 0 ? z - w : z).toFixed(2) + "%;width:" + w.toFixed(2) + '%"></i></span><span>' + fAmt(r.v) + "</span></a>"; }).join("") +
+    (cap ? '<p class="cap">' + esc(cap) + "</p>" : "") + "</div>";
+}
+function finView(){
+  const L = finLast(), P = finPrev(), Q = finQ(), all = finCos();
+  const loss = all.filter(c => (finV(c, "np", L) ?? 0) < 0).length, rev = sum(all, "rev", L), np = sum(all, "np", L), npq = Q ? sum(all, "np", Q) : null;
+  let h = '<div class="rz2003-head"><h1>财报分析</h1><span class="count">' + all.length + ' 家</span></div><p class="rz2003-note">A 股光伏上市公司（核心光伏 + 相关暴露），按产业链环节分组，看收入、利润、毛利、现金流和负债。点环节看公司，点公司看历年报表。</p>';
+  h += '<section class="rz2003-fkpis" aria-label="' + esc(L) + ' 合计">' + [[fAmt(rev), L.slice(0, 4) + " 年合计营收（亿元）"], [fAmt(np), L.slice(0, 4) + " 年合计归母净利（亿元）"], [loss + " / " + all.length, L.slice(0, 4) + " 年亏损公司"], ...(Q ? [[fAmt(npq), Q + " 合计归母净利（亿元）"]] : [])]
+    .map(([v, l]) => "<div><b>" + v + "</b><span>" + esc(l) + "</span></div>").join("") + "</section>";
+  const rows = S.fin.stages.map(z => { const cs = finCos(z.n); return {z, cs, n: z.n, v: sum(cs, "np", L), href: "#/f/" + encodeURIComponent(z.n)}; });
+  h += finBars(rows.slice().sort((a, b) => (b.v ?? 0) - (a.v ?? 0)), L.slice(0, 4) + " 年各环节归母净利润合计（亿元）", "红色为亏损。各环节是该环节上市公司的合计，含相关暴露公司（如多元集团的光伏板块按全公司报表计）。");
+  h += '<div class="rz2003-tw"><table><thead><tr><th>环节</th><th>公司</th><th>' + L + " 营收</th><th>营收同比</th><th>" + L + " 归母净利</th><th>毛利率</th><th>亏损家数</th>" + (Q ? "<th>" + Q + " 归母净利</th>" : "") + "</tr></thead><tbody>" +
+    rows.map(({z, cs}) => { const r = sum(cs, "rev", L), rp = sum(cs, "rev", P), n = sum(cs, "np", L), gp = sum(cs, "gp", L), y = fYoy(r, rp), nq = Q ? sum(cs, "np", Q) : null;
+      return '<tr><td><a href="#/f/' + encodeURIComponent(z.n) + '">' + esc(z.n) + "</a></td>" + td(null, cs.length) + td(r, fAmt(r)) + td(y, y == null ? "—" : (y > 0 ? "+" : "") + y.toFixed(1) + "%") + td(n, fAmt(n)) +
+        td(null, r ? fPct(gp / r * 100) : "—") + td(null, cs.filter(c => (finV(c, "np", L) ?? 0) < 0).length) + (Q ? td(nq, fAmt(nq)) : "") + "</tr>"; }).join("") + "</tbody></table></div>";
+  return h + finSrc();
+}
+function finStageView(stage){
+  const L = finLast(), P = finPrev(), Q = finQ(), cs = finCos(stage).slice().sort((a, b) => (finV(b, "rev", L) ?? -1e9) - (finV(a, "rev", L) ?? -1e9));
+  const z = S.fin.stages.find(x => x.n === stage), nd = z && z.node ? nodeOf(z.node).nd : null;
+  let h = '<div class="rz2003-head"><h1>' + esc(stage) + '</h1><span class="count">' + cs.length + ' 家</span></div><p class="rz2003-note">按 ' + esc(L) + " 营收从大到小。" + (nd ? '产业链资料见 <a href="#/n/' + z.node + '">' + esc(nd.n) + "</a>。" : "") + "</p>";
+  h += finBars(cs.map(c => ({n: c.n, v: finV(c, "np", L), href: "#/f/c/" + c.t})), L.slice(0, 4) + " 年归母净利润（亿元）", "");
+  h += '<div class="rz2003-tw"><table><thead><tr><th>公司</th><th>代码</th><th>' + L + " 营收</th><th>同比</th><th>归母净利</th><th>毛利率</th><th>经营现金流</th><th>资产负债率</th>" + (Q ? "<th>" + Q + " 归母净利</th>" : "") + "</tr></thead><tbody>" +
+    cs.map(c => { const r = finV(c, "rev", L), y = fYoy(r, finV(c, "rev", P)), n = finV(c, "np", L), o = finV(c, "ocf", L), nq = Q ? finV(c, "np", Q) : null;
+      return '<tr><td><a href="#/f/c/' + c.t + '">' + esc(c.n) + "</a>" + (c.tier === "相关暴露" ? ' <small style="color:var(--ink-3)">相关</small>' : "") + "</td>" + td(null, c.t) + td(r, fAmt(r)) + td(y, y == null ? "—" : (y > 0 ? "+" : "") + y.toFixed(1) + "%") +
+        td(n, fAmt(n)) + td(null, fPct(finV(c, "gm", L))) + td(o, fAmt(o)) + td(null, fPct(finV(c, "dar", L))) + (Q ? td(nq, fAmt(nq)) : "") + "</tr>"; }).join("") + "</tbody></table></div>";
+  return h + finSrc();
+}
+function finChart(c, k, title){
+  const ps = S.fin.periods, vals = ps.map(p => finV(c, k, p)), W = 600, H = 210, pl = 8, pr = 8, pt = 22, pb = 26;
+  const lo = Math.min(0, ...vals.filter(v => v != null)), hi = Math.max(0, ...vals.filter(v => v != null)), span = hi - lo || 1;
+  const y = v => pt + (hi - v) / span * (H - pt - pb), bw = (W - pl - pr) / ps.length, z = y(0);
+  let g = '<line class="zl" x1="' + pl + '" x2="' + (W - pr) + '" y1="' + z.toFixed(1) + '" y2="' + z.toFixed(1) + '"/>';
+  ps.forEach((p, i) => { const v = vals[i], x = pl + i * bw + bw * 0.18, w = bw * 0.64;
+    if (v != null) { const top = Math.min(y(v), z), hh = Math.max(1, Math.abs(y(v) - z));
+      g += '<rect x="' + x.toFixed(1) + '" y="' + top.toFixed(1) + '" width="' + w.toFixed(1) + '" height="' + hh.toFixed(1) + '" rx="3" class="' + (v < 0 ? "neg" : p.endsWith("A") ? "" : "q") + '"><title>' + esc(p + "：" + fAmt(v) + " 亿元") + "</title></rect>"; }
+    if (i % 2 === 1 || i === ps.length - 1) g += '<text x="' + (x + w / 2).toFixed(1) + '" y="' + (H - 8) + '" text-anchor="middle">' + esc(p.endsWith("A") ? p.slice(2, 4) : p.slice(2)) + "</text>"; });
+  const li = S.fin.periods.indexOf(finLast()), lv = vals[li];
+  if (lv != null) { const x = pl + li * bw + bw / 2; g += '<text class="v" x="' + x.toFixed(1) + '" y="' + (lv < 0 ? y(lv) + 14 : y(lv) - 6).toFixed(1) + '" text-anchor="middle">' + fAmt(lv) + "</text>"; }
+  return '<div class="rz2003-fchart"><h3>' + esc(title) + '</h3><svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="' + esc(title + "：" + ps.map((p, i) => p + " " + fAmt(vals[i])).join("，")) + '">' + g + "</svg></div>";
+}
+const FIN_ROWS = [["利润表"], ["rev", "营业收入"], ["gm", "毛利率", "pct"], ["op", "营业利润"], ["np", "归母净利润"], ["dnp", "扣非归母净利润"], ["rd", "研发费用"], ["imp", "资产与信用减值"],
+  ["现金流量表"], ["ocf", "经营活动现金流"], ["capex", "资本开支"], ["fcf", "自由现金流"],
+  ["资产负债表"], ["ta", "总资产"], ["tl", "总负债"], ["dar", "资产负债率", "pct"], ["cash", "货币资金"], ["inv", "存货"], ["ar", "应收账款"], ["netcash", "净现金"], ["cr", "流动比率", "x"]];
+function finCompanyView(t){
+  const c = S.fin.companies.find(x => x.t === t); if (!c) return null;
+  const ps = S.fin.periods.slice(-6);
+  let h = '<div class="rz2003-head"><h1>' + esc(c.n) + '</h1><span class="count">' + esc(c.t + "." + c.x) + '</span></div><p class="rz2003-note"><a href="#/f/' + encodeURIComponent(c.s) + '">' + esc(c.s) + "</a> · " + esc(c.tier) + "。合并报表口径；" + esc(finQ() ? finQ() + " 为一季度累计。" : "") + "</p>";
+  h += '<div class="rz2003-fcharts">' + finChart(c, "rev", "营业收入（亿元）") + finChart(c, "np", "归母净利润（亿元）") + "</div>";
+  h += '<div class="rz2003-tw"><table><thead><tr><th>项目</th>' + ps.map(p => "<th>" + esc(p) + "</th>").join("") + "</tr></thead><tbody>" +
+    FIN_ROWS.map(r => r.length === 1 ? '<tr class="grp"><td colspan="' + (ps.length + 1) + '">' + esc(r[0]) + "</td></tr>" : !c.d[r[0]] ? "" :
+      "<tr><td>" + esc(r[1]) + "</td>" + ps.map(p => { const v = finV(c, r[0], p); return td(r[2] === "x" || r[0] === "dar" ? null : v, r[2] === "pct" ? fPct(v) : r[2] === "x" ? (v == null ? "—" : v.toFixed(2)) : fAmt(v)); }).join("") + "</tr>").join("") + "</tbody></table></div>";
+  return h + finSrc();
+}
+function finCard(node){
+  const zs = finStages(node); if (!zs.length) return "";
+  return '<a class="rz2003-fcard" href="#/f/' + encodeURIComponent(zs[0].n) + '" data-ryantey2003="fin-card"><b>上市公司财报 →</b><span>' + zs.map(z => esc(z.n) + " " + finCos(z.n).length + " 家").join(" · ") + "</span></a>";
+}
+
+/* ---------- chain knowledge ----------
+   ryantey2003 · core figures and views distilled from the entries (shares, output, prices, company moves), kept by hand in the
+   private repo (site-pages/chain-knowledge_ryantey2003.json) and encrypted like a page. {nodes: {"pv:cell": {head, mix:[], facts:[]}}} */
+const KN_C = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17"], KN_OTHER = "#9AA3AF";  // validated categorical order, never cycled
+async function loadKnow(){ try { const k = JSON.parse(await openPage("chain-knowledge")); S.know = k && k.nodes ? k : null; } catch (e) { S.know = null; } }
+const knowOf = key => (S.know && S.know.nodes[key]) || null;
+function fromHtml(f){
+  const x = S.byId.get(f.src), when = f.asof ? " · " + esc(f.asof) : "";
+  return '<div class="from">来源：' + (x ? '<a href="#/e/' + encodeURIComponent(x.id) + '" title="' + esc(x.title) + '">' + esc(x.title) + "</a>" : esc(f.src || "")) + when + "</div>";
+}
+function mixHtml(m){
+  const pct = m.unit === "%", num = v => +v || 0;
+  let parts = arr(m.parts).filter(z => num(z.v) > 0).map(z => ({n: z.n, v: num(z.v), o: /^其他/.test(z.n) ? 1 : 0}));
+  parts = [...parts.filter(z => !z.o), ...parts.filter(z => z.o)];  // a named 其他 stays grey and last
+  if (parts.filter(z => !z.o).length > 6) { const keep = parts.filter(z => !z.o).slice(0, 5); parts = [...keep, {n: "其他", v: parts.filter(z => !keep.includes(z)).reduce((a, z) => a + z.v, 0), o: 1}]; }
+  let tot = parts.reduce((a, z) => a + z.v, 0);
+  if (pct && tot < 99.5) { const o = parts.find(z => z.o); if (o) o.v += 100 - tot; else parts.push({n: "其他 / 未列出", v: 100 - tot, o: 1}); tot = 100; }
+  if (!tot) return "";
+  const fmt = v => (Math.round(v * 10) / 10).toLocaleString("en-US") + (pct ? "%" : m.unit ? " " + m.unit : "");
+  let ci = 0;
+  for (const z of parts) { z.c = z.o ? KN_OTHER : KN_C[ci++]; z.share = z.v / tot; z.lab = z.share >= 0.09; }
+  const seg = parts.map(z => '<span style="flex:' + z.v + " 1 0;background:" + z.c + '"' + (z.c === "#f2a600" ? ' class="dk"' : "") + ' title="' + esc(z.n + "：" + fmt(z.v)) + '">' + (z.lab ? esc(fmt(z.v)) : "") + "</span>").join("");
+  const lg = parts.map(z => '<span><i style="background:' + z.c + '"></i>' + esc(z.n) + (z.lab ? "" : " " + esc(fmt(z.v))) + "</span>").join("");
+  return '<div class="rz2003-mix" data-ryantey2003="mix"><h3>' + esc(m.title) + '</h3><div class="rz2003-seg" role="img" aria-label="' + esc(m.title + "：" + parts.map(z => z.n + " " + fmt(z.v)).join("，")) + '">' + seg + '</div><div class="lg">' + lg + "</div>" + fromHtml(m) + "</div>";
+}
+const KIND_CLS = {占比: "v", 价格: "p", 判断: "j"};
+const factHtml = f => '<div class="rz2003-fact"><span class="k' + (KIND_CLS[f.k] ? " " + KIND_CLS[f.k] : "") + '">' + esc(f.k || "要点") + "</span><p" + (f.q ? ' title="原文：' + esc(f.q) + '"' : "") + ">" + esc(f.t) + "</p>" + fromHtml(f) + "</div>";
+function knowSources(list){ return new Set(list.map(f => f.src)).size; }
+function knowBlock(key, color){
+  const k = knowOf(key); if (!k) return "";
+  const mix = arr(k.mix), facts = arr(k.facts);
+  return '<section class="rz2003-know" style="--c:' + color + '" data-ryantey2003="knowledge"><div class="kh"><h2>核心数据</h2><span>从 ' + knowSources([...mix, ...facts]) + " 份资料提炼" + (S.know.updated ? " · 整理 " + esc(S.know.updated) : "") + "</span></div>" +
+    (mix.length ? '<div class="rz2003-mixes">' + mix.map(mixHtml).join("") + "</div>" : "") + '<div class="rz2003-facts">' + facts.map(factHtml).join("") + "</div></section>";
+}
+function chainKnow(ch){
+  const cards = ch.nodes.map(nd => { const key = ch.k + ":" + nd.k, k = knowOf(key); if (!k) return "";
+    const mix = arr(k.mix), facts = arr(k.facts), n = mix.length + facts.length;
+    return '<div class="rz2003-kn"><a class="nh" href="#/n/' + key + '"><b>' + esc(nd.n) + "</b><span>全部 " + n + " 条 →</span></a>" + (mix[0] ? mixHtml(mix[0]) : "") +
+      '<div class="rz2003-facts">' + facts.slice(0, mix[0] ? 3 : 4).map(factHtml).join("") + "</div></div>"; }).join("");
+  return cards ? '<section class="rz2003-know" style="--c:' + ch.c + '" data-ryantey2003="knowledge"><div class="kh"><h2>各环节核心数据</h2><span>' + (S.know.updated ? "整理 " + esc(S.know.updated) + " · " : "") + "点环节看全部</span></div><div class=\"rz2003-kgrid\">" + cards + "</div></section>" : "";
+}
+/* Entry lists under a chain or node: meeting summaries are listed apart at the bottom (their figures are already in the knowledge above). */
+function relatedHtml(list, filterType){
+  const meet = list.filter(x => x.type === "meeting").sort(byDate), rest = list.filter(x => x.type !== "meeting");
+  return '<div class="rz2003-sec"><h2>相关资料</h2></div>' + listBody(rest, filterType === "meeting" ? "" : filterType) +
+    (meet.length ? '<div class="rz2003-sec"><h2>会议小结</h2><a class="more" href="#/t/meeting">全部会议小结 →</a></div><p class="rz2003-note">会议全文在这里；会上谈到的产量、价格、企业动向已经整理进上面的核心数据。</p>' + cards(meet) : "");
+}
+
 /* ---------- views ---------- */
 function badge(x){ const t = typeOf(x.type); return '<span class="rz2003-badge"><i style="background:' + t.c + '"></i>' + esc(t.n) + "</span>"; }
 function card(x){
@@ -652,10 +928,13 @@ function lane(ch){
     const tool = x => x.type === "output" || x.type === "work" ? 1 : 0;
     const ex = list.filter(x => !shown.has(x.id)).sort((a, b) => tool(a) - tool(b) || a._n.length - b._n.length || byDate(a, b)).slice(0, 2);
     ex.forEach(x => shown.add(x.id));
+    const kn = knowOf(key);
+    const exHtml = kn && kn.head ? '<i>要点：</i><a class="hd" href="#/n/' + key + '" title="' + esc(kn.head) + '">' + esc(kn.head) + "</a>"
+      : ex.length ? "<i>例：</i>" + ex.map(x => { const f = x._c.size === 1 ? flag([...x._c][0]) : ""; return '<a href="#/e/' + encodeURIComponent(x.id) + '" title="' + esc(x.title) + '">' + (f ? '<span class="fl" aria-hidden="true">' + f + "</span>" : "") + esc(x.title) + "</a>"; }).join("") : "";
     return '<div class="rz2003-row' + (list.length ? "" : " empty") + '"><span class="up">' + esc(nd.up) + '</span><span class="ar" aria-hidden="true">→</span>' +
       '<a class="nd" href="#/n/' + key + '"><b>' + esc(nd.n) + "</b><em>" + list.length + " 份</em><small>" + esc(nd.up + " → " + nd.n + " → " + nd.down) + "</small></a>" +
       '<span class="ar" aria-hidden="true">→</span><span class="down">' + esc(nd.down) + "</span>" +
-      '<span class="ex">' + (ex.length ? "<i>例：</i>" + ex.map(x => { const f = x._c.size === 1 ? flag([...x._c][0]) : ""; return '<a href="#/e/' + encodeURIComponent(x.id) + '" title="' + esc(x.title) + '">' + (f ? '<span class="fl" aria-hidden="true">' + f + "</span>" : "") + esc(x.title) + "</a>"; }).join("") : "") + "</span></div>";
+      '<span class="ex' + (kn && kn.head ? " kh" : "") + '">' + exHtml + "</span></div>";
   }).join("");
   return '<div class="rz2003-lane" style="--c:' + ch.c + '"><a class="lab" href="#/c/' + ch.k + '"><b>' + esc(ch.n.replace("产业链", "")) + "</b><small>" + esc(ch.sub) + " · " + ch.nodes.length + " 个环节</small></a><div class=\"rz2003-rows\">" + rows + "</div></div>";
 }
@@ -731,17 +1010,27 @@ function route(){
   if (kind === "e") { const x = S.byId.get(arg); h = x ? reader(x) : '<div class="rz2003-empty">找不到这条资料。<br><br><a href="#/">回到首页</a></div>';
     if (x) { crumb = [[typeOf(x.type).n, "#/t/" + x.type], [x.title]]; nav = "#/t/" + x.type; } }
   else if (kind === "n" && arg === "other") { h = listView("综合 · 未归入环节", S.items.filter(x => !x._n.length), filterType, "这些资料没有匹配到任何产业链环节。"); crumb = [["未归入环节"]]; nav = "#/n/other"; }
-  else if (kind === "n") { const {ch, nd} = nodeOf(arg); h = listView(nodeLabel(arg), S.items.filter(x => x._n.includes(arg)), filterType, nd ? nd.up + " → " + nd.n + " → " + nd.down : "");
+  else if (kind === "n") { const {ch, nd} = nodeOf(arg), list = S.items.filter(x => x._n.includes(arg));
+    h = '<div class="rz2003-head"><h1>' + esc(nodeLabel(arg)) + '</h1><span class="count">' + list.length + " 份</span></div>" + (nd ? '<p class="rz2003-note">' + esc(nd.up + " → " + nd.n + " → " + nd.down) + "</p>" : "") +
+      knowBlock(arg, ch ? ch.c : "") + finCard(arg) + relatedHtml(list, filterType);
     if (ch) { crumb = [[ch.n, "#/c/" + ch.k], [nd ? nd.n : arg]]; nav = NAV_NODES.includes(arg) ? "#/n/" + arg : "#/c/" + ch.k; } }
   else if (kind === "c" && CHAINS.some(z => z.k === arg)) { const ch = CHAINS.find(z => z.k === arg), list = inChain(ch.k);
     h = '<div class="rz2003-head"><h1>' + esc(ch.n) + '</h1><span class="count">' + list.length + ' 份</span></div><p class="rz2003-note">' + esc(ch.lead) + "</p>" +
       Object.entries(PAGES).filter(([, pg]) => pg.chain === ch.k).map(([key, pg]) => '<a class="rz2003-pagecard" href="#/p/' + key + '"><b>' + esc(pg.n) + " →</b><span>" + esc(pg.lead) + "</span></a>").join("") +
-      '<section class="rz2003-flowbox">' + lane(ch) + "</section>" + listBody(list, filterType);
+      (S.fin && ch.k === FIN_CHAIN ? '<a class="rz2003-fcard" href="#/f"><b>财报分析 →</b><span>' + S.fin.companies.length + " 家 A 股光伏上市公司，按环节看收入、利润、现金流和负债</span></a>" : "") +
+      '<section class="rz2003-flowbox">' + lane(ch) + "</section>" + chainKnow(ch) + relatedHtml(list, filterType);
     crumb = [[ch.n]]; nav = "#/c/" + ch.k; }
   else if (kind === "p" && PAGES[arg]) { const pg = PAGES[arg], ch = CHAINS.find(z => z.k === pg.chain);
     h = '<div class="rz2003-head"><h1>' + esc(pg.n) + '</h1><button class="rz2003-btn" id="pageOpen" type="button" disabled>新窗口打开 ↗</button></div><p class="rz2003-note">' + esc(pg.lead) + "</p>" +
       '<div class="rz2003-frame" id="pageFrame" data-page="' + esc(arg) + '" data-ryantey2003="page"><div class="rz2003-frame-msg">正在解密…</div></div>';
     crumb = ch ? [[ch.n, "#/c/" + ch.k], [pg.n]] : [[pg.n]]; nav = "#/p/" + arg; page = "p"; }
+  else if (kind === "f" && S.fin) {
+    const ch = CHAINS.find(z => z.k === FIN_CHAIN), m = arg.match(/^c\/(\d{6})$/), co = m ? finCompanyView(m[1]) : null, c = m ? S.fin.companies.find(x => x.t === m[1]) : null;
+    if (!arg) { h = finView(); crumb = [[ch.n, "#/c/" + ch.k], ["财报分析"]]; }
+    else if (co) { h = co; crumb = [["财报分析", "#/f"], [c.s, "#/f/" + encodeURIComponent(c.s)], [c.n]]; }
+    else if (S.fin.stages.some(z => z.n === arg)) { h = finStageView(arg); crumb = [["财报分析", "#/f"], [arg]]; }
+    else h = '<div class="rz2003-empty">找不到这家公司或环节。<br><br><a href="#/f">回到财报分析</a></div>';
+    nav = "#/f"; page = "f"; }
   else if (kind === "t" && TYPES[arg]) { h = listView(TYPES[arg].n, S.items.filter(x => x.type === arg), "", ""); crumb = [["资料类型"], [TYPES[arg].n]]; nav = "#/t/" + arg; }
   else if (kind === "g" && !arg) { h = geoView(); crumb = [["国家与地区"]]; nav = "#/g"; }
   else if (kind === "g") {
@@ -800,15 +1089,28 @@ $("lockBtn").addEventListener("click", () => { try { localStorage.removeItem(STO
 $("libLink").href = $("ask").href = LIBRARY_URL;
 
 async function enter(payload){
-  load(payload); geoIndex(await loadMap());
+  load(payload); geoIndex(await loadMap()); await Promise.all([loadKnow(), loadFin()]);
   $("nav").innerHTML = navHtml();
   $("lock").hidden = true; $("app").hidden = false; route();
 }
+/* ---------- lock screen ---------- */
+function busy(on){ const b = $("goBtn"); b.disabled = on; b.querySelector(".txt").textContent = on ? "正在解密…" : "进入研究面板"; }
+function showPw(on){ $("pw").type = on ? "text" : "password"; $("pwToggle").setAttribute("aria-pressed", String(on)); $("pwToggle").querySelector("span").textContent = on ? "隐藏" : "显示"; }
+$("pwToggle").addEventListener("click", () => { showPw($("pw").type === "password"); $("pw").focus(); });
+for (const t of ["keydown", "keyup"]) $("pw").addEventListener(t, ev => { if (ev.getModifierState) $("capsMsg").hidden = !ev.getModifierState("CapsLock"); });
+$("pw").addEventListener("input", () => { delete $("pwField").dataset.bad; });
 $("lockForm").addEventListener("submit", async ev => {
-  ev.preventDefault(); const pw = $("pw").value; if (!pw) return;
-  const msg = $("lockMsg"); msg.className = "msg busy"; msg.textContent = "正在解锁…";
-  try { const data = await unlockWithPassword(pw, $("remember").checked); $("pw").value = ""; msg.textContent = ""; await enter(data); }
-  catch (e) { msg.className = "msg"; msg.textContent = e.bad ? "密码不对，请再试一次。" : "资料读取失败，请稍后刷新重试。"; $("pw").select(); }
+  ev.preventDefault(); const pw = $("pw").value; if (!pw) { $("pw").focus(); return; }
+  const msg = $("lockMsg"); msg.className = "msg busy"; msg.textContent = ""; busy(true);
+  try { const data = await unlockWithPassword(pw, $("remember").checked); $("pw").value = ""; showPw(false); await enter(data); }
+  catch (e) { msg.className = "msg"; msg.textContent = e.bad ? "密码不对，请再试一次。" : "资料读取失败，请稍后刷新重试。"; $("pwField").dataset.bad = "1"; $("pw").select(); }
+  finally { busy(false); }
+});
+// backdrop for the brand panel: the public country outlines only, China picked out; nothing from the encrypted library
+loadMap().then(m => {
+  if (!m || !arr(m.countries).length || $("lock").hidden) return;
+  $("lockArt").innerHTML = '<svg viewBox="0 0 ' + m.w + " " + m.h + '">' + m.countries.map(c => '<path d="' + c.d + '"' + (c.i === "CHN" ? ' class="hot"' : "") + "/>").join("") + "</svg>";
+  requestAnimationFrame(() => $("lockArt").classList.add("on"));
 });
 (async () => {
   if (!window.crypto || !crypto.subtle || typeof DecompressionStream === "undefined") { $("lockMsg").textContent = "这个浏览器太旧，打不开加密资料，请换用新版 Chrome、Safari 或 Edge。"; return; }

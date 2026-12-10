@@ -31,7 +31,20 @@ ITEMS = [
     {"id": "t-power", "title": "电力现货价差", "type": "note", "sector": "ess", "summary": "电力市场与电价", "date": "2026-12-05"},
     {"id": "t-pv", "title": "TOPCon 组件 FOB", "type": "price", "sector": "pv", "summary": "组件出口价", "date": "2026-12-04", "region": ["印度", "东南亚"]},
     {"id": "t-meet", "title": "客户拜访小结", "type": "meeting", "sector": "pvess", "summary": "会议", "date": "2026-11-20", "region": ["印尼"]},
+    {"id": "t-cellmeet", "title": "储能电芯客户交流", "type": "meeting", "sector": "ess", "summary": "314Ah 出货", "date": "2026-11-18"},
+    {"id": "t-cellnote", "title": "储能电芯出货格局", "type": "note", "sector": "ess", "summary": "314Ah 份额", "date": "2026-11-17"},
 ]
+KNOW = {"generator": RT2003 + "-chain-knowledge", "updated": "2026-12-10", "nodes": {
+    "ess:cell": {"head": "314Ah 占比测试", "mix": [{"title": "储能电芯规格占比（测试）", "unit": "%", "parts": [{"n": "314Ah", "v": 70}, {"n": "280Ah", "v": 20}, {"n": "587Ah", "v": 5}],
+                                                   "src": "t-cellnote", "asof": "2026"}],
+                 "facts": [{"k": "出货", "t": "测试企业：2026 年储能电芯出货 100 GWh", "q": "出货 100 GWh", "src": "t-cellmeet", "asof": "2026"},
+                           {"k": "判断", "t": "测试判断：大电芯加速", "src": "t-cellnote"}]}}}
+FIN = {"generator": RT2003 + "-fin-pv", "as_of": "2026-08-18", "period_note": "FY2025 + 2026Q1", "source": "测试财报来源", "unit": "亿元",
+       "periods": ["2024A", "2025A", "2026Q1"], "stages": [{"n": "组件/一体化", "node": "pv:module"}, {"n": "逆变器", "node": None}],
+       "companies": [{"t": "999001", "n": "测试组件A", "s": "组件/一体化", "tier": "核心光伏", "x": "SH",
+                      "d": {"rev": [500.0, 420.0, 90.0], "gp": [40.0, 6.0, -1.0], "gm": [8.0, 1.4, -1.1], "np": [-30.0, -42.5, -9.0], "ocf": [-20.0, 15.0, -8.0], "dar": [55.0, 60.0, 62.0]}},
+                     {"t": "999002", "n": "测试逆变器B", "s": "逆变器", "tier": "核心光伏", "x": "SZ",
+                      "d": {"rev": [300.0, 320.0, 70.0], "gp": [90.0, 96.0, 20.0], "gm": [30.0, 30.0, 28.6], "np": [40.0, 45.0, 10.0]}}]}
 
 
 def b64(x):
@@ -57,10 +70,11 @@ def make_data(folder, page=False):
     with open(os.path.join(folder, "data", "library_" + RT2003 + ".enc"), "w") as f:
         json.dump(box, f)
     if page:
-        piv = os.urandom(12)
-        with open(os.path.join(folder, "data", "page_storage-teardown_" + RT2003 + ".enc"), "w") as f:
-            json.dump({"generator": RT2003 + "-research-site", "v": 1, "kid": key["kid"], "iv": b64(piv),
-                       "ct": b64(AESGCM(raw).encrypt(piv, gzip.compress(PAGE_HTML.encode()), None))}, f)
+        for name, body in (("storage-teardown", PAGE_HTML), ("chain-knowledge", json.dumps(KNOW, ensure_ascii=False)), ("fin-pv", json.dumps(FIN, ensure_ascii=False))):
+            piv = os.urandom(12)
+            with open(os.path.join(folder, "data", "page_" + name + "_" + RT2003 + ".enc"), "w") as f:
+                json.dump({"generator": RT2003 + "-research-site", "v": 1, "kid": key["kid"], "iv": b64(piv),
+                           "ct": b64(AESGCM(raw).encrypt(piv, gzip.compress(body.encode()), None))}, f)
 
 
 class QuietHandler(http.server.SimpleHTTPRequestHandler):
@@ -125,7 +139,7 @@ class SiteTest(unittest.TestCase):
         p = self.page(); p.goto(self.srv.url)
         self.unlock(p)
         self.assertTrue(p.is_visible("#app"))
-        self.assertIn("6", p.inner_text("#stats"))
+        self.assertIn(str(len(ITEMS)), p.inner_text("#stats"))
         view = p.inner_text("#view")
         # AIDC and 电力 sit right after 系统集成 in the storage chain
         i_sys = view.find("系统集成")
@@ -157,7 +171,7 @@ class SiteTest(unittest.TestCase):
         nav = p.inner_text("#nav")
         for label in ("01", "资料库首页", "光伏产业链", "储能产业链", "国家与地区", "价格数据"):
             self.assertIn(label, nav)
-        self.assertEqual(p.inner_text(".rz2003-kpi b >> nth=0"), "6")
+        self.assertEqual(p.inner_text(".rz2003-kpi b >> nth=0"), str(len(ITEMS)))
         self.assertEqual(p.inner_text(".rz2003-kpi b >> nth=3"), "5")  # 中国 印度 印尼 + 东南亚 欧洲
         self.assertEqual(p.inner_text(".rz2003-kpi b >> nth=4"), "5")  # dated within 7 days of the sync
         self.assertIn("光储从原料到终端", p.inner_text("#view"))
@@ -202,6 +216,65 @@ class SiteTest(unittest.TestCase):
         w.close()
         p.goto(self.srv.url + "#/c/ess"); p.wait_for_timeout(400)
         self.assertIn("储能拆解平台", p.inner_text(".rz2003-pagecard"))
+        self.assertEqual(p.errors, [])
+
+    def test_chain_knowledge(self):
+        p = self.page(); p.goto(self.srv.url)
+        self.unlock(p)
+        self.assertIn("314Ah 占比测试", p.inner_text(".rz2003-flowbox"))  # the home flow shows the node's headline figure
+        p.goto(self.srv.url + "#/n/ess:cell"); p.wait_for_timeout(500)
+        know = p.inner_text(".rz2003-know")
+        self.assertIn("核心数据", know)
+        self.assertIn("测试企业：2026 年储能电芯出货 100 GWh", know)
+        self.assertEqual(p.locator(".rz2003-seg > span").count(), 4)  # 3 parts + the unlisted 5%
+        self.assertIn("314Ah 70%", p.get_attribute(".rz2003-seg", "aria-label"))
+        self.assertEqual(p.get_attribute(".rz2003-know .from a >> nth=0", "href"), "#/e/t-cellnote")
+        secs = p.locator(".rz2003-sec h2").all_inner_texts()
+        self.assertEqual(secs, ["相关资料", "会议小结"])  # meetings listed apart, at the bottom
+        self.assertNotIn("储能电芯客户交流", p.locator(".rz2003-know ~ .rz2003-cards").first.inner_text())
+        self.assertIn("储能电芯客户交流", p.locator(".rz2003-cards").last.inner_text())
+        p.goto(self.srv.url + "#/c/ess"); p.wait_for_timeout(500)
+        self.assertIn("各环节核心数据", p.inner_text("#view"))
+        self.assertIn("全部 3 条", p.inner_text(".rz2003-kn"))
+        p.goto(self.srv.url + "#/n/pv:cell"); p.wait_for_timeout(400)
+        self.assertEqual(p.locator(".rz2003-know").count(), 0)  # no knowledge yet: just the entries
+        self.assertEqual(p.errors, [])
+
+    def test_financial_statements(self):
+        p = self.page(); p.goto(self.srv.url)
+        self.unlock(p)
+        nav = p.inner_text("#nav")
+        self.assertTrue(nav.find("光伏产业链") < nav.find("财报分析") < nav.find("储能产业链"), nav)
+        p.click('#nav a[href="#/f"]'); p.wait_for_timeout(500)
+        view = p.inner_text("#view")
+        self.assertIn("1 / 2", view)  # loss-making companies in 2025
+        self.assertEqual(p.locator(".rz2003-fbar").count(), 2)
+        self.assertIn("测试财报来源", view)
+        p.click('.rz2003-tw a[href="#/f/%E7%BB%84%E4%BB%B6%2F%E4%B8%80%E4%BD%93%E5%8C%96"]'); p.wait_for_timeout(500)
+        self.assertIn("测试组件A", p.inner_text(".rz2003-tw"))
+        self.assertIn("-42.5", p.inner_text(".rz2003-tw"))
+        p.click('.rz2003-tw a[href="#/f/c/999001"]'); p.wait_for_timeout(500)
+        self.assertEqual(p.locator(".rz2003-fchart svg").count(), 2)
+        table = p.inner_text(".rz2003-tw")
+        self.assertIn("营业收入", table)
+        self.assertIn("420", table)
+        self.assertIn("资产负债率", table)
+        self.assertEqual(p.inner_text("#crumb").replace("\n", ""), "首页/财报分析/组件/一体化/测试组件A")
+        p.goto(self.srv.url + "#/n/pv:module"); p.wait_for_timeout(400)
+        self.assertIn("组件/一体化 1 家", p.inner_text(".rz2003-fcard"))
+        self.assertEqual(p.errors, [])
+
+    def test_lock_screen_controls(self):
+        p = self.page(); p.goto(self.srv.url)
+        p.fill("#pw", "abc")
+        p.click("#pwToggle")
+        self.assertEqual(p.get_attribute("#pw", "type"), "text")
+        self.assertEqual(p.get_attribute("#pwToggle", "aria-pressed"), "true")
+        p.click("#pwToggle")
+        self.assertEqual(p.get_attribute("#pw", "type"), "password")
+        self.assertFalse(p.is_visible("#capsMsg"))
+        self.unlock(p)
+        self.assertEqual(p.get_attribute("#pw", "type"), "password")
         self.assertEqual(p.errors, [])
 
     def test_map_click_and_region_pages(self):
