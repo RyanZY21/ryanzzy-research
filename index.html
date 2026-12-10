@@ -1094,7 +1094,7 @@ const FIN_ROWS = [["利润表"], ["rev", "营业收入"], ["gm", "毛利率", "p
 function finCompanyView(t){
   const c = S.fin.companies.find(x => x.t === t); if (!c) return null;
   const ps = S.fin.periods.slice(-6);
-  let h = '<div class="rz2003-head"><h1>' + esc(c.n) + '</h1><span class="count">' + esc(c.t + "." + c.x) + '</span></div><p class="rz2003-note"><a href="#/f/' + encodeURIComponent(c.s) + '">' + esc(c.s) + "</a> · " + esc(c.tier) + "。合并报表口径；" + esc(finQ() ? finQ() + " 为一季度累计。" : "") + "</p>";
+  let h = '<div class="rz2003-head"><h1>' + esc(c.n) + '</h1><span class="count">' + esc(c.t + "." + c.x) + '</span></div><p class="rz2003-note"><a href="#/f/' + encodeURIComponent(c.s) + '">' + esc(c.s) + "</a> · " + esc(c.tier) + "。合并报表口径；" + esc(finQ() ? finQ() + " 为" + ({Q1: "一季度", H1: "上半年", Q3: "前三季度"}[finQ().slice(4)] || "年初至今") + "累计；2026 年各期都是年初累计。" : "") + "</p>";
   h += '<div class="rz2003-fcharts">' + finChart(c, "rev", "营业收入（亿元）") + finChart(c, "np", "归母净利润（亿元）") + "</div>";
   h += '<div class="rz2003-tw"><table><thead><tr><th>项目</th>' + ps.map(p => "<th>" + esc(p) + "</th>").join("") + "</tr></thead><tbody>" +
     FIN_ROWS.map(r => r.length === 1 ? '<tr class="grp"><td colspan="' + (ps.length + 1) + '">' + esc(r[0]) + "</td></tr>" : !c.d[r[0]] ? "" :
