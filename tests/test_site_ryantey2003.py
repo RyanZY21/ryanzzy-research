@@ -248,17 +248,25 @@ class SiteTest(unittest.TestCase):
         self.assertTrue(p.get_attribute("#ask", "href").startswith("https://claude.ai/"))
         self.assertEqual(p.errors, [])
 
-    def test_aidc_in_directory(self):
+    def test_chain_segments_in_directory(self):
         p = self.page(); p.goto(self.srv.url)
         self.unlock(p)
+        self.assertFalse(p.is_visible('#nav a[href="#/n/ess:aidc"]'))  # chains start folded
+        p.click('#nav [data-tog="ess"]'); p.wait_for_timeout(150)
+        self.assertEqual(p.get_attribute('#nav [data-tog="ess"]', "aria-expanded"), "true")
         nav = p.inner_text("#nav")
         i_ess, i_aidc, i_other = nav.find("储能产业链"), nav.find("AIDC"), nav.find("未归入环节")
         self.assertTrue(0 <= i_ess < i_aidc < i_other, nav)
         p.click('#nav a[href="#/n/ess:aidc"]'); p.wait_for_timeout(400)
         self.assertIn("AIDC 备电方案", p.inner_text("#view"))
         self.assertEqual(p.get_attribute('#nav a[aria-current="page"]', "href"), "#/n/ess:aidc")
-        p.goto(self.srv.url + "#/n/ess:power"); p.wait_for_timeout(400)
-        self.assertEqual(p.get_attribute('#nav a[aria-current="page"]', "href"), "#/c/ess")
+        p.click('#nav [data-tog="ess"]'); p.wait_for_timeout(100)  # fold it again by hand
+        self.assertFalse(p.is_visible('#nav a[href="#/n/ess:power"]'))
+        p.goto(self.srv.url + "#/n/pv:cell"); p.wait_for_timeout(400)  # the chain you are in opens by itself
+        self.assertTrue(p.is_visible('#nav a[href="#/n/pv:cell"]'))
+        self.assertEqual(p.get_attribute('#nav a[aria-current="page"]', "href"), "#/n/pv:cell")
+        self.assertIn("in", p.get_attribute('#nav .rz2003-chain[data-chain="pv"]', "class"))
+        self.assertEqual(p.locator('#nav .rz2003-chain[data-chain="pv"] .kids a').count(), 10)
         self.assertEqual(p.errors, [])
 
     def test_teardown_platform_page(self):
@@ -269,7 +277,7 @@ class SiteTest(unittest.TestCase):
         p.goto(self.srv.url + "#/n/ess:system"); p.wait_for_timeout(500)
         self.assertEqual(p.locator('.rz2003-subnav a[href="#/p/storage-teardown"]').count(), 1)
         p.click('.rz2003-pagecard[href="#/p/storage-teardown"]'); p.wait_for_timeout(800)
-        self.assertEqual(p.get_attribute('#nav a[aria-current="page"]', "href"), "#/c/ess")
+        self.assertEqual(p.get_attribute('#nav a[aria-current="page"]', "href"), "#/n/ess:system")
         self.assertEqual(p.locator("#crumb a, #crumb span").all_inner_texts(), ["首页", "储能产业链", "系统集成", "储能拆解平台"])
         self.assertIn("allow-scripts", p.get_attribute("#pageFrame iframe", "sandbox"))
         self.assertNotIn("allow-same-origin", p.get_attribute("#pageFrame iframe", "sandbox"))
