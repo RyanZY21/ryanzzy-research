@@ -160,6 +160,19 @@ class SiteTest(unittest.TestCase):
         self.assertTrue(p.get_attribute("#ask", "href").startswith("https://claude.ai/"))
         self.assertEqual(p.errors, [])
 
+    def test_aidc_in_directory(self):
+        p = self.page(); p.goto(self.srv.url)
+        self.unlock(p)
+        nav = p.inner_text("#nav")
+        i_ess, i_aidc, i_other = nav.find("储能产业链"), nav.find("AIDC"), nav.find("未归入环节")
+        self.assertTrue(0 <= i_ess < i_aidc < i_other, nav)
+        p.click('#nav a[href="#/n/ess:aidc"]'); p.wait_for_timeout(400)
+        self.assertIn("AIDC 备电方案", p.inner_text("#view"))
+        self.assertEqual(p.get_attribute('#nav a[aria-current="page"]', "href"), "#/n/ess:aidc")
+        p.goto(self.srv.url + "#/n/ess:power"); p.wait_for_timeout(400)
+        self.assertEqual(p.get_attribute('#nav a[aria-current="page"]', "href"), "#/c/ess")
+        self.assertEqual(p.errors, [])
+
     def test_map_click_and_region_pages(self):
         p = self.page(); p.goto(self.srv.url)
         self.unlock(p)

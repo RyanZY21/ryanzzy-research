@@ -378,6 +378,8 @@ const SEA = ["IDN","MYS","THA","VNM","PHL","SGP","MMR","KHM","LAO","BRN","TLS"],
 const REGIONS = {东南亚:SEA, 南亚:SAS, 东亚:EAS, 中亚:CAS, 大洋洲:OCE, 亚太:[...EAS, ...SEA, ...SAS, ...OCE], 亚洲:[...EAS, ...SEA, ...SAS, ...CAS, ...ME],
   欧洲:EUR, 欧盟:EU, 中东:ME, 北部非洲:NAF, 北非:NAF, 东部非洲:EAF, 东非:EAF, 南部非洲:SAF, 西非:WAF, 中部非洲:MAF, 撒哈拉以南非洲:SSA, 非洲:AFR,
   中东北非:[...ME, ...NAF], 中东非:[...ME, ...AFR], 中东与非洲:[...ME, ...AFR], 拉美:LATAM, 拉丁美洲:LATAM, 北美:NAM, 美洲:[...NAM, ...LATAM]};
+// ryantey2003 · single chain nodes that also get their own line in the directory, after the chains (label = the node name)
+const NAV_NODES = ["ess:aidc"];
 const OFTEN = ["TOPCon", "碳酸锂", "组件 FOB", "AIDC", "储能招标", "印度", "多晶硅", "容量电价", "户储", "美国", "电芯"];
 
 const $ = id => document.getElementById(id);
@@ -556,7 +558,9 @@ function navHtml(){
   const ext = (href, label) => '<a href="' + esc(href) + '" target="_blank" rel="noopener noreferrer"><em>' + String(++i).padStart(2, "0") + "</em><span>" + esc(label) + " ↗</span></a>";
   const other = S.items.filter(x => !x._n.length).length, cn = inCountry("CHN").length;
   let h = link("#/", "资料库首页") + link("#/r", "最近更新") + ext(LIBRARY_URL, "问资料库（Claude）");
-  h += "<h4>产业链</h4>" + CHAINS.map(ch => link("#/c/" + ch.k, ch.n, inChain(ch.k).length)).join("") + (other ? link("#/n/other", "未归入环节", other) : "");
+  h += "<h4>产业链</h4>" + CHAINS.map(ch => link("#/c/" + ch.k, ch.n, inChain(ch.k).length)).join("") +
+    NAV_NODES.map(key => { const {nd} = nodeOf(key); return nd ? link("#/n/" + key, nd.n, S.items.filter(x => x._n.includes(key)).length) : ""; }).join("") +
+    (other ? link("#/n/other", "未归入环节", other) : "");
   h += "<h4>国家与地区</h4>" + link("#/g", "国家与地区", S.keys.size) + (cn ? link("#/g/CHN", "中国", cn) : "") + link("#/g/@overseas", "海外市场", overseas().length) + link("#/g/@none", "未标地区", S.items.filter(x => !arr(x.region).length).length);
   h += "<h4>资料类型</h4>" + TYPE_ORDER.filter(k => tcount(k)).map(k => link("#/t/" + k, TYPES[k].n, tcount(k))).join("");
   return h;
@@ -702,7 +706,7 @@ function route(){
     if (x) { crumb = [[typeOf(x.type).n, "#/t/" + x.type], [x.title]]; nav = "#/t/" + x.type; } }
   else if (kind === "n" && arg === "other") { h = listView("综合 · 未归入环节", S.items.filter(x => !x._n.length), filterType, "这些资料没有匹配到任何产业链环节。"); crumb = [["未归入环节"]]; nav = "#/n/other"; }
   else if (kind === "n") { const {ch, nd} = nodeOf(arg); h = listView(nodeLabel(arg), S.items.filter(x => x._n.includes(arg)), filterType, nd ? nd.up + " → " + nd.n + " → " + nd.down : "");
-    if (ch) { crumb = [[ch.n, "#/c/" + ch.k], [nd ? nd.n : arg]]; nav = "#/c/" + ch.k; } }
+    if (ch) { crumb = [[ch.n, "#/c/" + ch.k], [nd ? nd.n : arg]]; nav = NAV_NODES.includes(arg) ? "#/n/" + arg : "#/c/" + ch.k; } }
   else if (kind === "c" && CHAINS.some(z => z.k === arg)) { const ch = CHAINS.find(z => z.k === arg), list = inChain(ch.k);
     h = '<div class="rz2003-head"><h1>' + esc(ch.n) + '</h1><span class="count">' + list.length + ' 份</span></div><p class="rz2003-note">' + esc(ch.lead) + '</p><section class="rz2003-flowbox">' + lane(ch) + "</section>" + listBody(list, filterType);
     crumb = [[ch.n]]; nav = "#/c/" + ch.k; }
