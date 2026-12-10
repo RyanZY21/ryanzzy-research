@@ -4,7 +4,7 @@ Run from the repository root:  python3 -m unittest discover -s tests -v
 Needs:  pip3 install cryptography playwright  &&  python3 -m playwright install chromium
 
 The tests build their own encrypted test data with a test password in a temporary folder;
-they never read or change the real data/ files.
+they never read or change the real data/ files. The world map file (assets/) is copied in as it is.
 """
 import base64
 import functools
@@ -25,12 +25,12 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RT2003 = "ryantey2003"
 PASSWORD = "test-Password-2026"
 ITEMS = [
-    {"id": "t-li", "title": "碳酸锂价格周评", "type": "price", "sector": "ess", "summary": "碳酸锂现货", "date": "2026-12-08"},
-    {"id": "t-sys", "title": "储能系统集成商出货", "type": "report", "sector": "ess", "summary": "PCS 与电池舱", "date": "2026-12-07"},
+    {"id": "t-li", "title": "碳酸锂价格周评", "type": "price", "sector": "ess", "summary": "碳酸锂现货", "date": "2026-12-08", "region": ["中国"]},
+    {"id": "t-sys", "title": "储能系统集成商出货", "type": "report", "sector": "ess", "summary": "PCS 与电池舱", "date": "2026-12-07", "region": ["欧洲"]},
     {"id": "t-aidc", "title": "AIDC 备电方案", "type": "note", "sector": "ess", "summary": "数据中心储能", "date": "2026-12-06"},
     {"id": "t-power", "title": "电力现货价差", "type": "note", "sector": "ess", "summary": "电力市场与电价", "date": "2026-12-05"},
-    {"id": "t-pv", "title": "TOPCon 组件 FOB", "type": "price", "sector": "pv", "summary": "组件出口价", "date": "2026-12-04"},
-    {"id": "t-meet", "title": "客户拜访小结", "type": "meeting", "sector": "pvess", "summary": "会议", "date": "2026-12-03"},
+    {"id": "t-pv", "title": "TOPCon 组件 FOB", "type": "price", "sector": "pv", "summary": "组件出口价", "date": "2026-12-04", "region": ["印度", "东南亚"]},
+    {"id": "t-meet", "title": "客户拜访小结", "type": "meeting", "sector": "pvess", "summary": "会议", "date": "2026-11-20", "region": ["印尼"]},
 ]
 
 
@@ -75,12 +75,14 @@ class Server:
 class SiteTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.tmp = tempfile.mkdtemp()
-        cls.empty = tempfile.mkdtemp()
-        for d in (cls.tmp, cls.empty):
+        cls.tmp, cls.empty, cls.nomap = tempfile.mkdtemp(), tempfile.mkdtemp(), tempfile.mkdtemp()
+        for d in (cls.tmp, cls.empty, cls.nomap):
             shutil.copy(os.path.join(ROOT, "index.html"), d)
+        for d in (cls.tmp, cls.empty):
+            shutil.copytree(os.path.join(ROOT, "assets"), os.path.join(d, "assets"))
         make_data(cls.tmp)
-        cls.srv, cls.srv_empty = Server(cls.tmp), Server(cls.empty)
+        make_data(cls.nomap)
+        cls.srv, cls.srv_empty, cls.srv_nomap = Server(cls.tmp), Server(cls.empty), Server(cls.nomap)
         cls.pw = sync_playwright().start()
         cls.browser = cls.pw.chromium.launch()
 
@@ -88,13 +90,13 @@ class SiteTest(unittest.TestCase):
     def tearDownClass(cls):
         cls.browser.close()
         cls.pw.stop()
-        cls.srv.close()
-        cls.srv_empty.close()
-        shutil.rmtree(cls.tmp)
-        shutil.rmtree(cls.empty)
+        for srv in (cls.srv, cls.srv_empty, cls.srv_nomap):
+            srv.close()
+        for d in (cls.tmp, cls.empty, cls.nomap):
+            shutil.rmtree(d)
 
-    def page(self, width=1440):
-        p = self.browser.new_page(viewport={"width": width, "height": 900})
+    def page(self, width=1440, height=900):
+        p = self.browser.new_page(viewport={"width": width, "height": height})
         p.errors = []
         p.on("pageerror", lambda e: p.errors.append(str(e)))
         return p
@@ -140,6 +142,57 @@ class SiteTest(unittest.TestCase):
         self.unlock(p)
         overflow = p.evaluate("document.documentElement.scrollWidth - document.documentElement.clientWidth")
         self.assertLessEqual(overflow, 1)
+
+    def test_home_panel(self):
+        p = self.page(); p.goto(self.srv.url)
+        self.unlock(p)
+        nav = p.inner_text("#nav")
+        for label in ("01", "资料库首页", "光伏产业链", "储能产业链", "国家与地区", "价格数据"):
+            self.assertIn(label, nav)
+        self.assertEqual(p.inner_text(".rz2003-kpi b >> nth=0"), "6")
+        self.assertEqual(p.inner_text(".rz2003-kpi b >> nth=3"), "5")  # 中国 印度 印尼 + 东南亚 欧洲
+        self.assertEqual(p.inner_text(".rz2003-kpi b >> nth=4"), "5")  # dated within 7 days of the sync
+        self.assertIn("光储从原料到终端", p.inner_text("#view"))
+        self.assertGreater(p.locator(".rz2003-mapbox path[data-i]").count(), 150)
+        self.assertIn("t1", p.get_attribute('.rz2003-mapbox path[data-i="CHN"] >> nth=0', "class"))
+        self.assertEqual(p.get_attribute('.rz2003-mapbox path[data-i="VNM"]', "class"), "tr")  # only its region 东南亚
+        self.assertIsNone(p.get_attribute('.rz2003-mapbox path[data-i="RUS"]', "class"))
+        self.assertTrue(p.get_attribute("#ask", "href").startswith("https://claude.ai/"))
+        self.assertEqual(p.errors, [])
+
+    def test_map_click_and_region_pages(self):
+        p = self.page(); p.goto(self.srv.url)
+        self.unlock(p)
+        p.click('.rz2003-mapbox path[data-i="IND"]'); p.wait_for_timeout(400)
+        self.assertEqual(p.evaluate("location.hash"), "#/g/IND")
+        self.assertIn("TOPCon 组件 FOB", p.inner_text("#view"))
+        p.goto(self.srv.url + "#/g/VNM"); p.wait_for_timeout(400)
+        self.assertIn("TOPCon 组件 FOB", p.inner_text("#view"))  # reached through 东南亚
+        p.goto(self.srv.url + "#/g"); p.wait_for_timeout(400)
+        view = p.inner_text("#view")
+        self.assertIn("东南亚", view)
+        self.assertIn("印度", view)
+        self.assertEqual(p.get_attribute('#nav a[aria-current="page"]', "href"), "#/g")
+        self.assertEqual(p.errors, [])
+
+    def test_mobile_menu(self):
+        p = self.page(390, 844); p.goto(self.srv.url)
+        self.unlock(p)
+        self.assertLess(p.locator("#side").bounding_box()["x"], -100)
+        p.click("#menuBtn"); p.wait_for_timeout(400)
+        self.assertGreaterEqual(p.locator("#side").bounding_box()["x"], -1)
+        p.click('#nav a[href="#/c/ess"]'); p.wait_for_timeout(500)
+        self.assertIn("储能产业链", p.inner_text("#view"))
+        self.assertLess(p.locator("#side").bounding_box()["x"], -100)
+        self.assertEqual(p.errors, [])
+
+    def test_works_without_map_file(self):
+        p = self.page(); p.goto(self.srv_nomap.url)
+        self.unlock(p)
+        self.assertTrue(p.is_visible("#app"))
+        self.assertIn("地图文件没读到", p.inner_text("#view"))
+        p.goto(self.srv_nomap.url + "#/g/中国"); p.wait_for_timeout(400)
+        self.assertIn("碳酸锂价格周评", p.inner_text("#view"))
 
     def test_notice_when_no_data_yet(self):
         p = self.page(); p.goto(self.srv_empty.url); p.wait_for_timeout(800)

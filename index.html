@@ -8,44 +8,53 @@
 <title>Ryanzzy 光储·硅/锂研究</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@500;600&family=Noto+Sans+SC:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@500;600&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@600;700;900&display=swap">
 <style>
 /* ryantey2003 · Ryanzzy 光储·硅/锂研究
    A password-locked reading room for the research library. Everything readable lives in an
-   AES-GCM encrypted file; this page only decrypts it in the reader's own browser. */
+   AES-GCM encrypted file; this page only decrypts it in the reader's own browser.
+   Layout: left directory + top bar + home panel (hero, world map, headline numbers, value-chain flow). */
 :root{color-scheme:light;
-  --bg:#F3F4F6;--surface:#FFFFFF;--surface-2:#ECEEF1;--line:#DCE0E5;--grid:#E8EBEE;
+  --bg:#F6F7F9;--surface:#FFFFFF;--surface-2:#ECEEF1;--line:#DCE0E5;--grid:#E8EBEE;
   --ink:#1D2127;--ink-2:#4A5260;--ink-3:#6D7786;
   --accent:#A8302C;--accent-ink:#8F2724;--accent-soft:#F7E9E8;--mark:#D4000F;
   --blue:#1E5FB3;--blue-soft:#E7EEF8;--amber:#B7791F;--amber-soft:#FBF1E1;
   --up:#A8302C;--down:#1F7A4D;--warn:#7E5300;--warn-soft:#FFF4D9;--warn-line:#E8C67A;
+  /* ryantey2003 · map ramp: one red hue, light → dark, checked for monotone lightness and contrast */
+  --m1:#E6A39B;--m2:#D57B72;--m3:#C1544C;--m4:#9E342E;--m5:#6F1712;--m0:#E3E6EA;--mr:#F6E8E6;--mr-line:#E3BDB8;
   --f-body:"MiSans","Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
   --f-num:"IBM Plex Sans Condensed","MiSans","Noto Sans SC",system-ui,sans-serif;
-  --rz2003-max:1680px;--rz2003-pad:clamp(16px,2.2vw,40px);
+  --f-serif:"Noto Serif SC","Noto Serif CJK SC","Source Han Serif SC","Songti SC","STSong",serif;
+  --rz2003-max:1640px;--rz2003-pad:clamp(16px,2.2vw,40px);--rz2003-gut:clamp(1rem,3vw,3.6rem);--rz2003-side:17rem;
   font-size:clamp(16px,0.42vw + 11.5px,22px)}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.65 var(--f-body);-webkit-font-smoothing:antialiased}
+body{margin:0;background:var(--surface);color:var(--ink);font:1rem/1.65 var(--f-body);-webkit-font-smoothing:antialiased}
 button,input{font:inherit;color:inherit}
 a{color:var(--blue)}
 :focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:4px}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
-.rz2003-btn{display:inline-flex;align-items:center;gap:.4rem;min-height:44px;padding:.45rem 1.05rem;border-radius:9px;border:1px solid var(--line);background:var(--surface);cursor:pointer;font-size:.95rem;text-decoration:none;color:var(--ink)}
+.rz2003-btn{display:inline-flex;align-items:center;gap:.4rem;min-height:44px;padding:.45rem 1.05rem;border-radius:6px;border:1px solid var(--line);background:var(--surface);cursor:pointer;font-size:.95rem;text-decoration:none;color:var(--ink)}
 .rz2003-btn:hover{background:var(--surface-2)}
 .rz2003-btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
 .rz2003-btn.pri:hover{background:var(--accent-ink)}
+/* brand: two element tiles (Si 14, Li 3) + name */
+.rz2003-logo{display:flex;align-items:center;gap:.85rem;text-decoration:none;color:var(--ink)}
+.rz2003-tile{display:flex;flex:none;background:#fff;border-top:3px solid var(--accent);box-shadow:0 0 0 1px var(--line)}
+.rz2003-tile > span{position:relative;width:2.3rem;height:2.7rem;display:grid;place-items:center;padding-top:.2rem;font:700 1.5rem/1 var(--f-serif);color:var(--accent)}
+.rz2003-tile > span + span{border-left:1px solid var(--grid)}
+.rz2003-tile sup{position:absolute;top:.22rem;right:.28rem;font:600 .55rem/1 var(--f-num);color:var(--ink-3)}
+.rz2003-name{white-space:nowrap}
+.rz2003-name b{display:block;font-size:1.02rem;line-height:1.3;letter-spacing:.01em}
+.rz2003-name small{display:block;margin-top:.2rem;font:600 .6rem/1.3 var(--f-num);letter-spacing:.12em;color:var(--ink-3)}
 </style>
 <style>
 /* lock screen */
-.rz2003-lock{min-height:100vh;display:grid;place-items:center;padding:var(--rz2003-pad)}
-.rz2003-lock form{width:min(30rem,100%);background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:2.2rem 2rem 1.8rem;box-shadow:0 18px 50px rgba(20,22,26,.08)}
-.rz2003-brand{display:flex;align-items:center;gap:.8rem}
-.rz2003-brand i{width:.45rem;height:2.3rem;background:var(--mark);border-radius:2px;flex:none}
-.rz2003-brand b{font-size:1.45rem;line-height:1.2;letter-spacing:.01em}
-.rz2003-brand small{display:block;font-size:.8rem;color:var(--ink-3);font-weight:400;letter-spacing:.04em}
+.rz2003-lock{min-height:100vh;display:grid;place-items:center;padding:var(--rz2003-pad);background:var(--bg)}
+.rz2003-lock form{width:min(30rem,100%);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:2.2rem 2rem 1.8rem;box-shadow:0 18px 50px rgba(20,22,26,.08)}
 .rz2003-lock label{display:block;margin:1.6rem 0 .4rem;font-size:.92rem;color:var(--ink-2)}
-.rz2003-lock input[type=password]{width:100%;font-size:1.15rem;padding:.75rem .95rem;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.rz2003-lock input[type=password]{width:100%;font-size:1.15rem;padding:.75rem .95rem;border:1px solid var(--line);border-radius:6px;background:var(--bg)}
 .rz2003-lock .row{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-top:1rem;flex-wrap:wrap}
 .rz2003-lock .remember{display:flex;align-items:center;gap:.45rem;font-size:.9rem;color:var(--ink-2);margin:0}
 .rz2003-lock .remember input{width:1.1rem;height:1.1rem}
@@ -53,67 +62,142 @@ a{color:var(--blue)}
 .rz2003-lock .msg.busy{color:var(--ink-3)}
 </style>
 <style>
-/* app shell */
-.rz2003-top{position:sticky;top:0;z-index:10;background:rgba(255,255,255,.94);backdrop-filter:saturate(1.4) blur(8px);border-bottom:1px solid var(--line)}
-.rz2003-top .in{max-width:var(--rz2003-max);margin:0 auto;padding:.8rem var(--rz2003-pad);display:flex;flex-wrap:wrap;align-items:center;gap:.7rem 1.4rem}
-.rz2003-top .rz2003-brand{cursor:pointer;text-decoration:none;color:inherit}
-.rz2003-search{flex:1 1 18rem;max-width:40rem;position:relative}
-.rz2003-search input{width:100%;font-size:max(16px,1rem);padding:.65rem 1rem .65rem 2.5rem;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
-.rz2003-search svg{position:absolute;left:.85rem;top:50%;width:1.05rem;height:1.05rem;transform:translateY(-50%);stroke:var(--ink-3)}
-.rz2003-stats{margin-left:auto;font-size:.85rem;color:var(--ink-2);white-space:nowrap;font-variant-numeric:tabular-nums}
-.rz2003-stats b{font-family:var(--f-num);font-size:1.02rem;color:var(--ink)}
-.rz2003-main{max-width:var(--rz2003-max);margin:0 auto;padding:1.4rem var(--rz2003-pad) 4rem}
-.rz2003-sec{margin:2.2rem 0 .9rem;display:flex;align-items:baseline;gap:.7rem;flex-wrap:wrap}
-.rz2003-sec h2{margin:0;font-size:1.3rem}
+/* app shell: left directory, top bar, main */
+#app{display:grid;grid-template-columns:var(--rz2003-side) minmax(0,1fr);min-height:100vh;background:linear-gradient(to right,var(--bg) calc(var(--rz2003-side) - 1px),var(--line) 0 var(--rz2003-side),var(--surface) 0)}
+.rz2003-side{position:sticky;top:0;height:100vh;overflow-y:auto;overscroll-behavior:contain;background:var(--bg);border-right:1px solid var(--line);padding:2rem 1.1rem 1.4rem;display:flex;flex-direction:column;gap:1.6rem}
+.rz2003-side .rz2003-logo{padding:0 .5rem}
+.rz2003-nav{display:flex;flex-direction:column;gap:.1rem}
+.rz2003-nav h4{margin:1.05rem .8rem .3rem;font-size:.76rem;font-weight:700;color:var(--ink-3);letter-spacing:.1em}
+.rz2003-nav a{display:flex;align-items:center;gap:.85rem;min-height:2.6rem;padding:.4rem .8rem;border-radius:5px;color:var(--ink);text-decoration:none;font-size:.98rem}
+.rz2003-nav a em{font:normal 500 .78rem/1 var(--f-serif);color:var(--ink-3);min-width:1.3em}
+.rz2003-nav a span{flex:1}
+.rz2003-nav a small{font:500 .82rem/1 var(--f-num);color:var(--ink-3)}
+.rz2003-nav a:hover{background:#ECEEF1}
+.rz2003-nav a[aria-current=page]{background:#E8EAED;color:var(--accent);font-weight:700}
+.rz2003-nav a[aria-current=page] em{color:var(--accent)}
+.rz2003-side-foot{margin-top:auto;padding:1rem .8rem 0;border-top:1px solid var(--line);font-size:.82rem;color:var(--ink-3);display:flex;flex-direction:column;gap:.6rem;align-items:flex-start}
+.rz2003-side-foot b{font-family:var(--f-num);color:var(--ink);font-size:.92rem}
+.rz2003-side-foot .rz2003-btn{min-height:36px;padding:.25rem .9rem;font-size:.85rem}
+.rz2003-pane{min-width:0}
+.rz2003-bar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:1rem;min-height:5.2rem;padding:.9rem var(--rz2003-gut);background:rgba(255,255,255,.96);backdrop-filter:saturate(1.4) blur(8px);border-bottom:1px solid var(--line)}
+.rz2003-crumb{flex:1 1 auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.95rem;color:var(--ink-3)}
+.rz2003-crumb a{color:var(--ink-2);text-decoration:none}
+.rz2003-crumb a:hover{color:var(--accent)}
+.rz2003-crumb i{font-style:normal;margin:0 .45rem;color:#B5BCC6}
+.rz2003-crumb span{color:var(--ink-2)}
+.rz2003-search{flex:0 1 22rem;position:relative}
+.rz2003-search input{width:100%;font-size:max(16px,.95rem);padding:.55rem .9rem .55rem 2.4rem;border:1px solid var(--line);border-radius:4px;background:var(--bg)}
+.rz2003-search svg{position:absolute;left:.8rem;top:50%;width:1rem;height:1rem;transform:translateY(-50%);stroke:var(--ink-3)}
+body[data-page=home] #topSearch{display:none}
+.rz2003-ext{color:var(--accent);text-decoration:none;font-size:.95rem;white-space:nowrap}
+.rz2003-ext:hover{text-decoration:underline}
+.rz2003-menu{display:none;align-items:center;justify-content:center;width:44px;height:44px;flex:none;border:1px solid var(--line);border-radius:5px;background:#fff;cursor:pointer}
+.rz2003-menu svg{width:1.2rem;height:1.2rem;stroke:var(--ink)}
+.rz2003-scrim{position:fixed;inset:0;z-index:35;background:rgba(20,22,26,.32)}
+.rz2003-main{max-width:var(--rz2003-max);padding:1.6rem var(--rz2003-gut) 6rem}
+.rz2003-sec{margin:2.4rem 0 1rem;display:flex;align-items:baseline;gap:.7rem;flex-wrap:wrap}
+.rz2003-sec h2{margin:0;font-size:1.45rem}
 .rz2003-sec span{color:var(--ink-3);font-size:.9rem}
-.rz2003-main > .rz2003-sec:first-child{margin-top:.3rem}
+.rz2003-sec .more{margin-left:auto;color:var(--accent);text-decoration:none;font-size:.95rem}
+.rz2003-ask{position:fixed;right:clamp(1rem,2vw,2rem);bottom:clamp(1rem,2vw,2rem);z-index:30;display:inline-flex;align-items:center;gap:.45rem;padding:.85rem 1.55rem;border-radius:999px;background:var(--accent);color:#fff;text-decoration:none;font-weight:700;font-size:1.02rem;box-shadow:0 10px 26px rgba(168,48,44,.32)}
+.rz2003-ask:hover{background:var(--accent-ink)}
+.rz2003-ask svg{width:1.05rem;height:1.05rem;stroke:#fff}
 </style>
 <style>
-/* value-chain maps */
-.rz2003-chains{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,34rem),1fr));gap:1.2rem}
-.rz2003-chain{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:1.2rem 1.3rem 1.3rem;border-top:4px solid var(--c)}
-.rz2003-chain h3{margin:0 0 .2rem;font-size:1.25rem;display:flex;align-items:baseline;gap:.6rem}
-.rz2003-chain h3 em{font-style:normal;font-size:.85rem;color:var(--ink-3);font-weight:500}
-.rz2003-chain .lead{margin:0 0 1rem;color:var(--ink-2);font-size:.9rem}
-.rz2003-flow{display:grid;grid-template-columns:repeat(auto-fill,minmax(8.4rem,1fr));gap:.55rem}
-.rz2003-node{display:flex;flex-direction:column;justify-content:center;min-width:6.6rem;min-height:4.4rem;padding:.55rem .85rem;border-radius:10px;border:1px solid var(--line);background:var(--bg);text-decoration:none;color:var(--ink);transition:border-color .15s,background .15s}
-.rz2003-node:hover{border-color:var(--c);background:var(--surface)}
-.rz2003-node b{font-size:1rem;font-weight:700;line-height:1.3}
-.rz2003-node b em{font-style:normal;font-family:var(--f-num);font-weight:600;color:var(--c);margin-right:.35rem;font-size:.85rem}
-.rz2003-node span{font-family:var(--f-num);font-size:.9rem;color:var(--ink-3)}
-.rz2003-node.empty{opacity:.55}
-.rz2003-arrow{align-self:center;color:var(--ink-3);font-size:1rem}
-.rz2003-types{display:grid;grid-template-columns:repeat(auto-fill,minmax(10.5rem,1fr));gap:.7rem}
-.rz2003-type{display:block;text-decoration:none;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:.85rem 1rem}
-.rz2003-type:hover{border-color:var(--ink-3)}
-.rz2003-type .n{font-family:var(--f-num);font-size:1.75rem;font-weight:600;line-height:1.1}
-.rz2003-type .t{display:flex;align-items:center;gap:.45rem;font-size:.95rem;color:var(--ink-2)}
-.rz2003-type .t i,.rz2003-badge i{width:.55rem;height:.55rem;border-radius:2px;display:inline-block;flex:none}
+/* home panel: hero + map, headline numbers, value-chain flow */
+.rz2003-hero{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);gap:clamp(1.5rem,3.2vw,4rem);align-items:start;padding:clamp(1.2rem,3vw,3.4rem) 0 2.4rem}
+.rz2003-eyebrow{color:var(--accent);font-weight:700;font-size:.9rem;letter-spacing:.32em}
+.rz2003-hero h1{margin:.75rem 0 1.1rem;font:900 clamp(2.1rem,1.2rem + 2.4vw,3.5rem)/1.15 var(--f-serif);letter-spacing:.03em}
+.rz2003-lede{margin:0 0 1.7rem;max-width:34em;font-size:1.16rem;line-height:1.9;color:var(--ink-2)}
+.rz2003-hs{display:flex;max-width:40rem}
+.rz2003-hs input{flex:1;height:3.4rem;padding:0 1.1rem;font-size:max(16px,1.02rem);border:1px solid #C9CED5;border-right:0;border-radius:3px 0 0 3px;background:#fff}
+.rz2003-hs button{flex:none;padding:0 1.45rem;border:0;border-radius:0 3px 3px 0;background:var(--accent);color:#fff;font-size:1.02rem;font-weight:500;cursor:pointer;white-space:nowrap}
+.rz2003-hs button:hover{background:var(--accent-ink)}
+.rz2003-often{display:flex;flex-wrap:wrap;gap:.3rem 1.15rem;margin-top:1.15rem;font-size:.95rem;color:var(--ink-3)}
+.rz2003-often a{color:var(--accent);text-decoration:none}
+.rz2003-often a:hover{text-decoration:underline}
+.rz2003-asof{margin-top:2.2rem;font-size:.92rem;color:var(--ink-3)}
+.rz2003-map{margin:0}
+.rz2003-mapbox{position:relative;border:1px solid var(--line);background:#fff;padding:.6rem}
+.rz2003-mapbox.none{padding:2.4rem 1.2rem;text-align:center;color:var(--ink-3);font-size:.92rem}
+.rz2003-mapbox svg{display:block;width:100%;height:auto}
+.rz2003-mapbox .land path{fill:var(--m0);stroke:#fff;stroke-width:.6;stroke-linejoin:round}
+.rz2003-mapbox .land path.t1{fill:var(--m1)}.rz2003-mapbox .land path.t2{fill:var(--m2)}.rz2003-mapbox .land path.t3{fill:var(--m3)}
+.rz2003-mapbox .land path.t4{fill:var(--m4)}.rz2003-mapbox .land path.t5{fill:var(--m5)}.rz2003-mapbox .land path.tr{fill:url(#rz2003-hatch)}
+.rz2003-mapbox .land path[data-go]{cursor:pointer}
+.rz2003-mapbox .land path:focus{outline:none}
+.rz2003-mapbox .hl{fill:none;stroke:var(--ink);stroke-width:1.4;pointer-events:none}
+.rz2003-tip{position:absolute;z-index:2;pointer-events:none;background:#fff;border:1px solid var(--line);border-radius:4px;box-shadow:0 8px 22px rgba(20,22,26,.1);padding:.5rem .75rem;font-size:.82rem;line-height:1.55;white-space:nowrap}
+.rz2003-tip b{display:block;font-size:.92rem}
+.rz2003-tip span{display:block;color:var(--ink-2)}
+.rz2003-legend{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem .95rem;margin-top:.75rem;font-size:.85rem;color:var(--ink-2)}
+.rz2003-legend span{display:inline-flex;align-items:center;gap:.35rem;font-family:var(--f-num)}
+.rz2003-legend i{width:.85rem;height:.85rem;flex:none}
+.rz2003-legend .s1{background:var(--m1)}.rz2003-legend .s2{background:var(--m2)}.rz2003-legend .s3{background:var(--m3)}.rz2003-legend .s4{background:var(--m4)}.rz2003-legend .s5{background:var(--m5)}
+.rz2003-legend .sr{background:repeating-linear-gradient(45deg,var(--mr-line) 0 1.5px,var(--mr) 1.5px 4px)}
+.rz2003-legend .unit{font-family:var(--f-body);color:var(--ink-3)}
+.rz2003-legend .hint{margin-left:auto;font-family:var(--f-body);color:var(--ink)}
+.rz2003-kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin:.6rem 0 2.8rem;padding:1.7rem 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.rz2003-kpi{padding:.15rem 1.6rem;border-left:1px solid var(--line);text-decoration:none;color:var(--ink)}
+.rz2003-kpi:first-child{padding-left:0;border-left:0}
+.rz2003-kpi b{display:block;font:900 clamp(2rem,1.2rem + 1.9vw,3.1rem)/1.12 var(--f-serif);font-variant-numeric:lining-nums tabular-nums}
+.rz2003-kpi span{display:block;margin-top:.35rem;font-size:1rem;color:var(--ink-2)}
+.rz2003-kpi:hover span{color:var(--accent)}
+.rz2003-flowbox{background:var(--bg);padding:clamp(1.1rem,2.4vw,2.5rem);margin:0 0 2.6rem}
+.rz2003-flowbox .hd{display:flex;align-items:baseline;justify-content:space-between;gap:1rem;flex-wrap:wrap;margin-bottom:1.4rem}
+.rz2003-flowbox h2{margin:0;font-size:1.55rem}
+.rz2003-flowbox .hd a{color:var(--accent);text-decoration:none;font-size:.98rem}
+.rz2003-lane{display:grid;grid-template-columns:5.6rem minmax(0,1fr);gap:1.1rem;padding:1.1rem 0}
+.rz2003-lane + .rz2003-lane{border-top:1px solid var(--line)}
+.rz2003-lane .lab{align-self:center;text-decoration:none;color:var(--ink)}
+.rz2003-lane .lab b{display:block;font-size:1.15rem;line-height:1.3}
+.rz2003-lane .lab small{display:block;font-size:.8rem;color:var(--ink-3)}
+.rz2003-lane .lab:hover b{color:var(--accent)}
+.rz2003-rows{border-left:3px solid #D3D8DE;padding-left:1.4rem;display:flex;flex-direction:column;gap:.55rem}
+.rz2003-row{display:grid;grid-template-columns:minmax(6rem,8.5rem) 1.2rem minmax(9.5rem,14rem) 1.2rem minmax(5rem,7.5rem) minmax(0,1fr);align-items:center;gap:.45rem}
+.rz2003-row .up,.rz2003-row .down{font-size:.93rem;color:var(--ink-2);line-height:1.4}
+.rz2003-row .ar{text-align:center;color:#9AA3AF}
+.rz2003-row .nd{display:flex;align-items:baseline;justify-content:space-between;gap:.8rem;padding:.68rem 1rem;background:#fff;border:1px solid var(--line);border-left:3px solid var(--c);text-decoration:none;color:var(--ink)}
+.rz2003-row .nd:hover{border-color:var(--c)}
+.rz2003-row .nd b{font-weight:700;font-size:1.02rem}
+.rz2003-row .nd em{font-style:normal;font-family:var(--f-num);font-size:.95rem;color:var(--accent);white-space:nowrap}
+.rz2003-row .nd small{display:none}
+.rz2003-row .ex{display:flex;align-items:baseline;gap:.2rem .95rem;overflow:hidden;white-space:nowrap;font-size:.9rem;padding-left:.6rem}
+.rz2003-row .ex > i{flex:none;font-style:normal;color:var(--ink-3)}
+.rz2003-row .ex a{flex:0 1 auto;overflow:hidden;text-overflow:ellipsis;color:var(--accent);text-decoration:none}
+@media (max-width:1700px){.rz2003-row .ex a + a{display:none}}
+.rz2003-row .ex a:hover{text-decoration:underline}
+.rz2003-row .fl{margin-right:.3rem}
+.rz2003-row.empty .nd{background:transparent}
+.rz2003-row.empty .nd em{color:var(--ink-3)}
+.rz2003-note{margin:-.4rem 0 1.1rem;color:var(--ink-2);font-size:.95rem}
+.rz2003-geo{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,26rem),1fr));gap:1.2rem;margin-top:1.6rem}
+.rz2003-geo h3{margin:0 0 .5rem;font-size:1.05rem}
+.rz2003-geo td a{color:var(--ink);text-decoration:none}
+.rz2003-geo td a:hover{color:var(--accent)}
 </style>
 <style>
 /* lists and cards */
 .rz2003-head{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem 1rem;margin:.4rem 0 1rem}
-.rz2003-head h1{margin:0;font-size:clamp(1.4rem,1.1rem + 1vw,2rem);line-height:1.25}
+.rz2003-head h1{margin:0;font:700 clamp(1.5rem,1.1rem + 1vw,2.2rem)/1.25 var(--f-serif)}
 .rz2003-head .count{font-family:var(--f-num);color:var(--ink-3);font-size:1rem}
-.rz2003-crumb{display:flex;flex-wrap:wrap;gap:.35rem .5rem;align-items:center;font-size:.88rem;color:var(--ink-3)}
-.rz2003-crumb a{color:var(--ink-2);text-decoration:none}
-.rz2003-crumb a:hover{color:var(--accent)}
 .rz2003-chips{display:flex;flex-wrap:wrap;gap:.4rem;margin:0 0 1.1rem}
 .rz2003-chip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:.25rem .85rem;font-size:.88rem;cursor:pointer;min-height:36px;text-decoration:none;color:var(--ink);display:inline-flex;align-items:center;gap:.35rem}
 .rz2003-chip[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
 .rz2003-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,24rem),1fr));gap:.8rem}
-.rz2003-card{display:block;text-decoration:none;color:inherit;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:.95rem 1.1rem 1rem;transition:border-color .15s}
+.rz2003-card{display:block;text-decoration:none;color:inherit;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:.95rem 1.1rem 1rem;transition:border-color .15s}
 .rz2003-card:hover{border-color:var(--accent)}
 .rz2003-meta{display:flex;flex-wrap:wrap;align-items:center;gap:.25rem .6rem;font-size:.8rem;color:var(--ink-3)}
 .rz2003-meta .dt{margin-left:auto;font-family:var(--f-num);white-space:nowrap}
 .rz2003-badge{display:inline-flex;align-items:center;gap:.3rem;font-weight:500;color:var(--ink-2)}
+.rz2003-badge i{width:.55rem;height:.55rem;border-radius:2px;display:inline-block;flex:none}
 .rz2003-card h3{margin:.35rem 0 .3rem;font-size:1.08rem;line-height:1.4}
 .rz2003-card p{margin:0;font-size:.92rem;color:var(--ink-2);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .rz2003-pv{display:flex;align-items:baseline;gap:.7rem;margin-top:.35rem}
 .rz2003-pv .v{font-family:var(--f-num);font-size:1.5rem;font-weight:600}
 .rz2003-pv .u{font-size:.8rem;color:var(--ink-3)}
-.rz2003-empty{padding:2.5rem 1rem;text-align:center;color:var(--ink-2);background:var(--surface);border:1px dashed var(--line);border-radius:12px}
-.rz2003-recent{list-style:none;margin:0;padding:0;background:var(--surface);border:1px solid var(--line);border-radius:12px}
+.rz2003-empty{padding:2.5rem 1rem;text-align:center;color:var(--ink-2);background:var(--surface);border:1px dashed var(--line);border-radius:6px}
+.rz2003-recent{list-style:none;margin:0;padding:0;background:var(--surface);border:1px solid var(--line);border-radius:6px}
 .rz2003-recent li{border-bottom:1px solid var(--grid)}
 .rz2003-recent li:last-child{border-bottom:0}
 .rz2003-recent a{display:flex;gap:1rem;align-items:baseline;padding:.65rem 1.1rem;text-decoration:none;color:var(--ink)}
@@ -123,7 +207,7 @@ a{color:var(--blue)}
 </style>
 <style>
 /* reader */
-.rz2003-reader{max-width:min(100%,76rem);margin:0 auto;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:clamp(1.2rem,2.5vw,2.6rem)}
+.rz2003-reader{max-width:min(100%,76rem);margin:0 auto;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:clamp(1.2rem,2.5vw,2.6rem)}
 .rz2003-back{display:inline-flex;align-items:center;gap:.3rem;color:var(--blue);text-decoration:none;font-size:.95rem;margin-bottom:.8rem;min-height:40px}
 .rz2003-tags{display:flex;flex-wrap:wrap;gap:.35rem;margin-bottom:.7rem}
 .rz2003-tag{font-size:.8rem;padding:.12rem .6rem;border-radius:5px;background:var(--surface-2);color:var(--ink-2);text-decoration:none;white-space:nowrap}
@@ -132,7 +216,7 @@ a{color:var(--blue)}
 .rz2003-reader h1{margin:.1rem 0 .25rem;font-size:clamp(1.5rem,1.15rem + 1.1vw,2.2rem);line-height:1.25}
 .rz2003-reader .en{color:var(--ink-3);font-size:.95rem;margin-bottom:.6rem}
 .rz2003-lead{font-size:1.06rem;margin:.8rem 0 1.2rem;padding-left:1rem;border-left:3px solid var(--accent)}
-.rz2003-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(10rem,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:1.1rem 0}
+.rz2003-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(10rem,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:6px;overflow:hidden;margin:1.1rem 0}
 .rz2003-metric{background:var(--surface);padding:.75rem .9rem}
 .rz2003-metric .l{font-size:.82rem;color:var(--ink-3)}
 .rz2003-metric .v{font-family:var(--f-num);font-size:clamp(1.3rem,1rem + .8vw,1.75rem);font-weight:600;line-height:1.2;overflow-wrap:anywhere}
@@ -146,11 +230,11 @@ a{color:var(--blue)}
 .rz2003-body li{margin:.2rem 0}
 .rz2003-body li.todo{list-style:"☐  "}
 .rz2003-body .rz2003-tw th{text-align:left}
-.rz2003-body pre{white-space:pre-wrap;font-size:.9rem;background:var(--surface-2);padding:.8rem 1rem;border-radius:8px}
+.rz2003-body pre{white-space:pre-wrap;font-size:.9rem;background:var(--surface-2);padding:.8rem 1rem;border-radius:6px}
 .rz2003-take{margin:.3rem 0;padding-left:1.4rem}.rz2003-take li{margin:.35rem 0}
-.rz2003-notes{background:var(--warn-soft);border:1px solid var(--warn-line);border-radius:10px;padding:.75rem 1.05rem;margin:1.3rem 0;color:var(--warn);font-size:.92rem}
+.rz2003-notes{background:var(--warn-soft);border:1px solid var(--warn-line);border-radius:6px;padding:.75rem 1.05rem;margin:1.3rem 0;color:var(--warn);font-size:.92rem}
 .rz2003-notes h5{margin:0 0 .3rem;font-size:.9rem}.rz2003-notes ul{margin:0;padding-left:1.2rem}
-.rz2003-tw{overflow-x:auto;border:1px solid var(--line);border-radius:9px;margin:.4rem 0}
+.rz2003-tw{overflow-x:auto;border:1px solid var(--line);border-radius:6px;margin:.4rem 0}
 .rz2003-tw table{border-collapse:collapse;width:100%;font-size:.88rem;font-variant-numeric:tabular-nums}
 .rz2003-tw th,.rz2003-tw td{padding:.45rem .7rem;border-bottom:1px solid var(--grid);text-align:right;white-space:nowrap}
 .rz2003-tw th:first-child,.rz2003-tw td:first-child,.rz2003-tw td.txt{text-align:left}
@@ -175,15 +259,43 @@ a{color:var(--blue)}
 .rz2003-chart .ln.est{stroke-dasharray:6 5}
 .rz2003-chart .mk{fill:#fff;stroke:var(--accent);stroke-width:2}
 .rz2003-chart .bar{fill:var(--accent)}.rz2003-chart .bar.est{opacity:.4}
-.rz2003-foot{margin-top:3rem;color:var(--ink-3);font-size:.8rem;text-align:center}
-@media (max-width:640px){.rz2003-stats{display:none}.rz2003-top .rz2003-brand{flex:1 1 auto}.rz2003-search{order:3;flex-basis:100%;max-width:none}#lockBtn{min-height:38px;padding:.3rem .85rem}
-  .rz2003-flow{grid-template-columns:1fr 1fr}.rz2003-recent a{flex-wrap:wrap;gap:.1rem .8rem}.rz2003-recent a > span:not(.rz2003-badge){flex-basis:100%;order:3}}
+</style>
+<style>
+/* narrower screens */
+@media (max-width:1280px){.rz2003-hero{grid-template-columns:minmax(0,1fr)}.rz2003-map{max-width:52rem}}
+@media (max-width:1100px){.rz2003-row{grid-template-columns:minmax(6rem,8.5rem) 1.2rem minmax(9rem,14rem) 1.2rem minmax(0,1fr)}.rz2003-row .ex{display:none}}
+@media (max-width:960px){
+  #app{grid-template-columns:minmax(0,1fr);background:var(--surface)}
+  .rz2003-side{position:fixed;left:0;top:0;bottom:0;z-index:40;width:min(19rem,86vw);height:auto;transform:translateX(-104%);transition:transform .2s ease;box-shadow:0 0 40px rgba(20,22,26,.18)}
+  body.rz2003-menu-open .rz2003-side{transform:none}
+  .rz2003-menu{display:inline-flex}
+  .rz2003-bar{min-height:4rem;padding:.6rem var(--rz2003-gut);gap:.7rem}
+  .rz2003-ext{display:none}
+  .rz2003-kpis{grid-template-columns:repeat(auto-fit,minmax(9rem,1fr));gap:1.2rem 0}
+  .rz2003-kpi{padding:0 1rem 0 0;border-left:0}
+  .rz2003-lane{grid-template-columns:minmax(0,1fr);gap:.6rem}
+  .rz2003-rows{padding-left:.9rem}
+  .rz2003-row{grid-template-columns:minmax(0,1fr);gap:.2rem}
+  .rz2003-row .up,.rz2003-row .ar,.rz2003-row .down{display:none}
+  .rz2003-row .nd{flex-wrap:wrap}
+  .rz2003-row .nd small{display:block;flex-basis:100%;order:3;font-size:.8rem;color:var(--ink-3)}
+  .rz2003-row .ex{display:flex;padding-left:0}
+  .rz2003-legend .hint{margin-left:0}
+}
+@media (max-width:640px){
+  body[data-page=home] .rz2003-crumb{flex:1}
+  body:not([data-page=home]) .rz2003-crumb{display:none}
+  body:not([data-page=home]) .rz2003-search{flex:1 1 auto}
+  .rz2003-hs button{padding:0 1rem}
+  .rz2003-ask{padding:.7rem 1.15rem;font-size:.95rem}
+  .rz2003-recent a{flex-wrap:wrap;gap:.1rem .8rem}.rz2003-recent a > span:not(.rz2003-badge){flex-basis:100%;order:3}
+}
 </style>
 </head>
-<body>
+<body data-page="lock">
 <div class="rz2003-lock" id="lock" data-ryantey2003="lock">
 <form id="lockForm" autocomplete="on" data-ryantey2003="unlock-form">
-  <div class="rz2003-brand"><i aria-hidden="true"></i><b>Ryanzzy 光储·硅/锂研究<small>光伏 · 储能研究资料库</small></b></div>
+  <div class="rz2003-logo"><span class="rz2003-tile" aria-hidden="true"><span><sup>14</sup>Si</span><span><sup>3</sup>Li</span></span><span class="rz2003-name"><b>光储·硅/锂研究</b><small>RYANZZY · PV &amp; ESS</small></span></div>
   <input type="text" name="username" value="ryanzzy-research" autocomplete="username" hidden>
   <label for="pw">输入密码查看</label>
   <input id="pw" type="password" autocomplete="current-password" required>
@@ -196,51 +308,84 @@ a{color:var(--blue)}
 </div>
 
 <div id="app" hidden data-ryantey2003="app">
-<header class="rz2003-top"><div class="in">
-  <a class="rz2003-brand" href="#/" data-ryantey2003="home"><i aria-hidden="true"></i><b>Ryanzzy 光储·硅/锂研究<small>光伏 · 储能研究资料库</small></b></a>
-  <label class="rz2003-search"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="q" type="search" placeholder="搜索标题、正文、公司、地区、标签…" autocomplete="off" aria-label="搜索"></label>
-  <div class="rz2003-stats" id="stats"></div>
-  <button class="rz2003-btn" id="lockBtn" type="button">锁定</button>
-</div></header>
-<main class="rz2003-main" id="view" aria-live="polite" data-ryantey2003="view"></main>
+<aside class="rz2003-side" id="side" data-ryantey2003="sidebar">
+  <a class="rz2003-logo" href="#/" data-ryantey2003="home"><span class="rz2003-tile" aria-hidden="true"><span><sup>14</sup>Si</span><span><sup>3</sup>Li</span></span><span class="rz2003-name"><b>光储·硅/锂研究</b><small>RYANZZY · PV &amp; ESS</small></span></a>
+  <nav class="rz2003-nav" id="nav" aria-label="目录" data-ryantey2003="nav"></nav>
+  <div class="rz2003-side-foot"><div id="stats"></div><div id="synced"></div><button class="rz2003-btn" id="lockBtn" type="button">锁定</button></div>
+</aside>
+<div class="rz2003-scrim" id="scrim" hidden></div>
+<div class="rz2003-pane">
+  <header class="rz2003-bar" data-ryantey2003="bar">
+    <button class="rz2003-menu" id="menuBtn" type="button" aria-label="打开目录" aria-expanded="false" aria-controls="side"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+    <nav class="rz2003-crumb" id="crumb" aria-label="当前位置"></nav>
+    <label class="rz2003-search" id="topSearch"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="q" type="search" placeholder="搜索标题、正文、公司、地区…" autocomplete="off" aria-label="搜索"></label>
+    <a class="rz2003-ext" id="libLink" href="#" target="_blank" rel="noopener noreferrer">资料库主页 ↗</a>
+  </header>
+  <main class="rz2003-main" id="view" aria-live="polite" data-ryantey2003="view"></main>
+</div>
+<a class="rz2003-ask" id="ask" href="#" target="_blank" rel="noopener noreferrer" title="在 claude.ai 打开资料库，问 Claude" data-ryantey2003="ask"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>问资料库</a>
 </div>
 
 <script>
 {
 const RYANTEY2003 = "ryantey2003";
-const FILES = {key: "data/key_" + RYANTEY2003 + ".json", data: "data/library_" + RYANTEY2003 + ".enc"};
+const FILES = {key: "data/key_" + RYANTEY2003 + ".json", data: "data/library_" + RYANTEY2003 + ".enc", map: "assets/world_" + RYANTEY2003 + ".json"};
 const STORE = "rz2003-research-key";
+// ryantey2003 · the library's own page on claude.ai; the link opens only for Ryan's account
+const LIBRARY_URL = "https://claude.ai/artifact/MQZrCy3JbyXMcKXL5DMfA6";
 const TYPES = {meeting:{n:"会议小结",c:"#A8302C"}, report:{n:"研究报告",c:"#1E5FB3"}, note:{n:"知识条目",c:"#2C2C2C"}, policy:{n:"政策",c:"#B7791F"},
   price:{n:"价格数据",c:"#D4000F"}, data:{n:"数据集",c:"#4F7A8A"}, work:{n:"工作项目",c:"#7A5AA8"}, output:{n:"成果与工具",c:"#94A3B8"}};
-const TYPE_ORDER = ["meeting","report","policy","price","data","note","work","output"];
+const TYPE_ORDER = ["price","report","policy","meeting","data","note","work","output"];
 const SECTORS = {pv:"光伏", ess:"储能", pvess:"光储综合", other:"其他"};
+/* Value chains. Each node: k = short name in the address (#/n/ess:aidc), n = label, re = what to match in title, English name,
+   topic, tags and summary; up / down = what feeds the node and where it goes (shown in the home flow). */
 const CHAINS = [
   {k:"pv", n:"光伏产业链", sub:"硅", c:"#A8302C", lead:"从硅料到电站：供给、价格、技术、装机与贸易政策。", sectors:["pv","pvess","other",""], nodes:[
-    {k:"poly", n:"多晶硅", re:/多晶硅|硅料|颗粒硅|工业硅|polysilicon/i},
-    {k:"wafer", n:"硅片", re:/硅片|wafer/i},
-    {k:"cell", n:"电池片", re:/电池片|光伏电池|TOPCon|HJT|异质结|xBC|BC电池|BC组件|\bBC\b|钙钛矿|叠层|perovskite/i},
-    {k:"module", n:"组件", re:/组件|module|FOB|CIF|210R/i},
-    {k:"aux", n:"辅材", re:/辅材|玻璃|胶膜|EVA|POE|边框|银浆|银价|焊带|接线盒|石英砂/i},
-    {k:"equip", n:"设备", re:/设备|整线|技改/i},
-    {k:"install", n:"装机与项目", re:/装机|项目库|电站|PPA|RUPTL|PLN|开发商|招标|需求|installation/i},
-    {k:"trade", n:"贸易与政策", re:/出口|进口|贸易|关税|232|双反|AD\/CVD|301|ALMM|DCR|TKDN|本地含量|本土含量|政策|消费税|能效|NZIA|CBAM|原产地/i}]},
+    {k:"poly", n:"多晶硅", up:"工业硅", down:"硅片", re:/多晶硅|硅料|颗粒硅|工业硅|polysilicon/i},
+    {k:"wafer", n:"硅片", up:"拉晶 · 切片", down:"电池片", re:/硅片|wafer/i},
+    {k:"cell", n:"电池片", up:"TOPCon · BC", down:"组件", re:/电池片|光伏电池|TOPCon|HJT|异质结|xBC|BC电池|BC组件|\bBC\b|钙钛矿|叠层|perovskite/i},
+    {k:"module", n:"组件", up:"串焊 · 层压", down:"电站 · 出口", re:/组件|module|FOB|CIF|210R/i},
+    {k:"aux", n:"辅材", up:"玻璃 · 胶膜", down:"组件", re:/辅材|玻璃|胶膜|EVA|POE|边框|银浆|银价|焊带|接线盒|石英砂/i},
+    {k:"equip", n:"设备", up:"整线 · 技改", down:"各环节产能", re:/设备|整线|技改/i},
+    {k:"install", n:"装机与项目", up:"开发商 · 招标", down:"并网发电", re:/装机|项目库|电站|PPA|RUPTL|PLN|开发商|招标|需求|installation/i},
+    {k:"trade", n:"贸易与政策", up:"关税 · 本地含量", down:"海外市场", re:/出口|进口|贸易|关税|232|双反|AD\/CVD|301|ALMM|DCR|TKDN|本地含量|本土含量|政策|消费税|能效|NZIA|CBAM|原产地/i}]},
   {k:"ess", n:"储能产业链", sub:"锂", c:"#1E5FB3", lead:"从锂资源到储能电站：材料、电芯、系统，再到 AIDC 与电力，以及招标、需求与市场机制。", sectors:["ess","pvess","other",""], nodes:[
-    {k:"lithium", n:"锂资源与锂盐", re:/碳酸锂|氢氧化锂|锂矿|锂辉石|锂云母|盐湖|锂资源|锂盐|lithium/i},
-    {k:"material", n:"电池材料", re:/正极|负极|电解液|隔膜|磷酸铁锂|LFP|三元|前驱体|石墨|钠电|钠离子|六氟|铜箔|主材/i},
-    {k:"cell", n:"电芯", re:/电芯|储能电池|动力电池|314Ah|587|588|大电芯|宁德|海辰|亿纬|比亚迪|中创新航|楚能|瑞浦|国轩|CATL|Hithium|EVE/i},
-    {k:"system", n:"系统集成", re:/系统集成|集成商|PCS|变流器|电池舱|直流舱|构网|BMS|温控|液冷|SST|储能系统/i},
-    {k:"aidc", n:"AIDC", re:/AIDC|数据中心|算力|智算|data ?cent|备电|UPS|固态变压器|SST|HVDC|服务器电源/i},
-    {k:"power", n:"电力", re:/电力|电网|电价|现货|容量电价|调峰|调频|辅助服务|输配|特高压|发电|负荷|RUPTL|power market|grid/i},
-    {k:"tender", n:"招标与项目", re:/招标|中标|订单|拍卖|EPC|项目/i},
-    {k:"demand", n:"装机与需求", re:/装机|需求|工商储|户储|出货/i},
-    {k:"market", n:"政策与市场", re:/容量电价|现货|电价|政策|退税|REITs|电力市场|补贴|收益/i}]}];
+    {k:"lithium", n:"锂资源与锂盐", up:"锂辉石 · 盐湖", down:"正极材料", re:/碳酸锂|氢氧化锂|锂矿|锂辉石|锂云母|盐湖|锂资源|锂盐|lithium/i},
+    {k:"material", n:"电池材料", up:"正负极 · 电解液", down:"电芯", re:/正极|负极|电解液|隔膜|磷酸铁锂|LFP|三元|前驱体|石墨|钠电|钠离子|六氟|铜箔|主材/i},
+    {k:"cell", n:"电芯", up:"314Ah · 587Ah", down:"储能系统", re:/电芯|储能电池|动力电池|314Ah|587|588|大电芯|宁德|海辰|亿纬|比亚迪|中创新航|楚能|瑞浦|国轩|CATL|Hithium|EVE/i},
+    {k:"system", n:"系统集成", up:"PCS · BMS · 液冷", down:"储能电站 · AIDC", re:/系统集成|集成商|PCS|变流器|电池舱|直流舱|构网|BMS|温控|液冷|SST|储能系统/i},
+    {k:"aidc", n:"AIDC", up:"备电 · HVDC", down:"数据中心", re:/AIDC|数据中心|算力|智算|data ?cent|备电|UPS|固态变压器|SST|HVDC|服务器电源/i},
+    {k:"power", n:"电力", up:"现货 · 容量电价", down:"储能收益", re:/电力|电网|电价|现货|容量电价|调峰|调频|辅助服务|输配|特高压|发电|负荷|RUPTL|power market|grid/i},
+    {k:"tender", n:"招标与项目", up:"招标 · 中标 · EPC", down:"装机", re:/招标|中标|订单|拍卖|EPC|项目/i},
+    {k:"demand", n:"装机与需求", up:"大储 · 工商储", down:"出货", re:/装机|需求|工商储|户储|出货/i},
+    {k:"market", n:"政策与市场", up:"补贴 · 电价机制", down:"投资回报", re:/容量电价|现货|电价|政策|退税|REITs|电力市场|补贴|收益/i}]}];
+/* Countries and regions for the map. A label in an entry's 地区 (region) field is either a country (matched by its Chinese
+   name, or an alias below) or a region listed here; 全球 / 出口 and the like stay off the map. Codes are ISO alpha-3. */
+const ALIAS = {中国:"CHN", 台湾:"CHN", 中国台湾:"CHN", 香港:"CHN", 中国香港:"CHN", 澳门:"CHN", 中国澳门:"CHN", 美国:"USA", 印度:"IND",
+  印尼:"IDN", 印度尼西亚:"IDN", 澳洲:"AUS", 澳大利亚:"AUS", 德国:"DEU", 巴西:"BRA", 泰国:"THA", 马来西亚:"MYS", 越南:"VNM",
+  沙特:"SAU", 阿联酋:"ARE", 阿拉伯联合酋长国:"ARE", 孟加拉:"BGD", 英国:"GBR", 日本:"JPN", 韩国:"KOR", 南非:"ZAF", 土耳其:"TUR"};
+const WORLDWIDE = new Set(["全球", "出口", "进口", "海外", "国际"]);
+const SEA = ["IDN","MYS","THA","VNM","PHL","SGP","MMR","KHM","LAO","BRN","TLS"], SAS = ["IND","PAK","BGD","LKA","NPL","BTN","AFG"],
+  EAS = ["CHN","JPN","KOR","PRK","MNG"], CAS = ["KAZ","UZB","TKM","KGZ","TJK"], OCE = ["AUS","NZL","PNG","FJI","SLB","VUT","NCL"],
+  EU = ["AUT","BEL","BGR","HRV","CYP","CZE","DNK","EST","FIN","FRA","DEU","GRC","HUN","IRL","ITA","LVA","LTU","LUX","MLT","NLD","POL","PRT","ROU","SVK","SVN","ESP","SWE"],
+  EUR = [...EU, "GBR","NOR","CHE","ISL","UKR","SRB","BIH","MKD","ALB","MNE","MDA","BLR","XKX"],
+  ME = ["SAU","ARE","QAT","KWT","BHR","OMN","YEM","IRQ","IRN","JOR","ISR","PSE","LBN","SYR","TUR"], NAF = ["EGY","LBY","TUN","DZA","MAR","ESH","SDN"],
+  EAF = ["KEN","ETH","TZA","UGA","RWA","BDI","SOM","DJI","ERI","SSD","MDG","MOZ","MWI","ZMB","ZWE"], SAF = ["ZAF","NAM","BWA","LSO","SWZ"],
+  WAF = ["NGA","GHA","CIV","SEN","MLI","BFA","NER","GIN","SLE","LBR","TGO","BEN","MRT","GMB","GNB"], MAF = ["COD","COG","CMR","CAF","TCD","GAB","GNQ","AGO"],
+  SSA = [...EAF, ...SAF, ...WAF, ...MAF], AFR = [...NAF, ...SSA],
+  LATAM = ["MEX","GTM","BLZ","HND","SLV","NIC","CRI","PAN","CUB","DOM","HTI","PRI","JAM","TTO","BHS","COL","VEN","ECU","PER","BOL","CHL","ARG","URY","PRY","BRA","GUY","SUR"],
+  NAM = ["USA","CAN","GRL"];
+const REGIONS = {东南亚:SEA, 南亚:SAS, 东亚:EAS, 中亚:CAS, 大洋洲:OCE, 亚太:[...EAS, ...SEA, ...SAS, ...OCE], 亚洲:[...EAS, ...SEA, ...SAS, ...CAS, ...ME],
+  欧洲:EUR, 欧盟:EU, 中东:ME, 北部非洲:NAF, 北非:NAF, 东部非洲:EAF, 东非:EAF, 南部非洲:SAF, 西非:WAF, 中部非洲:MAF, 撒哈拉以南非洲:SSA, 非洲:AFR,
+  中东北非:[...ME, ...NAF], 中东非:[...ME, ...AFR], 中东与非洲:[...ME, ...AFR], 拉美:LATAM, 拉丁美洲:LATAM, 北美:NAM, 美洲:[...NAM, ...LATAM]};
+const OFTEN = ["TOPCon", "碳酸锂", "组件 FOB", "AIDC", "储能招标", "印度", "多晶硅", "容量电价", "户储", "美国", "电芯"];
 
 const $ = id => document.getElementById(id);
 const esc = v => String(v == null ? "" : v).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const safeUrl = u => typeof u === "string" && /^https:\/\//.test(u) ? u : "";
 const arr = v => Array.isArray(v) ? v : [];
 const typeOf = k => TYPES[k] || {n: k || "未分类", c: "#94A3B8"};
-const S = {items: [], byId: new Map(), exportedAt: "", q: ""};
+const S = {items: [], byId: new Map(), exportedAt: "", q: "", geo: null, names: new Map(), cname: new Map(), a2: new Map(), byC: new Map(), byL: new Map(), keys: new Set()};
 
 /* ---------- crypto: PBKDF2-SHA256 → key-encryption key → AES-GCM data key ---------- */
 const b64d = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
@@ -273,6 +418,7 @@ async function unlockRemembered(){
   if (key.kid !== saved.kid) { try { localStorage.removeItem(STORE); } catch (e) {} return null; }
   try { return await openData(b64d(saved.k)); } catch (e) { try { localStorage.removeItem(STORE); } catch (e2) {} return null; }
 }
+async function loadMap(){ try { const r = await fetch(FILES.map); return r.ok ? await r.json() : null; } catch (e) { return null; } }
 
 /* ---------- data shaping ---------- */
 function blobOf(x){
@@ -288,16 +434,53 @@ function classify(x){
   }
   return out;
 }
+const dateKey = x => String(x.updated || x.added || x.date || "");
+const byDate = (a, b) => dateKey(b).localeCompare(dateKey(a)) || String(b.date || "").localeCompare(String(a.date || ""));
 function load(payload){
-  S.items = arr(payload.items).filter(x => x && x.id && x.title).map(x => Object.assign({}, x, {_b: blobOf(x), _n: classify(x)}));
+  S.items = arr(payload.items).filter(x => x && x.id && x.title).map(x => Object.assign({}, x, {_b: blobOf(x), _n: classify(x), _c: new Set()}));
   S.byId = new Map(S.items.map(x => [x.id, x]));
   S.exportedAt = payload.exported_at || "";
   const last = S.items.map(x => x.updated || x.added || "").sort().pop() || "";
-  $("stats").innerHTML = "<b>" + S.items.length + "</b> 条 · 更新至 <b>" + esc(last) + "</b>";
+  $("stats").innerHTML = "<b>" + S.items.length + "</b> 份资料" + (last ? " · 更新至 <b>" + esc(last.slice(0, 10)) + "</b>" : "");
+  $("synced").textContent = S.exportedAt ? "资料同步于 " + S.exportedAt.slice(0, 16).replace("T", " ") + " UTC" : "";
 }
-const dateKey = x => String(x.updated || x.added || x.date || "");
-const byDate = (a, b) => dateKey(b).localeCompare(dateKey(a)) || String(b.date || "").localeCompare(String(a.date || ""));
-const nodeLabel = key => { const [c, n] = key.split(":"); const ch = CHAINS.find(z => z.k === c); const nd = ch && ch.nodes.find(z => z.k === n); return nd ? ch.n.replace("产业链", "") + " · " + nd.n : key; };
+const resolve = l => S.names.has(l) ? {c: S.names.get(l)} : REGIONS[l] ? {r: l} : {};
+const addTo = (m, k, x) => { let s = m.get(k); if (!s) m.set(k, s = new Set()); s.add(x); };
+function geoIndex(map){
+  S.geo = map && arr(map.countries).length ? map : null;
+  S.names = new Map(); S.cname = new Map(); S.a2 = new Map(); S.byC = new Map(); S.byL = new Map(); S.keys = new Set();
+  if (S.geo) for (const c of S.geo.countries) { if (!S.names.has(c.n)) S.names.set(c.n, c.i); S.cname.set(c.i, c.n); S.a2.set(c.i, c.a); }
+  for (const [name, code] of Object.entries(ALIAS)) { S.names.set(name, code); if (!S.cname.has(code)) S.cname.set(code, name); }
+  const ent = c => { let e = S.byC.get(c); if (!e) S.byC.set(c, e = {d: new Set(), r: new Map()}); return e; };
+  for (const x of S.items) for (const raw of arr(x.region)) {
+    const l = String(raw).trim(); if (!l) continue;
+    addTo(S.byL, l, x);
+    const r = resolve(l);
+    if (r.c) { ent(r.c).d.add(x); x._c.add(r.c); S.keys.add("c:" + r.c); }
+    else if (r.r) { for (const c of REGIONS[r.r]) addTo(ent(c).r, l, x); S.keys.add("r:" + l); }
+    else if (!WORLDWIDE.has(l)) S.keys.add("o:" + l);
+  }
+}
+const nodeOf = key => { const [c, n] = key.split(":"); const ch = CHAINS.find(z => z.k === c); return {ch, nd: ch && ch.nodes.find(z => z.k === n)}; };
+const nodeLabel = key => { const {ch, nd} = nodeOf(key); return nd ? ch.n.replace("产业链", "") + " · " + nd.n : key; };
+const inChain = k => S.items.filter(x => x._n.some(n => n.startsWith(k + ":")));
+const tier = n => n >= 30 ? 5 : n >= 10 ? 4 : n >= 5 ? 3 : n >= 2 ? 2 : n >= 1 ? 1 : 0;
+const cname = c => S.cname.get(c) || c;
+function flag(c){ const a = S.a2.get(c) || ""; return /^[A-Z]{2}$/.test(a) && a !== "XK" ? String.fromCodePoint(...[...a].map(ch => 0x1F1A5 + ch.charCodeAt(0))) : ""; }
+function inCountry(c){ const e = S.byC.get(c); if (!e) return []; const s = new Set(e.d); for (const set of e.r.values()) for (const x of set) s.add(x); return [...s]; }
+function countryNote(c){
+  const e = S.byC.get(c); if (!e) return "暂无资料";
+  const bits = []; if (e.d.size) bits.push("本国 " + e.d.size + " 份");
+  const r = [...e.r].map(([l, s]) => [l, s.size]).sort((a, b) => b[1] - a[1]);
+  if (r.length) bits.push("所在大区：" + r.map(([l, n]) => l + " " + n + " 份").join("、"));
+  return bits.join(" · ") || "暂无资料";
+}
+// entries whose own date (not the import date) falls in the 7 days up to the sync
+function lastWeek(){
+  const ref = (S.exportedAt || new Date().toISOString()).slice(0, 10), from = new Date(new Date(ref + "T00:00:00Z").getTime() - 7 * 864e5).toISOString().slice(0, 10);
+  return S.items.filter(x => { const d = String(x.date || "").slice(0, 10); return d > from && d <= ref; }).sort((a, b) => String(b.date).localeCompare(String(a.date)));
+}
+const overseas = () => S.items.filter(x => arr(x.region).some(l => resolve(String(l).trim()).c !== "CHN"));
 
 /* ---------- markdown, tables, charts ---------- */
 function inline(s){ return esc(s).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g, (m, id, lab) => '<a href="#/e/' + encodeURIComponent(id) + '">' + (lab || id) + "</a>"); }
@@ -365,6 +548,52 @@ function chartSvg(ch){
   return '<svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="' + esc(ch.title) + '" data-ryantey2003="chart">' + s + "</svg>";
 }
 
+/* ---------- directory (left) ---------- */
+function navHtml(){
+  let i = 0;
+  const tcount = k => S.items.filter(x => x.type === k).length;
+  const link = (href, label, count) => '<a href="' + href + '" data-nav="' + href + '"><em>' + String(++i).padStart(2, "0") + "</em><span>" + esc(label) + "</span>" + (count != null ? "<small>" + count + "</small>" : "") + "</a>";
+  const ext = (href, label) => '<a href="' + esc(href) + '" target="_blank" rel="noopener noreferrer"><em>' + String(++i).padStart(2, "0") + "</em><span>" + esc(label) + " ↗</span></a>";
+  const other = S.items.filter(x => !x._n.length).length, cn = inCountry("CHN").length;
+  let h = link("#/", "资料库首页") + link("#/r", "最近更新") + ext(LIBRARY_URL, "问资料库（Claude）");
+  h += "<h4>产业链</h4>" + CHAINS.map(ch => link("#/c/" + ch.k, ch.n, inChain(ch.k).length)).join("") + (other ? link("#/n/other", "未归入环节", other) : "");
+  h += "<h4>国家与地区</h4>" + link("#/g", "国家与地区", S.keys.size) + (cn ? link("#/g/CHN", "中国", cn) : "") + link("#/g/@overseas", "海外市场", overseas().length) + link("#/g/@none", "未标地区", S.items.filter(x => !arr(x.region).length).length);
+  h += "<h4>资料类型</h4>" + TYPE_ORDER.filter(k => tcount(k)).map(k => link("#/t/" + k, TYPES[k].n, tcount(k))).join("");
+  return h;
+}
+
+/* ---------- map ---------- */
+function mapHtml(){
+  if (!S.geo) return '<div class="rz2003-mapbox none">地图文件没读到，刷新一下试试。各国资料也可以在「国家与地区」页按表格查看。</div>';
+  let p = "";
+  for (const c of S.geo.countries) {
+    const e = S.byC.get(c.i), d = e ? e.d.size : 0, reg = e ? e.r.size : 0, t = tier(d), cls = t ? "t" + t : reg ? "tr" : "";
+    p += '<path d="' + c.d + '" data-i="' + esc(c.i) + '"' + (cls ? ' class="' + cls + '" data-go="1"' + (t ? ' tabindex="0" role="link" aria-label="' + esc(c.n + "：" + countryNote(c.i)) + '"' : "") : "") + "/>";
+  }
+  return '<div class="rz2003-mapbox" data-ryantey2003="map"><svg viewBox="0 0 ' + S.geo.w + " " + S.geo.h + '" role="group" aria-label="资料涉及的国家与地区，颜色越深资料越多">' +
+    '<defs><pattern id="rz2003-hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" fill="#F6E8E6"/><rect width="1.4" height="5" fill="#E3BDB8"/></pattern></defs>' +
+    '<g class="land">' + p + '</g><path class="hl" d=""/></svg><div class="rz2003-tip" hidden></div></div>';
+}
+function legendHtml(){
+  return '<div class="rz2003-legend">' + [["1", 1], ["2–4", 2], ["5–9", 3], ["10–29", 4], ["30+", 5]].map(([t, k]) => '<span><i class="s' + k + '"></i>' + t + "</span>").join("") +
+    '<span class="unit">份资料</span><span class="unit"><i class="sr"></i>仅所在大区有</span><span class="hint">点击国家进入资料目录</span></div>';
+}
+let tipOn = false;
+function hideTips(){ if (!tipOn) return; tipOn = false; for (const t of $("view").querySelectorAll(".rz2003-tip")) t.hidden = true; for (const l of $("view").querySelectorAll(".rz2003-mapbox .hl")) l.setAttribute("d", ""); }
+function mapTip(ev){
+  const box = ev.target.closest ? ev.target.closest(".rz2003-mapbox") : null, p = box && ev.target.closest("path[data-i]");
+  if (!p || !box.querySelector(".rz2003-tip")) { hideTips(); return; }
+  const tip = box.querySelector(".rz2003-tip"), hl = box.querySelector(".hl"), c = p.dataset.i; tipOn = true;
+  hl.setAttribute("d", [...box.querySelectorAll('path[data-i="' + c + '"]')].map(z => z.getAttribute("d")).join(""));
+  tip.innerHTML = "<b>" + esc(flag(c) + " " + cname(c)) + "</b>" + countryNote(c).split(" · ").map(t => "<span>" + esc(t) + "</span>").join("");
+  tip.hidden = false;
+  const r = box.getBoundingClientRect(), pt = ev.clientX ? [ev.clientX - r.left, ev.clientY - r.top] : [r.width / 2, r.height / 2];
+  let x = pt[0] + 14, y = pt[1] + 14;
+  if (x + tip.offsetWidth > r.width) x = Math.max(4, pt[0] - tip.offsetWidth - 14);
+  if (y + tip.offsetHeight > r.height) y = Math.max(4, pt[1] - tip.offsetHeight - 14);
+  tip.style.left = x + "px"; tip.style.top = y + "px";
+}
+
 /* ---------- views ---------- */
 function badge(x){ const t = typeOf(x.type); return '<span class="rz2003-badge"><i style="background:' + t.c + '"></i>' + esc(t.n) + "</span>"; }
 function card(x){
@@ -374,31 +603,65 @@ function card(x){
   else inner += "<p>" + esc(x.summary || "") + "</p>";
   return '<a class="rz2003-card" href="#/e/' + encodeURIComponent(x.id) + '" data-ryantey2003="card">' + inner + "</a>";
 }
-function cards(list){ return list.length ? '<div class="rz2003-cards">' + list.map(card).join("") + "</div>" : '<div class="rz2003-empty">这里还没有条目。</div>'; }
-function home(){
-  const count = key => S.items.filter(x => x._n.includes(key)).length;
-  let h = "";
-  h += '<div class="rz2003-sec"><h2>产业链</h2><span>点任一环节查看相关资料</span></div><div class="rz2003-chains">';
-  for (const ch of CHAINS) {
-    h += '<section class="rz2003-chain" style="--c:' + ch.c + '"><h3>' + esc(ch.n) + "<em>" + esc(ch.sub) + "</em></h3><p class=\"lead\">" + esc(ch.lead) + '</p><div class="rz2003-flow">';
-    h += ch.nodes.map((nd, i) => { const c = count(ch.k + ":" + nd.k); return '<a class="rz2003-node' + (c ? "" : " empty") + '" style="--c:' + ch.c + '" href="#/n/' + ch.k + ":" + nd.k + '"><b><em>' + String(i + 1).padStart(2, "0") + "</em>" + esc(nd.n) + "</b><span>" + c + " 条</span></a>"; }).join("");
-    h += "</div></section>";
-  }
-  h += "</div>";
-  const tcount = k => S.items.filter(x => x.type === k).length, other = S.items.filter(x => !x._n.length).length;
-  h += '<div class="rz2003-sec"><h2>按类型</h2></div><div class="rz2003-types">' + TYPE_ORDER.filter(k => tcount(k)).map(k => '<a class="rz2003-type" href="#/t/' + k + '"><div class="t"><i style="background:' + TYPES[k].c + '"></i>' + TYPES[k].n + '</div><div class="n">' + tcount(k) + "</div></a>").join("") +
-    (other ? '<a class="rz2003-type" href="#/n/other"><div class="t"><i style="background:#C9CCD1"></i>综合 · 未归入环节</div><div class="n">' + other + "</div></a>" : "") + "</div>";
-  const rec = S.items.slice().sort(byDate).slice(0, 14);
-  h += '<div class="rz2003-sec"><h2>最近更新</h2></div><ul class="rz2003-recent">' + rec.map(x => '<li><a href="#/e/' + encodeURIComponent(x.id) + '"><time>' + esc(dateKey(x)) + "</time><span>" + esc(x.title) + "</span>" + badge(x) + "</a></li>").join("") + "</ul>";
-  h += '<div class="rz2003-foot">' + (S.exportedAt ? "资料同步于 " + esc(S.exportedAt.slice(0, 16).replace("T", " ")) + " UTC" : "") + "</div>";
-  return h;
-}
-function listView(title, list, crumb, filterType){
+function cards(list){ return list.length ? '<div class="rz2003-cards">' + list.map(card).join("") + "</div>" : '<div class="rz2003-empty">这里还没有资料。</div>'; }
+function listBody(list, filterType){
   const types = TYPE_ORDER.filter(k => list.some(x => x.type === k));
   const shown = filterType ? list.filter(x => x.type === filterType) : list;
-  let h = '<div class="rz2003-crumb"><a href="#/">首页</a>' + (crumb ? " / " + crumb : "") + '</div><div class="rz2003-head"><h1>' + esc(title) + '</h1><span class="count">' + shown.length + " 条</span></div>";
-  if (types.length > 1) h += '<div class="rz2003-chips" role="group" aria-label="类型">' + '<button class="rz2003-chip" data-ft="" aria-pressed="' + !filterType + '">全部</button>' + types.map(k => '<button class="rz2003-chip" data-ft="' + k + '" aria-pressed="' + (filterType === k) + '">' + TYPES[k].n + " " + list.filter(x => x.type === k).length + "</button>").join("") + "</div>";
+  let h = "";
+  if (types.length > 1) h += '<div class="rz2003-chips" role="group" aria-label="类型">' + '<button class="rz2003-chip" data-ft="" aria-pressed="' + !filterType + '">全部 ' + list.length + "</button>" + types.map(k => '<button class="rz2003-chip" data-ft="' + k + '" aria-pressed="' + (filterType === k) + '">' + TYPES[k].n + " " + list.filter(x => x.type === k).length + "</button>").join("") + "</div>";
   return h + cards(shown.slice().sort(byDate));
+}
+function listView(title, list, filterType, note){
+  const shown = filterType ? list.filter(x => x.type === filterType) : list;
+  return '<div class="rz2003-head"><h1>' + esc(title) + '</h1><span class="count">' + shown.length + " 份</span></div>" + (note ? '<p class="rz2003-note">' + esc(note) + "</p>" : "") + listBody(list, filterType);
+}
+function lane(ch){
+  const shown = new Set();
+  const rows = ch.nodes.map(nd => {
+    const key = ch.k + ":" + nd.k, list = S.items.filter(x => x._n.includes(key)).sort(byDate);
+    const tool = x => x.type === "output" || x.type === "work" ? 1 : 0;
+    const ex = list.filter(x => !shown.has(x.id)).sort((a, b) => tool(a) - tool(b) || a._n.length - b._n.length || byDate(a, b)).slice(0, 2);
+    ex.forEach(x => shown.add(x.id));
+    return '<div class="rz2003-row' + (list.length ? "" : " empty") + '"><span class="up">' + esc(nd.up) + '</span><span class="ar" aria-hidden="true">→</span>' +
+      '<a class="nd" href="#/n/' + key + '"><b>' + esc(nd.n) + "</b><em>" + list.length + " 份</em><small>" + esc(nd.up + " → " + nd.n + " → " + nd.down) + "</small></a>" +
+      '<span class="ar" aria-hidden="true">→</span><span class="down">' + esc(nd.down) + "</span>" +
+      '<span class="ex">' + (ex.length ? "<i>例：</i>" + ex.map(x => { const f = x._c.size === 1 ? flag([...x._c][0]) : ""; return '<a href="#/e/' + encodeURIComponent(x.id) + '" title="' + esc(x.title) + '">' + (f ? '<span class="fl" aria-hidden="true">' + f + "</span>" : "") + esc(x.title) + "</a>"; }).join("") : "") + "</span></div>";
+  }).join("");
+  return '<div class="rz2003-lane" style="--c:' + ch.c + '"><a class="lab" href="#/c/' + ch.k + '"><b>' + esc(ch.n.replace("产业链", "")) + "</b><small>" + esc(ch.sub) + " · " + ch.nodes.length + " 个环节</small></a><div class=\"rz2003-rows\">" + rows + "</div></div>";
+}
+function home(){
+  const N = S.items.length, G = S.keys.size;
+  const often = OFTEN.filter(t => search(t).length).slice(0, 5);
+  const pv = S.items.filter(x => x.sector === "pv" || x.sector === "pvess").length, ess = S.items.filter(x => x.sector === "ess" || x.sector === "pvess").length;
+  const recent7 = lastWeek().length;
+  let h = '<section class="rz2003-hero" data-ryantey2003="hero"><div>' +
+    '<div class="rz2003-eyebrow">价格 · 政策 · 企业 · 产业链</div><h1>光储·硅/锂研究</h1>' +
+    '<p class="rz2003-lede">' + (G ? G + "个国家与地区的" : "") + N + "份光储资料：价格怎么走、政策怎么变、谁在做什么。</p>" +
+    '<form class="rz2003-hs" id="heroSearch" role="search"><input id="hq" type="search" placeholder="输入公司、产品、地区或政策" aria-label="搜索资料" autocomplete="off"><button type="submit">搜索资料 →</button></form>' +
+    (often.length ? '<div class="rz2003-often"><span>常查：</span>' + often.map(t => '<a href="#/q/' + encodeURIComponent(t) + '">' + esc(t) + "</a>").join("") + "</div>" : "") +
+    (S.exportedAt ? '<div class="rz2003-asof">资料整理 ' + esc(S.exportedAt.slice(0, 10)) + "</div>" : "") +
+    '</div><figure class="rz2003-map">' + mapHtml() + legendHtml() + "</figure></section>";
+  h += '<section class="rz2003-kpis" aria-label="资料概况">' + [[N, "份资料", "#/a"], [pv, "光伏相关", "#/s/pv"], [ess, "储能相关", "#/s/ess"], [G, "国家与地区", "#/g"], [recent7, "近 7 天资料", "#/w"]]
+    .map(([v, l, href]) => '<a class="rz2003-kpi" href="' + href + '"><b>' + v.toLocaleString("en-US") + "</b><span>" + l + " ↗</span></a>").join("") + "</section>";
+  h += '<section class="rz2003-flowbox" data-ryantey2003="flow"><div class="hd"><h2>光储从原料到终端</h2><a href="#/c/ess">储能产业链全景 →</a></div>' + CHAINS.map(lane).join("") + "</section>";
+  const rec = S.items.slice().sort(byDate).slice(0, 10);
+  h += '<div class="rz2003-sec"><h2>最近更新</h2><a class="more" href="#/r">全部 →</a></div><ul class="rz2003-recent">' + rec.map(x => '<li><a href="#/e/' + encodeURIComponent(x.id) + '"><time>' + esc(dateKey(x).slice(0, 10)) + "</time><span>" + esc(x.title) + "</span>" + badge(x) + "</a></li>").join("") + "</ul>";
+  return h;
+}
+function geoView(){
+  const none = S.items.filter(x => !arr(x.region).length).length;
+  const cs = [...S.byC].filter(([, e]) => e.d.size).sort((a, b) => b[1].d.size - a[1].d.size || inCountry(b[0]).length - inCountry(a[0]).length);
+  const ls = [...S.byL].filter(([l]) => !resolve(l).c).sort((a, b) => b[1].size - a[1].size);
+  const row = (href, name, ...cells) => '<tr><td class="txt"><a href="' + href + '">' + esc(name) + "</a></td>" + cells.map(c => "<td>" + c + "</td>").join("") + "</tr>";
+  let h = '<div class="rz2003-head"><h1>国家与地区</h1><span class="count">' + S.keys.size + " 个</span></div>" +
+    '<p class="rz2003-note">按资料的「地区」标注统计。颜色越深，直接写了这个国家的资料越多；斜线表示只在所在大区（如东南亚、欧洲）里提到。</p>' +
+    '<figure class="rz2003-map">' + mapHtml() + legendHtml() + "</figure>";
+  h += '<div class="rz2003-geo"><div><h3>国家</h3><div class="rz2003-tw"><table><thead><tr><th>国家</th><th>本国资料</th><th>含所在大区</th></tr></thead><tbody>' +
+    (cs.map(([c, e]) => row("#/g/" + c, (flag(c) ? flag(c) + " " : "") + cname(c), e.d.size, inCountry(c).length)).join("") || '<tr><td class="txt" colspan="3">还没有标到国家的资料</td></tr>') + "</tbody></table></div></div>" +
+    '<div><h3>大区、全球与其他</h3><div class="rz2003-tw"><table><thead><tr><th>标注</th><th>资料</th><th>覆盖国家</th></tr></thead><tbody>' +
+    ls.map(([l, s]) => row("#/g/" + encodeURIComponent(l), l, s.size, REGIONS[l] ? REGIONS[l].length : "—")).join("") +
+    (none ? row("#/g/@none", "未标地区", none, "—") : "") + "</tbody></table></div></div></div>";
+  return h;
 }
 function search(q){
   const toks = q.toLowerCase().split(/\s+/).filter(Boolean);
@@ -409,7 +672,7 @@ function search(q){
 function reader(x){
   const back = '<a class="rz2003-back" href="javascript:history.back()">← 返回</a>';
   let h = '<article class="rz2003-reader" data-ryantey2003="reader">' + back + '<div class="rz2003-tags"><span class="rz2003-tag type">' + esc(typeOf(x.type).n) + "</span>" + (x.sector ? '<span class="rz2003-tag">' + esc(SECTORS[x.sector] || "") + "</span>" : "") + (x.topic ? '<span class="rz2003-tag">' + esc(x.topic) + "</span>" : "") +
-    x._n.map(k => '<a class="rz2003-tag node" href="#/n/' + k + '">' + esc(nodeLabel(k)) + "</a>").join("") + (x.period && x.period !== x.date ? '<span class="rz2003-tag">数据期 ' + esc(x.period) + "</span>" : "") + (x.date ? '<span class="rz2003-tag">' + esc(x.date) + "</span>" : "") + arr(x.region).map(r => '<span class="rz2003-tag">' + esc(r) + "</span>").join("") + "</div>";
+    x._n.map(k => '<a class="rz2003-tag node" href="#/n/' + k + '">' + esc(nodeLabel(k)) + "</a>").join("") + (x.period && x.period !== x.date ? '<span class="rz2003-tag">数据期 ' + esc(x.period) + "</span>" : "") + (x.date ? '<span class="rz2003-tag">' + esc(x.date) + "</span>" : "") + arr(x.region).map(r => '<a class="rz2003-tag" href="#/g/' + encodeURIComponent(String(r).trim()) + '">' + esc(r) + "</a>").join("") + "</div>";
   h += "<h1>" + esc(x.title) + "</h1>" + (x.en && x.en !== x.title ? '<div class="en">' + esc(x.en) + "</div>" : "");
   if (x.summary) h += '<p class="rz2003-lead">' + inline(x.summary) + "</p>";
   const link = safeUrl(x.link); if (link) h += '<p><a class="rz2003-btn" href="' + esc(link) + '" target="_blank" rel="noopener noreferrer">打开原页面</a></p>';
@@ -427,36 +690,76 @@ function reader(x){
   if (arr(x.history).length) h += '<div class="rz2003-h">更新记录</div><ul class="rz2003-hist">' + x.history.slice().sort((a, b) => String(b.date).localeCompare(String(a.date))).map(r => "<li><time>" + esc(r.date) + "</time><span>" + esc(r.text) + "</span></li>").join("") + "</ul>";
   return h + "</article>";
 }
+
+/* ---------- routing ---------- */
 let filterType = "", lastRoute = "";
+const menu = open => { document.body.classList.toggle("rz2003-menu-open", open); $("menuBtn").setAttribute("aria-expanded", String(open)); $("scrim").hidden = !open; };
 function route(){
   const hash = decodeURIComponent(location.hash.replace(/^#\/?/, "")), [kind, ...rest] = hash.split("/"), arg = rest.join("/");
   if (hash !== lastRoute) { filterType = ""; lastRoute = hash; }
-  let h;
-  if (kind === "e") { const x = S.byId.get(arg); h = x ? reader(x) : '<div class="rz2003-empty">找不到这条资料。<br><br><a href="#/">回到首页</a></div>'; }
-  else if (kind === "n" && arg === "other") h = listView("综合 · 未归入环节", S.items.filter(x => !x._n.length), "", filterType);
-  else if (kind === "n") { const [c] = arg.split(":"), ch = CHAINS.find(z => z.k === c); h = listView(nodeLabel(arg), S.items.filter(x => x._n.includes(arg)), ch ? '<a href="#/c/' + ch.k + '">' + esc(ch.n) + "</a>" : "", filterType); }
-  else if (kind === "c") { const ch = CHAINS.find(z => z.k === arg); h = ch ? listView(ch.n, S.items.filter(x => x._n.some(k => k.startsWith(ch.k + ":"))), "", filterType) : home(); }
-  else if (kind === "t" && TYPES[arg]) h = listView(TYPES[arg].n, S.items.filter(x => x.type === arg), "", "");
-  else if (kind === "q" && arg) { $("q").value = arg; h = listView("搜索：" + arg, search(arg), "", filterType); }
-  else h = home();
+  let h, crumb = [], nav = "", page = kind || "home";
+  if (kind === "e") { const x = S.byId.get(arg); h = x ? reader(x) : '<div class="rz2003-empty">找不到这条资料。<br><br><a href="#/">回到首页</a></div>';
+    if (x) { crumb = [[typeOf(x.type).n, "#/t/" + x.type], [x.title]]; nav = "#/t/" + x.type; } }
+  else if (kind === "n" && arg === "other") { h = listView("综合 · 未归入环节", S.items.filter(x => !x._n.length), filterType, "这些资料没有匹配到任何产业链环节。"); crumb = [["未归入环节"]]; nav = "#/n/other"; }
+  else if (kind === "n") { const {ch, nd} = nodeOf(arg); h = listView(nodeLabel(arg), S.items.filter(x => x._n.includes(arg)), filterType, nd ? nd.up + " → " + nd.n + " → " + nd.down : "");
+    if (ch) { crumb = [[ch.n, "#/c/" + ch.k], [nd ? nd.n : arg]]; nav = "#/c/" + ch.k; } }
+  else if (kind === "c" && CHAINS.some(z => z.k === arg)) { const ch = CHAINS.find(z => z.k === arg), list = inChain(ch.k);
+    h = '<div class="rz2003-head"><h1>' + esc(ch.n) + '</h1><span class="count">' + list.length + ' 份</span></div><p class="rz2003-note">' + esc(ch.lead) + '</p><section class="rz2003-flowbox">' + lane(ch) + "</section>" + listBody(list, filterType);
+    crumb = [[ch.n]]; nav = "#/c/" + ch.k; }
+  else if (kind === "t" && TYPES[arg]) { h = listView(TYPES[arg].n, S.items.filter(x => x.type === arg), "", ""); crumb = [["资料类型"], [TYPES[arg].n]]; nav = "#/t/" + arg; }
+  else if (kind === "g" && !arg) { h = geoView(); crumb = [["国家与地区"]]; nav = "#/g"; }
+  else if (kind === "g") {
+    const r = resolve(arg);
+    if (arg === "@overseas") { h = listView("海外市场", overseas(), filterType, "地区里写了中国以外的国家、大区、全球或出口的资料。"); crumb = [["国家与地区", "#/g"], ["海外市场"]]; nav = "#/g/@overseas"; }
+    else if (arg === "@none") { h = listView("未标地区", S.items.filter(x => !arr(x.region).length), filterType, "这些资料还没写「地区」，补上之后会出现在地图上。"); crumb = [["国家与地区", "#/g"], ["未标地区"]]; nav = "#/g/@none"; }
+    else if (/^[A-Z]{3}$/.test(arg) || r.c) { const c = r.c || arg; h = listView((flag(c) ? flag(c) + " " : "") + cname(c), inCountry(c), filterType, countryNote(c)); crumb = [["国家与地区", "#/g"], [cname(c)]]; nav = c === "CHN" ? "#/g/CHN" : "#/g"; }
+    else { h = listView(arg, [...(S.byL.get(arg) || [])], filterType, REGIONS[arg] ? "覆盖 " + REGIONS[arg].length + " 个国家；只算地区里直接写了「" + arg + "」的资料。" : ""); crumb = [["国家与地区", "#/g"], [arg]]; nav = "#/g"; }
+  }
+  else if (kind === "s" && (arg === "pv" || arg === "ess")) { const t = arg === "pv" ? "光伏相关" : "储能相关"; h = listView(t, S.items.filter(x => x.sector === arg || x.sector === "pvess"), filterType, "含光储综合类资料。"); crumb = [[t]]; }
+  else if (kind === "a") { h = listView("全部资料", S.items, filterType, ""); crumb = [["全部资料"]]; }
+  else if (kind === "w") { h = listView("近 7 天资料", lastWeek(), filterType, "按资料本身的日期，统计同步日之前 7 天内的资料。"); crumb = [["近 7 天资料"]]; }
+  else if (kind === "r") { h = listView("最近更新", S.items, filterType, "按更新日期排列，最新的在前。"); crumb = [["最近更新"]]; nav = "#/r"; }
+  else if (kind === "q" && arg) { $("q").value = arg; h = listView("搜索：" + arg, search(arg), filterType, ""); crumb = [["搜索"], [arg]]; page = "q"; }
+  else { h = home(); page = "home"; nav = "#/"; }
   $("view").innerHTML = h;
-  if (kind !== "q") window.scrollTo(0, 0);
+  document.body.dataset.page = page;
+  $("crumb").innerHTML = crumb.length ? '<a href="#/">首页</a>' + crumb.map(([t, href]) => "<i>/</i>" + (href ? '<a href="' + href + '">' + esc(t) + "</a>" : "<span>" + esc(t) + "</span>")).join("") : "<span>资料库首页</span>";
+  for (const a of $("nav").querySelectorAll("[data-nav]")) { if (a.dataset.nav === nav) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); }
+  if (kind !== "q") { $("q").value = ""; window.scrollTo(0, 0); }
+  menu(false);
 }
-$("view").addEventListener("click", ev => { const b = ev.target.closest("[data-ft]"); if (!b) return; filterType = b.dataset.ft; route(); });
+$("view").addEventListener("click", ev => {
+  const b = ev.target.closest("[data-ft]"); if (b) { filterType = b.dataset.ft; route(); return; }
+  const p = ev.target.closest(".rz2003-mapbox path[data-go]"); if (p) location.hash = "#/g/" + p.dataset.i;
+});
+$("view").addEventListener("keydown", ev => { const p = ev.target.closest && ev.target.closest(".rz2003-mapbox path[tabindex]"); if (p && (ev.key === "Enter" || ev.key === " ")) { ev.preventDefault(); location.hash = "#/g/" + p.dataset.i; } });
+$("view").addEventListener("mousemove", mapTip);
+$("view").addEventListener("focusin", mapTip);
+$("view").addEventListener("mouseleave", hideTips);
+$("view").addEventListener("focusout", hideTips);
+$("view").addEventListener("submit", ev => { if (ev.target.id !== "heroSearch") return; ev.preventDefault(); const v = $("hq").value.trim(); if (v) location.hash = "#/q/" + encodeURIComponent(v); });
 let qt; $("q").addEventListener("input", ev => { clearTimeout(qt); qt = setTimeout(() => { const v = ev.target.value.trim(); location.hash = v ? "#/q/" + encodeURIComponent(v) : "#/"; }, 250); });
 window.addEventListener("hashchange", route);
+$("menuBtn").addEventListener("click", () => menu(!document.body.classList.contains("rz2003-menu-open")));
+$("scrim").addEventListener("click", () => menu(false));
+document.addEventListener("keydown", ev => { if (ev.key === "Escape") menu(false); });
 $("lockBtn").addEventListener("click", () => { try { localStorage.removeItem(STORE); } catch (e) {} location.hash = ""; location.reload(); });
+$("libLink").href = $("ask").href = LIBRARY_URL;
 
-function enter(payload){ load(payload); $("lock").hidden = true; $("app").hidden = false; route(); }
+async function enter(payload){
+  load(payload); geoIndex(await loadMap());
+  $("nav").innerHTML = navHtml();
+  $("lock").hidden = true; $("app").hidden = false; route();
+}
 $("lockForm").addEventListener("submit", async ev => {
   ev.preventDefault(); const pw = $("pw").value; if (!pw) return;
   const msg = $("lockMsg"); msg.className = "msg busy"; msg.textContent = "正在解锁…";
-  try { const data = await unlockWithPassword(pw, $("remember").checked); $("pw").value = ""; msg.textContent = ""; enter(data); }
+  try { const data = await unlockWithPassword(pw, $("remember").checked); $("pw").value = ""; msg.textContent = ""; await enter(data); }
   catch (e) { msg.className = "msg"; msg.textContent = e.bad ? "密码不对，请再试一次。" : "资料读取失败，请稍后刷新重试。"; $("pw").select(); }
 });
 (async () => {
   if (!window.crypto || !crypto.subtle || typeof DecompressionStream === "undefined") { $("lockMsg").textContent = "这个浏览器太旧，打不开加密资料，请换用新版 Chrome、Safari 或 Edge。"; return; }
-  try { const data = await unlockRemembered(); if (data) { enter(data); return; } } catch (e) {}
+  try { const data = await unlockRemembered(); if (data) { await enter(data); return; } } catch (e) {}
   try { const r = await fetch("data/key_ryantey2003.json?t=" + Date.now(), {method: "HEAD", cache: "no-store"}); if (r.status === 404) { $("lockMsg").className = "msg busy"; $("lockMsg").textContent = "资料还没上传：在资料库里设好网站密码后，下一次同步就会出现。"; } } catch (e) {}
   $("pw").focus();
 })();
