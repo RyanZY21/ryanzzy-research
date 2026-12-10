@@ -185,7 +185,7 @@ body[data-page=home] #topSearch{display:none}
 .rz2003-menu{display:none;align-items:center;justify-content:center;width:2.6rem;height:2.6rem;min-width:40px;min-height:40px;flex:none;border:0;border-radius:6px;background:none;cursor:pointer;color:var(--ink)}
 .rz2003-menu:hover{background:var(--surface-2)}
 .rz2003-menu:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
-.rz2003-fold{display:inline-flex}
+.rz2003-sidebtn{display:inline-flex}  /* the ≡ next to the sidebar logo (not .rz2003-fold, which is a directory fold group) */
 /* ryantey2003 · ≡ folds the sidebar away on wide screens (remembered per device); the top bar then shows ≡ and the logo */
 @media (min-width:961px){
   body.rz2003-side-hidden #app{grid-template-columns:minmax(0,1fr);background:var(--surface)}
@@ -645,7 +645,7 @@ svg .xd{fill:var(--surface);stroke:var(--ink);stroke-width:2;pointer-events:none
 
 <div id="app" hidden data-ryantey2003="app">
 <aside class="rz2003-side" id="side" data-ryantey2003="sidebar">
-  <div class="rz2003-side-head" data-ryantey2003="side-head"><button class="rz2003-menu rz2003-fold" id="sideFold" type="button" aria-label="收起目录" title="收起目录" aria-expanded="true" aria-controls="side"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+  <div class="rz2003-side-head" data-ryantey2003="side-head"><button class="rz2003-menu rz2003-sidebtn" id="sideFold" type="button" aria-label="收起目录" title="收起目录" aria-expanded="true" aria-controls="side"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
   <a class="rz2003-logo" href="#/" data-ryantey2003="home" aria-label="RYANZZY 光储·硅/锂研究 · 首页"><span class="rz2003-word"><span class="rz2003-wm">R<small>yanzz</small>y</span><span class="rz2003-tile" aria-hidden="true" data-ryantey2003="elements"><span class="si">Si</span><span class="li">Li</span></span></span><span class="rz2003-slogan">光储 · 硅/锂研究</span></a></div>
   <nav class="rz2003-nav" id="nav" aria-label="目录" data-ryantey2003="nav"></nav>
   <div class="rz2003-side-foot"><div class="rz2003-who" id="who" hidden data-ryantey2003="visitor"></div><div id="stats"></div><div id="synced"></div><span class="rz2003-foot-acts"><button class="rz2003-btn" id="refreshBtn" type="button" title="重新读取最新的资料和价格">刷新</button><button class="rz2003-btn" id="lockBtn" type="button">锁定</button></span></div>

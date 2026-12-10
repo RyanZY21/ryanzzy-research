@@ -255,6 +255,9 @@ class SiteTest(unittest.TestCase):
         self.assertFalse(p.is_visible('#nav a[href="#/n/ess:aidc"]'))  # chains start folded
         p.click('#nav [data-tog="ess"]'); p.wait_for_timeout(150)
         self.assertEqual(p.get_attribute('#nav [data-tog="ess"]', "aria-expanded"), "true")
+        head, kid = p.locator('#nav [data-tog="ess"]').bounding_box(), p.locator('#nav a[href="#/n/ess:aidc"]').bounding_box()
+        self.assertGreater(kid["y"], head["y"] + head["height"] - 1)  # segments sit below the chain heading, not beside it
+        self.assertLess(kid["x"], head["x"])
         nav = p.inner_text("#nav")
         i_ess, i_aidc, i_other = nav.find("储能产业链"), nav.find("AIDC"), nav.find("未归入环节")
         self.assertTrue(0 <= i_ess < i_aidc < i_other, nav)
