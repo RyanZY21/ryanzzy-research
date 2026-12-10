@@ -26,7 +26,7 @@
   --f-num:"IBM Plex Sans Condensed","MiSans","Noto Sans SC",system-ui,sans-serif;
   --f-serif:"Noto Serif SC","Noto Serif CJK SC","Source Han Serif SC","Songti SC","STSong",serif;
   --rz2003-max:140rem;--rz2003-pad:clamp(16px,2.2vw,40px);--rz2003-gut:clamp(1rem,3vw,3.6rem);--rz2003-side:17rem;
-  font-size:clamp(15px,0.42vw + 11.2px,26px)}
+  font-size:clamp(13px,min(0.5vw + 8.6px,1.65vh + 1.5px),24px)}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth}
 body{margin:0;background:var(--surface);color:var(--ink);font:1rem/1.65 var(--f-body);-webkit-font-smoothing:antialiased}
@@ -45,6 +45,18 @@ a{color:var(--blue)}
 .rz2003-tile > span{position:relative;width:2.3rem;height:2.7rem;display:grid;place-items:center;padding-top:.2rem;font:700 1.5rem/1 var(--f-serif);color:var(--accent)}
 .rz2003-tile > span + span{border-left:1px solid var(--grid)}
 .rz2003-tile sup{position:absolute;top:.22rem;right:.28rem;font:600 .55rem/1 var(--f-num);color:var(--ink-3)}
+/* ryantey2003 · element tiles: one cell per element, coloured rule on top (PV red, ESS blue), number, symbol, name */
+.rz2003-tile{gap:.28rem;background:none;border-top:0;box-shadow:none}
+.rz2003-tile > span{width:2.45rem;height:2.75rem;padding:0;border-radius:5px;background:#fff;box-shadow:inset 0 0 0 1px var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;font:700 1.22rem/1 var(--f-body);letter-spacing:-.01em;overflow:hidden}
+.rz2003-tile > span + span{border-left:0}
+.rz2003-tile > span::before{content:"";position:absolute;left:0;right:0;top:0;height:3px}
+.rz2003-tile > .si{color:var(--accent)}
+.rz2003-tile > .si::before{background:var(--accent)}
+.rz2003-tile > .li{color:var(--blue)}
+.rz2003-tile > .li::before{background:var(--blue)}
+.rz2003-tile > span sup{top:.36rem;left:.34rem;right:auto;font:600 .5rem/1 var(--f-num);color:var(--ink-3)}
+.rz2003-tile > span small{position:absolute;bottom:.26rem;font:500 .46rem/1 var(--f-body);color:var(--ink-3);letter-spacing:.08em}
+.rz2003-foot-acts{display:flex;gap:.4rem}
 .rz2003-name{white-space:nowrap}
 .rz2003-name b{display:block;font-size:1.02rem;line-height:1.3;letter-spacing:.01em}
 .rz2003-name small{display:block;margin-top:.2rem;font:600 .6rem/1.3 var(--f-num);letter-spacing:.12em;color:var(--ink-3)}
@@ -144,6 +156,12 @@ a{color:var(--blue)}
 .rz2003-chain .kids{display:flex;flex-direction:column;gap:1px;margin:.1rem 0 .4rem 1.45rem;padding-left:.55rem;border-left:1px solid var(--line)}
 .rz2003-chain .kids[hidden]{display:none}
 .rz2003-nav a.kid{min-height:1.9rem;padding:.18rem .6rem;font-size:.84rem;color:var(--ink-2)}
+.rz2003-fold .row{display:flex;align-items:center;gap:.1rem}
+.rz2003-fold .row > a{flex:1 1 auto}
+.rz2003-fold > .kids[hidden]{display:none}
+.rz2003-fold .rz2003-fold > .kids{display:flex;flex-direction:column;gap:1px;margin:0 0 .25rem .7rem;padding-left:.5rem;border-left:1px dashed var(--line)}
+.rz2003-nav a.kid.sub{min-height:1.7rem;font-size:.8rem;color:var(--ink-3)}
+.rz2003-fold .rz2003-fold .rz2003-caret{width:1.5rem;height:1.5rem}
 .rz2003-chain.in > .row > a:not([aria-current]){color:var(--accent)}
 .rz2003-nav a em{font:normal 500 .74rem/1 var(--f-serif);color:var(--ink-3);min-width:1.3em}
 .rz2003-nav a span{flex:1}
@@ -585,7 +603,7 @@ svg .xd{fill:var(--surface);stroke:var(--ink);stroke-width:2;pointer-events:none
 <body data-page="lock">
 <div class="rz2003-lock" id="lock" data-ryantey2003="lock">
 <section class="rz2003-lock-brand" aria-label="网站介绍">
-  <div class="rz2003-logo"><span class="rz2003-tile" aria-hidden="true"><span><sup>14</sup>Si</span><span><sup>3</sup>Li</span></span><span class="rz2003-name"><b>光储·硅/锂研究</b><small>RYANZZY · PV &amp; ESS</small></span></div>
+  <div class="rz2003-logo"><span class="rz2003-tile" aria-hidden="true" data-ryantey2003="elements"><span class="si"><sup>14</sup>Si<small>硅</small></span><span class="li"><sup>3</sup>Li<small>锂</small></span></span><span class="rz2003-name"><b>光储·硅/锂研究</b><small>RYANZZY · PV &amp; ESS</small></span></div>
   <div class="rz2003-lock-copy">
     <div class="rz2003-lock-eyebrow">PV · ESS · Research</div>
     <h1>光储·硅/锂研究</h1>
@@ -621,9 +639,9 @@ svg .xd{fill:var(--surface);stroke:var(--ink);stroke-width:2;pointer-events:none
 
 <div id="app" hidden data-ryantey2003="app">
 <aside class="rz2003-side" id="side" data-ryantey2003="sidebar">
-  <a class="rz2003-logo" href="#/" data-ryantey2003="home"><span class="rz2003-tile" aria-hidden="true"><span><sup>14</sup>Si</span><span><sup>3</sup>Li</span></span><span class="rz2003-name"><b>光储·硅/锂研究</b><small>RYANZZY · PV &amp; ESS</small></span></a>
+  <a class="rz2003-logo" href="#/" data-ryantey2003="home"><span class="rz2003-tile" aria-hidden="true" data-ryantey2003="elements"><span class="si"><sup>14</sup>Si<small>硅</small></span><span class="li"><sup>3</sup>Li<small>锂</small></span></span><span class="rz2003-name"><b>光储·硅/锂研究</b><small>RYANZZY · PV &amp; ESS</small></span></a>
   <nav class="rz2003-nav" id="nav" aria-label="目录" data-ryantey2003="nav"></nav>
-  <div class="rz2003-side-foot"><div class="rz2003-who" id="who" hidden data-ryantey2003="visitor"></div><div id="stats"></div><div id="synced"></div><button class="rz2003-btn" id="lockBtn" type="button">锁定</button></div>
+  <div class="rz2003-side-foot"><div class="rz2003-who" id="who" hidden data-ryantey2003="visitor"></div><div id="stats"></div><div id="synced"></div><span class="rz2003-foot-acts"><button class="rz2003-btn" id="refreshBtn" type="button" title="重新读取最新的资料和价格">刷新</button><button class="rz2003-btn" id="lockBtn" type="button">锁定</button></span></div>
 </aside>
 <div class="rz2003-scrim" id="scrim" hidden></div>
 <div class="rz2003-pane">
@@ -635,7 +653,47 @@ svg .xd{fill:var(--surface);stroke:var(--ink);stroke-width:2;pointer-events:none
   </header>
   <main class="rz2003-main" id="view" aria-live="polite" data-ryantey2003="view"></main>
 </div>
-<a class="rz2003-ask" id="ask" href="#" target="_blank" rel="noopener noreferrer" title="在 claude.ai 打开资料库，问 Claude" data-ryantey2003="ask"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>问资料库</a>
+<a class="rz2003-ask" id="ask" href="#" title="问资料库：Claude 查资料、产业链数据和财报" data-ryantey2003="ask"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>问资料库</a>
+<!-- ryantey2003 · 问资料库 on the website: Claude via the reader's own API key (kept in this browser only), tools over the decrypted library -->
+<style>
+.rz2003-ai{position:fixed;top:0;right:0;bottom:0;z-index:55;display:none;flex-direction:column;width:min(34rem,100vw);background:var(--surface);border-left:1px solid var(--line);box-shadow:-18px 0 48px rgba(0,0,0,.14)}
+.rz2003-ai.open{display:flex}
+.rz2003-ai .hd{display:flex;align-items:center;gap:.5rem;padding:.85rem 1rem .75rem;border-bottom:1px solid var(--line)}
+.rz2003-ai .hd > div{flex:1 1 auto;min-width:0}
+.rz2003-ai .hd h2{margin:0;font:700 1.05rem/1.3 var(--f-body)}
+.rz2003-ai .hd small{display:block;font-size:.74rem;color:var(--ink-3)}
+.rz2003-ai .hd button{min-height:30px;padding:.18rem .6rem;font-size:.8rem}
+.rz2003-ai .log{flex:1 1 auto;overflow-y:auto;padding:1rem 1.1rem;display:flex;flex-direction:column;gap:.9rem}
+.rz2003-ai .tip{font-size:.84rem;line-height:1.6;color:var(--ink-2);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:.75rem .9rem}
+.rz2003-ai .tip b{color:var(--ink)}
+.rz2003-ai .tip a{color:var(--blue)}
+.rz2003-ai .ex{display:flex;flex-wrap:wrap;gap:.35rem;margin-top:.55rem}
+.rz2003-ai .ex button{min-height:28px;padding:.15rem .65rem;border:1px solid var(--line);border-radius:999px;background:var(--surface);font-size:.8rem;cursor:pointer;color:var(--ink)}
+.rz2003-ai .ex button:hover{border-color:var(--accent);color:var(--accent)}
+.rz2003-ai .key{display:flex;flex-direction:column;gap:.5rem}
+.rz2003-ai .key input,.rz2003-ai .key select{width:100%;height:2.3rem;padding:0 .6rem;border:1px solid var(--line);border-radius:5px;background:var(--surface);font:inherit;font-size:max(16px,.88rem)}
+.rz2003-ai .key .acts{display:flex;gap:.4rem;flex-wrap:wrap}
+.rz2003-ai .m{font-size:.9rem;line-height:1.7;overflow-wrap:anywhere}
+.rz2003-ai .m.u{align-self:flex-end;max-width:85%;padding:.5rem .8rem;border-radius:8px 8px 2px 8px;background:var(--accent-soft);white-space:pre-wrap}
+.rz2003-ai .m.a p{margin:0 0 .55rem}
+.rz2003-ai .m.a ul{margin:0 0 .55rem;padding-left:1.2rem}
+.rz2003-ai .m.a a{color:var(--blue);text-decoration:none;border-bottom:1px solid currentColor}
+.rz2003-ai .m.err{color:var(--accent)}
+.rz2003-ai .act{font-size:.76rem;color:var(--ink-3);display:flex;flex-direction:column;gap:.1rem;margin-bottom:.3rem}
+.rz2003-ai .act:empty{display:none}
+.rz2003-ai form.q{display:flex;flex-direction:column;gap:.45rem;padding:.75rem 1rem .9rem;border-top:1px solid var(--line)}
+.rz2003-ai form.q textarea{width:100%;min-height:4rem;max-height:12rem;resize:vertical;font:inherit;font-size:max(16px,.9rem);line-height:1.5;padding:.5rem .65rem;border:1px solid var(--line);border-radius:6px;background:var(--bg)}
+.rz2003-ai form.q textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.rz2003-ai .row{display:flex;align-items:center;gap:.5rem}
+.rz2003-ai .row small{margin-right:auto;font-size:.74rem;color:var(--ink-3)}
+</style>
+<div class="rz2003-ai" id="aiPanel" role="dialog" aria-modal="false" aria-labelledby="aiT" data-ryantey2003="ask-ai">
+  <div class="hd"><div><h2 id="aiT">问资料库</h2><small id="aiSub">Claude 先查资料库、产业链数据和财报，再回答</small></div>
+    <button type="button" class="rz2003-btn" id="aiNew">新对话</button><button type="button" class="rz2003-btn" id="aiSet">设置</button><button type="button" class="rz2003-btn" id="aiClose">关闭</button></div>
+  <div class="log" id="aiLog" aria-live="polite"></div>
+  <form class="q" id="aiForm"><textarea id="aiQ" placeholder="例如：314Ah 储能电芯最近一个月价格怎么走？资料库里谁讲过大电芯？" aria-label="你的问题"></textarea>
+    <div class="row"><small id="aiInfo">Enter 发送 · Shift+Enter 换行</small><button type="button" class="rz2003-btn" id="aiStop" hidden>停止</button><button type="submit" class="rz2003-btn pri" id="aiSend">发送</button></div></form>
+</div>
 </div>
 
 <script>
@@ -917,19 +975,20 @@ function chartSvg(ch){
 function navHtml(){
   let i = 0;
   const tcount = k => S.items.filter(x => x.type === k).length;
-  const link = (href, label, count) => '<a href="' + href + '" data-nav="' + href + '"><em>' + String(++i).padStart(2, "0") + "</em><span>" + esc(label) + "</span></a>";
+  const link = (href, label) => '<a href="' + href + '" data-nav="' + href + '"><em>' + String(++i).padStart(2, "0") + "</em><span>" + esc(label) + "</span></a>";
   const ext = (href, label) => '<a href="' + esc(href) + '" target="_blank" rel="noopener noreferrer"><em>' + String(++i).padStart(2, "0") + "</em><span>" + esc(label) + " ↗</span></a>";
+  const kid = (href, label, cls) => '<a class="kid' + (cls ? " " + cls : "") + '" href="' + href + '" data-nav="' + href + '"><span>' + esc(label) + "</span></a>";
+  const caret = (k, label) => '<button type="button" class="rz2003-caret" data-tog="' + esc(k) + '" aria-expanded="false" aria-label="展开' + esc(label) + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>';
+  const fold = (k, head, kids, cls) => '<div class="rz2003-fold' + (cls ? " " + cls : "") + '" data-fold="' + esc(k) + '"' + (cls ? ' data-chain="' + esc(k) + '"' : "") + '><div class="row">' + head + caret(k, "") + '</div><div class="kids" hidden>' + kids + "</div></div>";
+  // a segment opens to its sub-industries (sections of its page) when it has more than its own name
+  const nodeKid = (ch, nd) => { const key = ch.k + ":" + nd.k, subs = cdSubs(key);
+    return subs.length > 1 || (subs.length === 1 && subs[0].n !== nd.n) ? fold(key, kid("#/n/" + key, nd.n), subs.map((z, n) => kid("#/n/" + key + "/" + n, z.n, "sub")).join("")) : kid("#/n/" + key, nd.n); };
   const other = S.items.filter(x => !x._n.length).length, cn = inCountry("CHN").length;
-  let h = link("#/", "资料库首页") + link("#/r", "最近更新") + ext(LIBRARY_URL, "问资料库（Claude）");
-  // each chain folds open to its segments (the chain you are in opens by itself; the caret opens or closes any)
-  const kid = (href, label) => '<a class="kid" href="' + href + '" data-nav="' + href + '"><span>' + esc(label) + "</span></a>";
-  const chainBlock = ch => '<div class="rz2003-chain" data-chain="' + ch.k + '"><div class="row">' + link("#/c/" + ch.k, ch.n) +
-    '<button type="button" class="rz2003-caret" data-tog="' + ch.k + '" aria-expanded="false" aria-label="展开' + esc(ch.n) + '的环节"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div>' +
-    '<div class="kids" hidden>' + ch.nodes.map(nd => kid("#/n/" + ch.k + ":" + nd.k, nd.n)).join("") + "</div></div>";
-  h += "<h4>产业链</h4>" + CHAINS.map(ch => chainBlock(ch) + (S.fin && ch.k === FIN_CHAIN ? link("#/f", "财报分析") : "")).join("") +
-    (other ? link("#/n/other", "未归入环节") : "");
-  h += "<h4>国家与地区</h4>" + link("#/g", "国家与地区", S.keys.size) + (cn ? link("#/g/CHN", "中国", cn) : "") + link("#/g/@overseas", "海外市场", overseas().length) + link("#/g/@none", "未标地区", S.items.filter(x => !arr(x.region).length).length);
-  h += "<h4>资料类型</h4>" + TYPE_ORDER.filter(k => tcount(k)).map(k => link("#/t/" + k, TYPES[k].n, tcount(k))).join("");
+  let h = link("#/", "资料库首页") + link("#/r", "最近更新") + '<a href="#" data-ai="1"><em>' + String(++i).padStart(2, "0") + "</em><span>问资料库（AI）</span></a>";
+  h += "<h4>产业链</h4>" + CHAINS.map(ch => fold(ch.k, link("#/c/" + ch.k, ch.n), ch.nodes.map(nd => nodeKid(ch, nd)).join(""), "rz2003-chain")).join("") +
+    (S.fin ? fold("fin", link("#/f", "财报分析"), S.fin.stages.map(z => kid("#/f/" + encodeURIComponent(z.n), z.n)).join(""), "rz2003-chain") : "");
+  h += "<h4>国家与地区</h4>" + link("#/g", "国家与地区") + (cn ? link("#/g/CHN", "中国") : "") + link("#/g/@overseas", "海外市场") + link("#/g/@none", "未标地区");
+  h += "<h4>资料类型</h4>" + TYPE_ORDER.filter(k => tcount(k)).map(k => link("#/t/" + k, TYPES[k].n)).join("") + (other ? link("#/n/other", "未归入环节") : "");
   return h;
 }
 
@@ -1145,7 +1204,7 @@ function sparkSvg(p){
   return '<svg class="rz2003-spark" viewBox="0 0 ' + W + " " + H + '" aria-hidden="true"><polyline points="' + v.map((x, i) => X(i).toFixed(1) + "," + Y(x).toFixed(1)).join(" ") + '"/><circle cx="' + X(v.length - 1).toFixed(1) + '" cy="' + Y(v[v.length - 1]).toFixed(1) + '" r="2.4"/></svg>';
 }
 function priceTable(list){
-  return '<div class="rz2003-tw rz2003-pt" data-ryantey2003="prices"><table><thead><tr><th>价格</th><th class="txt">规格</th><th>最新</th><th>单位</th><th>近 1 月</th><th>近 3 月</th><th>近 3 个月走势</th><th>日期</th></tr></thead><tbody>' +
+  return '<div class="rz2003-tw rz2003-pt" data-ryantey2003="prices"><table><thead><tr><th>价格</th><th class="txt">规格</th><th>最新</th><th>单位</th><th>近 1 月</th><th>近 3 月</th><th>6 月以来走势</th><th>日期</th></tr></thead><tbody>' +
     list.map(r => '<tr><td class="txt" title="' + esc(r.c || "") + '">' + esc(r.n) + '</td><td class="txt sp">' + esc(r.s || "") + "</td><td><b>" + (r.v == null ? "—" : fmtV(r.v)) + "</b></td><td class=\"u\">" + esc(r.u || "") + "</td><td>" + chgHtml(r.m1) + "</td><td>" + chgHtml(r.m3) +
       '</td><td class="sk">' + sparkSvg(r.p) + "</td><td>" + esc(shortD(r.d || "")) + "</td></tr>").join("") + "</tbody></table></div>";
 }
@@ -1327,7 +1386,9 @@ function reader(x){
 let filterType = "", lastRoute = "";
 const menu = open => { document.body.classList.toggle("rz2003-menu-open", open); $("menuBtn").setAttribute("aria-expanded", String(open)); $("scrim").hidden = !open; };
 function route(){
-  const hash = decodeURIComponent(location.hash.replace(/^#\/?/, "")), [kind, ...rest] = hash.split("/"), arg = rest.join("/");
+  const hash = decodeURIComponent(location.hash.replace(/^#\/?/, "")), [kind, ...rest] = hash.split("/");
+  let arg = rest.join("/"), subJump = null;
+  if (kind === "n") { const m = arg.match(/^(.+)\/(\d+)$/); if (m) { arg = m[1]; subJump = m[2]; } }
   if (hash !== lastRoute) { filterType = ""; lastRoute = hash; }
   let h, crumb = [], nav = "", page = kind || "home";
   ZOOM.length = 0; closeZoom();
@@ -1339,7 +1400,7 @@ function route(){
     h = '<div class="rz2003-head"><h1>' + esc(nodeLabel(arg)) + '</h1><span class="count">' + list.length + " 份资料" + (cdSubs(arg).length ? " · " + cdCount(arg, "prices") + " 个价格 · " + cdCount(arg, "series") + " 组数据" : "") + "</span></div>" +
       (nd ? '<p class="rz2003-note">' + esc(nd.up + " → " + nd.n + " → " + nd.down) + "</p>" : "") + subNav(arg) + priceGlance(arg) + pageCards(arg) +
       knowBlock(arg, color) + subSections(arg, color) + (cdSubs(arg).length ? cdSource() : "") + procHtml(arg, color) + finCard(arg) + relatedHtml(list, filterType);
-    if (ch) { crumb = [[ch.n, "#/c/" + ch.k], [nd ? nd.n : arg]]; nav = "#/n/" + arg; } }
+    if (ch) { crumb = [[ch.n, "#/c/" + ch.k], [nd ? nd.n : arg]]; nav = "#/n/" + arg + (subJump != null ? "/" + subJump : ""); } }
   else if (kind === "c" && CHAINS.some(z => z.k === arg)) { const ch = CHAINS.find(z => z.k === arg), list = inChain(ch.k);
     h = '<div class="rz2003-head"><h1>' + esc(ch.n) + '</h1><span class="count">' + list.length + ' 份</span></div><p class="rz2003-note">' + esc(ch.lead) + "</p>" +
       segGrid(ch) + Object.entries(PAGES).filter(([, pg]) => pg.chain === ch.k).map(([key, pg]) => '<a class="rz2003-pagecard" href="#/p/' + key + '"><b>' + esc(pg.n) + " →</b><span>" + esc(pg.lead) + "</span></a>").join("") +
@@ -1357,7 +1418,7 @@ function route(){
     else if (co) { h = co; crumb = [["财报分析", "#/f"], [c.s, "#/f/" + encodeURIComponent(c.s)], [c.n]]; }
     else if (S.fin.stages.some(z => z.n === arg)) { h = finStageView(arg); crumb = [["财报分析", "#/f"], [arg]]; }
     else h = '<div class="rz2003-empty">找不到这家公司或环节。<br><br><a href="#/f">回到财报分析</a></div>';
-    nav = "#/f"; page = "f"; }
+    nav = co ? "#/f/" + encodeURIComponent(c.s) : arg && S.fin.stages.some(z => z.n === arg) ? "#/f/" + encodeURIComponent(arg) : "#/f"; page = "f"; }
   else if (kind === "t" && TYPES[arg]) { h = listView(TYPES[arg].n, S.items.filter(x => x.type === arg), "", ""); crumb = [["资料类型"], [TYPES[arg].n]]; nav = "#/t/" + arg; }
   else if (kind === "g" && !arg) { h = geoView(); crumb = [["国家与地区"]]; nav = "#/g"; }
   else if (kind === "g") {
@@ -1377,20 +1438,22 @@ function route(){
   document.body.dataset.page = page;
   $("crumb").innerHTML = crumb.length ? '<a href="#/">首页</a>' + crumb.map(([t, href]) => "<i>/</i>" + (href ? '<a href="' + href + '">' + esc(t) + "</a>" : "<span>" + esc(t) + "</span>")).join("") : "<span>资料库首页</span>";
   for (const a of $("nav").querySelectorAll("[data-nav]")) { if (a.dataset.nav === nav) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); }
-  const inCh = (nav.match(/^#\/[cn]\/([a-z]+)/) || [])[1] || (nav === "#/f" ? FIN_CHAIN : "");
+  const inCh = (nav.match(/^#\/[cn]\/([a-z]+)/) || [])[1] || (nav.startsWith("#/f") ? "fin" : "");
   for (const c of $("nav").querySelectorAll(".rz2003-chain")) c.classList.toggle("in", c.dataset.chain === inCh);
-  if (inCh) openChain(inCh, true);
+  if (inCh) openFold(inCh, true);
+  if (kind === "n" && arg.includes(":")) openFold(arg, true);
   if (kind !== "q") { $("q").value = ""; window.scrollTo(0, 0); }
   menu(false);
   if (page === "p") showPage(arg);
+  if (subJump != null) { const t = $("cd-" + subJump); if (t) requestAnimationFrame(() => t.scrollIntoView({block: "start"})); }
 }
 const NAV_OPEN_KEY = "rz2003-nav-open";
-function openChain(k, on, save){
-  const c = $("nav").querySelector('.rz2003-chain[data-chain="' + k + '"]'); if (!c) return;
-  c.querySelector(".kids").hidden = !on; c.querySelector("[data-tog]").setAttribute("aria-expanded", String(on));
+function openFold(k, on, save){
+  const c = [...$("nav").querySelectorAll(".rz2003-fold")].find(f => f.dataset.fold === k); if (!c) return;
+  c.querySelector(":scope > .kids").hidden = !on; c.querySelector(":scope > .row [data-tog]").setAttribute("aria-expanded", String(on));
   if (save) try { const open = new Set(JSON.parse(localStorage.getItem(NAV_OPEN_KEY) || "[]")); on ? open.add(k) : open.delete(k); localStorage.setItem(NAV_OPEN_KEY, JSON.stringify([...open])); } catch (e) {}
 }
-$("nav").addEventListener("click", ev => { const b = ev.target.closest("[data-tog]"); if (!b) return; ev.preventDefault(); openChain(b.dataset.tog, b.getAttribute("aria-expanded") !== "true", true); });
+$("nav").addEventListener("click", ev => { const b = ev.target.closest("[data-tog]"); if (!b) return; ev.preventDefault(); openFold(b.dataset.tog, b.getAttribute("aria-expanded") !== "true", true); });
 const PAGE_SANDBOX = "allow-scripts allow-popups allow-popups-to-escape-sandbox allow-downloads";  // never allow-same-origin: pages must not reach the site key
 async function showPage(key){
   const box = $("pageFrame"); if (!box) return;
@@ -1424,8 +1487,25 @@ window.addEventListener("hashchange", route);
 $("menuBtn").addEventListener("click", () => menu(!document.body.classList.contains("rz2003-menu-open")));
 $("scrim").addEventListener("click", () => menu(false));
 document.addEventListener("keydown", ev => { if (ev.key === "Escape") { if ($("zoom") && !$("zoom").hidden) closeZoom(); else menu(false); } });
+// ryantey2003 · 刷新: fetch the newest encrypted data with the key already in memory, keep the directory as it is
+async function refreshData(){
+  const b = $("refreshBtn"); if (b.disabled) return; b.disabled = true; b.textContent = "刷新中…";
+  try {
+    const box = await fetchJson(FILES.data);
+    if (box.kid && S.kid && box.kid !== S.kid) { location.reload(); return; }  // the key was changed: unlock again
+    const data = JSON.parse(await unseal(S.dataKey, box));
+    S.pages.clear(); load(data); geoIndex(S.geo); await Promise.all([loadKnow(), loadFin(), loadChainData()]);
+    const open = [...$("nav").querySelectorAll('[data-tog][aria-expanded="true"]')].map(x => x.dataset.tog);
+    $("nav").innerHTML = navHtml(); open.forEach(k => openFold(k, true)); lastRoute = ""; route();
+    b.textContent = "已刷新";
+  } catch (e) { b.textContent = "刷新失败"; }
+  finally { setTimeout(() => { b.textContent = "刷新"; b.disabled = false; }, 1400); }
+}
+$("refreshBtn").addEventListener("click", refreshData);
 $("lockBtn").addEventListener("click", () => { try { localStorage.removeItem(STORE); } catch (e) {} location.hash = ""; location.reload(); });
-$("libLink").href = $("ask").href = LIBRARY_URL;
+$("libLink").href = LIBRARY_URL;
+$("ask").addEventListener("click", ev => { ev.preventDefault(); openAI(); });
+$("nav").addEventListener("click", ev => { const a = ev.target.closest("[data-ai]"); if (a) { ev.preventDefault(); openAI(); } });
 /* ryantey2003 · pointing at any chart (cards, entries, financials, the enlarged view) shows that period's value */
 (() => {
   const NS = "http://www.w3.org/2000/svg", tip = document.createElement("div");
@@ -1479,7 +1559,7 @@ $("libLink").href = $("ask").href = LIBRARY_URL;
 async function enter(payload){
   load(payload); geoIndex(await loadMap()); await Promise.all([loadKnow(), loadFin(), loadChainData()]);
   $("nav").innerHTML = navHtml();
-  try { for (const k of JSON.parse(localStorage.getItem(NAV_OPEN_KEY) || "[]")) openChain(k, true); } catch (e) {}
+  try { for (const k of JSON.parse(localStorage.getItem(NAV_OPEN_KEY) || "[]")) openFold(k, true); } catch (e) {}
   const w = S.who && S.who.s !== "owner" ? S.who : null;
   $("who").hidden = !w;
   if (w) $("who").innerHTML = "访客 <b>" + esc(w.n || "未署名") + "</b>" + (w.x ? "<br>密码有效至 " + esc(w.x) : "");
@@ -1510,6 +1590,159 @@ loadMap().then(m => {
   try { const r = await fetch("data/key_ryantey2003.json?t=" + Date.now(), {method: "HEAD", cache: "no-store"}); if (r.status === 404) { $("lockMsg").className = "msg busy"; $("lockMsg").textContent = "资料还没上传：在资料库里设好网站密码后，下一次同步就会出现。"; } } catch (e) {}
   $("pw").focus();
 })();
+/* ---------- 问资料库 panel ---------- */
+
+/* ryantey2003 · the reader's own Anthropic API key lives only in this browser (localStorage rz2003-ai-key); it is never in the site's files.
+   The SDK (assets/anthropic-sdk_ryantey2003.mjs, vendored) loads the first time the panel sends a question. */
+const KEY = "rz2003-ai-key", MODEL_KEY = "rz2003-ai-model", $a = id => document.getElementById(id);
+const MODELS = [["claude-opus-5-5", "Claude Opus 5.5（默认，最强）"], ["claude-sonnet-5-5", "Claude Sonnet 5.5（更快、更省）"]];
+const AI = {msgs: [], busy: null, sdk: null};
+const getKey = () => { try { return localStorage.getItem(KEY) || ""; } catch (e) { return ""; } };
+const getModel = () => { try { return localStorage.getItem(MODEL_KEY) || MODELS[0][0]; } catch (e) { return MODELS[0][0]; } };
+const TN = {meeting: "会议小结", report: "研究报告", note: "知识条目", policy: "政策", price: "价格数据", data: "数据集", work: "工作项目", output: "成果与工具"};
+const cut = (s, n) => { s = String(s == null ? "" : s); return s.length > n ? s.slice(0, n) + "…" : s; };
+const day = () => new Date().toISOString().slice(0, 10);
+/* ---- tools over what the site has decrypted ---- */
+function searchLibrary(inp){
+  const q = String(inp.query || "").toLowerCase().trim(), lim = Math.min(15, Math.max(1, +inp.limit || 8));
+  let list = S.items.filter(x => (!inp.type || x.type === inp.type) && (!inp.sector || x.sector === inp.sector));
+  const terms = q.split(/[\s,，、;；/]+/).filter(Boolean), date = x => String(x.date || x.updated || x.added || "");
+  const grams = t => /[一-鿿]/.test(t) && t.length > 2 ? [...Array(t.length - 1).keys()].map(i => t.slice(i, i + 2)) : [];
+  if (terms.length) list = list.map(x => { const t = String(x.title || "").toLowerCase(), b = x._b || ""; let sc = 0;
+      for (const w of terms) { if (t.includes(w)) sc += 6; if (b.includes(w)) sc += 3; else { const g = grams(w); if (g.length) sc += g.filter(z => b.includes(z)).length / g.length * 2; } }
+      return [sc, x]; }).filter(z => z[0] >= 2).sort((a, b) => b[0] - a[0] || date(b[1]).localeCompare(date(a[1]))).map(z => z[1]);
+  else list = list.slice().sort((a, b) => date(b).localeCompare(date(a)));
+  return {count: list.length, results: list.slice(0, lim).map(x => ({id: x.id, title: x.title, type: TN[x.type] || x.type, date: x.date || x.period || "", region: arr(x.region), summary: cut(x.summary, 260)}))};
+}
+function readEntry(inp){
+  const x = S.byId.get(String(inp.id || "")); if (!x) throw new Error("没有这个条目 id：" + inp.id);
+  return {id: x.id, title: x.title, type: TN[x.type] || x.type, date: x.date || "", period: x.period || "", region: arr(x.region), summary: x.summary || "",
+    takeaways: arr(x.takeaways).slice(0, 12), metrics: arr(x.metrics).slice(0, 20), tables: arr(x.tables).slice(0, 3).map(t => ({title: t.title, cols: t.cols, rows: arr(t.rows).slice(0, 30)})),
+    chart: x.chart ? {title: x.chart.title, unit: x.chart.unit, labels: arr(x.chart.labels).slice(-60), values: arr(x.chart.values).slice(-60)} : null, body: cut(x.body, 7000)};
+}
+function chainNode(inp){
+  const key = String(inp.node || "");
+  const all = CHAINS.flatMap(ch => ch.nodes.map(nd => ({key: ch.k + ":" + nd.k, name: ch.n.replace("产业链", "") + " · " + nd.n})));
+  if (!all.some(z => z.key === key)) return {nodes: all, note: "用 node 填上面的 key"};
+  const d = cdOf(key), k = knowOf(key);
+  return {node: key, name: nodeLabel(key),
+    subs: d ? arr(d.subs).map(z => ({sub: z.n,
+      prices: arr(z.prices).map(r => ({name: r.n, spec: r.s, unit: r.u, latest: r.v, date: r.d, chg_1m_pct: r.m1, chg_3m_pct: r.m3, recent: arr(r.p).slice(-15)})),
+      series: arr(z.series).map(sr => ({name: sr.n, unit: sr.u, freq: sr.f, recent: arr(sr.p).slice(-12)}))})) : [],
+    core_facts: k ? arr(k.facts).map(f => ({kind: f.k, text: f.t, asof: f.asof, source_id: f.src})) : [],
+    shares: k ? arr(k.mix).map(m => ({title: m.title, parts: m.parts, asof: m.asof})) : []};
+}
+function finCompanies(inp){
+  if (!S.fin) return {note: "没有财报数据"};
+  const q = String(inp.query || "").trim();
+  const list = S.fin.companies.filter(c => !q || c.n.includes(q) || c.t === q || c.s === q).slice(0, 12);
+  return {periods: S.fin.periods, unit: "亿元，比率为 %", stages: S.fin.stages.map(z => z.n),
+    companies: list.map(c => ({name: c.n, ticker: c.t, stage: c.s, data: Object.fromEntries(Object.entries(c.d || {}).map(([k, v]) => [k, arr(v).slice(-6)]))}))};
+}
+const TOOLS = [
+  {name: "search_library", description: "在 Ryan 的 SMM 光伏储能资料库里按关键词找条目（会议小结、研究报告、价格、政策、知识条目等）。中文关键词用空格分开。返回 id、标题、类型、日期、摘要。",
+    input_schema: {type: "object", properties: {query: {type: "string"}, type: {type: "string", enum: Object.keys(TN)}, sector: {type: "string", enum: ["pv", "ess", "pvess", "other"]}, limit: {type: "integer"}}, required: ["query"]}, run: searchLibrary},
+  {name: "read_entry", description: "按 id 读一个资料库条目的全文（摘要、要点、数据、表格、走势、正文）。", input_schema: {type: "object", properties: {id: {type: "string"}}, required: ["id"]}, run: readEntry},
+  {name: "chain_node", description: "读一个产业链环节的数据：SMM 价格（最新、近 1 月 / 3 月涨跌、最近走势）、SMM 指标（产量、库存、开工、进出口、装机等最近 12 期）、核心数据要点。node 不对时返回全部环节的 key。",
+    input_schema: {type: "object", properties: {node: {type: "string", description: "如 pv:cell、pv:aux、ess:lithium、ess:cell"}}, required: ["node"]}, run: chainNode},
+  {name: "fin_companies", description: "A 股光伏上市公司财报（营收 rev、归母净利 np、毛利率 gm、经营现金流 ocf、资产负债率 dar 等，最近 6 期）。query 填公司名、六位代码或环节名；空则列前 12 家。",
+    input_schema: {type: "object", properties: {query: {type: "string"}}, required: ["query"]}, run: finCompanies}];
+const SYS = () => "你是 Ryan（SMM 光伏储能高级分析师）的研究助手，在他的光储研究网站里回答。今天是 " + day() + "。网站有 " + S.items.length + " 份资料、光伏和储能两条产业链的 SMM 价格与指标、A 股光伏财报。\n" +
+  "做法：先用工具查（资料库 search_library / read_entry，环节数据 chain_node，财报 fin_companies），再回答。引用资料库条目时写 [[条目id]]，放在用到的句子后。写明数字的日期和单位。查不到就直说，不编数字。中文直白，先结论后数据，不写客套话。";
+/* ---- rendering: text is escaped first; only **bold**, bullets and [[id]] become markup ---- */
+function renderAnswer(el, text){
+  const inl = t => esc(t).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/\[\[([\w\-]+)(?:\|([^\]]+))?\]\]/g, (m, id, lab) => { const x = S.byId.get(id); return x ? '<a href="#/e/' + encodeURIComponent(id) + '" title="' + esc(x.title) + '">' + esc(lab || cut(x.title, 18)) + "</a>" : esc(lab || id); });
+  let h = "", ul = false;
+  for (const line of String(text || "").split(/\r?\n/)) { const m = line.match(/^\s*(?:[-*•]|\d+[.、)])\s+(.*)$/);
+    if (m) { if (!ul) { h += "<ul>"; ul = true; } h += "<li>" + inl(m[1]) + "</li>"; continue; }
+    if (ul) { h += "</ul>"; ul = false; } if (line.trim()) h += "<p>" + inl(line.replace(/^#+\s*/, "")) + "</p>"; }
+  el.innerHTML = h + (ul ? "</ul>" : "");
+}
+const bubble = cls => { const d = document.createElement("div"); d.className = "m " + cls; $a("aiLog").appendChild(d); $a("aiLog").scrollTop = 1e9; return d; };
+function intro(){
+  const log = $a("aiLog"); log.innerHTML = "";
+  const t = document.createElement("div"); t.className = "tip";
+  if (!getKey()) { t.innerHTML = '<b>先接上你的 Claude。</b>在 <a href="https://platform.claude.com/" target="_blank" rel="noopener noreferrer">Claude 开发者平台</a> 建一把 API 钥匙，贴在下面。钥匙只存在这台电脑的浏览器里，不会进网站文件；费用记在这把钥匙的账户上。' +
+      '<div class="key" style="margin-top:.6rem"><input id="aiKey" type="password" autocomplete="off" placeholder="sk-ant-…" aria-label="API 钥匙"><select id="aiModel" aria-label="模型">' + MODELS.map(([v, n]) => '<option value="' + v + '"' + (v === getModel() ? " selected" : "") + ">" + n + "</option>").join("") + '</select><div class="acts"><button type="button" class="rz2003-btn pri" id="aiKeySave">保存</button></div></div>';
+    log.appendChild(t); return; }
+  t.innerHTML = "<b>问资料库、产业链数据和财报。</b>回答里点蓝色标题可打开对应条目。要 SMM 实时价格，到 claude.ai 的资料库页面里问（那里接了你的 SMM-MCP）。" +
+    '<div class="ex">' + ["314Ah 储能电芯最近一个月价格怎么走？", "TOPCon 电池片和组件价格比 9 月低多少？", "碳酸锂现在什么价，资料库怎么看后市？", "隆基绿能最近几期利润怎么样？"].map(q => '<button type="button" data-q="' + esc(q) + '">' + esc(q) + "</button>").join("") + "</div>";
+  log.appendChild(t);
+}
+function settings(){
+  const log = $a("aiLog"), t = document.createElement("div"); t.className = "tip";
+  t.innerHTML = "<b>设置</b>" + '<div class="key" style="margin-top:.5rem"><select id="aiModel" aria-label="模型">' + MODELS.map(([v, n]) => '<option value="' + v + '"' + (v === getModel() ? " selected" : "") + ">" + n + "</option>").join("") + '</select>' +
+    '<input id="aiKey" type="password" autocomplete="off" placeholder="' + (getKey() ? "已保存钥匙；要换就贴新的" : "sk-ant-…") + '" aria-label="API 钥匙"><div class="acts"><button type="button" class="rz2003-btn pri" id="aiKeySave">保存</button><button type="button" class="rz2003-btn" id="aiKeyDel">删除这台电脑上的钥匙</button></div></div>';
+  log.appendChild(t); log.scrollTop = 1e9;
+}
+async function sdk(){ if (!AI.sdk) AI.sdk = (window.RZ2003_AI_SDK || await import("./assets/anthropic-sdk_ryantey2003.mjs")).Anthropic; return AI.sdk; }
+const valid = (tool, inp) => inp && typeof inp === "object" && !Array.isArray(inp) && (tool.input_schema.required || []).every(k => typeof inp[k] === "string");
+async function ask(q){
+  if (AI.busy || !q.trim()) return;
+  if (!getKey()) { intro(); return; }
+  bubble("u").textContent = q; $a("aiQ").value = "";
+  const box = bubble("a"), act = document.createElement("div"), out = document.createElement("div"); act.className = "act"; box.append(act, out);
+  const note = t => { const d = document.createElement("span"); d.textContent = t; act.appendChild(d); $a("aiLog").scrollTop = 1e9; };
+  AI.msgs.push({role: "user", content: q});
+  const ctl = new AbortController(); AI.busy = ctl; $a("aiSend").disabled = true; $a("aiStop").hidden = false;
+  let shown = "", Anthropic;
+  try {
+    Anthropic = await sdk();
+    const client = new Anthropic({apiKey: getKey(), dangerouslyAllowBrowser: true});
+    note("思考中…");
+    for (let turn = 0; turn < 10; turn++) {
+      const stream = client.beta.messages.stream({model: getModel(), max_tokens: 16000, output_config: {effort: "medium"},
+        betas: ["server-side-fallback-2026-07-01"], fallbacks: "default", system: SYS(),
+        tools: TOOLS.map(t => ({name: t.name, description: t.description, input_schema: t.input_schema, eager_input_streaming: true})), messages: AI.msgs}, {signal: ctl.signal});
+      for await (const ev of stream) if (ev.type === "content_block_delta" && ev.delta.type === "text_delta") { shown += ev.delta.text; renderAnswer(out, shown); $a("aiLog").scrollTop = 1e9; }
+      const msg = await stream.finalMessage();
+      AI.msgs.push({role: "assistant", content: msg.content});
+      if (msg.stop_reason === "refusal") { shown += "\n（Claude 没有回答这个问题。）"; break; }
+      if (msg.stop_reason === "max_tokens") { shown += "\n（回答太长，已截断。）"; break; }
+      if (msg.stop_reason !== "tool_use") break;
+      const results = [];
+      for (const b of msg.content) if (b.type === "tool_use") {
+        const tool = TOOLS.find(t => t.name === b.name);
+        note((b.name === "fin_companies" ? "查财报：" : b.name === "chain_node" ? "查环节数据：" : "查资料库：") + ((b.input && (b.input.query || b.input.id || b.input.node)) || b.name));
+        if (!tool || !valid(tool, b.input)) { results.push({type: "tool_result", tool_use_id: b.id, content: "INVALID_INPUT：参数不完整，请重发", is_error: true}); continue; }
+        try { const r = JSON.stringify(await tool.run(b.input)); results.push({type: "tool_result", tool_use_id: b.id, content: r.length > 24000 ? r.slice(0, 24000) + "…（已截断）" : r}); }
+        catch (e) { results.push({type: "tool_result", tool_use_id: b.id, content: String(e && e.message || e), is_error: true}); }
+      }
+      AI.msgs.push({role: "user", content: results});
+      if (shown && !shown.endsWith("\n")) shown += "\n";
+    }
+    renderAnswer(out, shown || "（没有回答）");
+  } catch (e) {
+    const E = Anthropic || {};
+    box.classList.add("err");
+    out.textContent = E.AuthenticationError && e instanceof E.AuthenticationError ? "API 钥匙不对或已失效，点「设置」换一把。" :
+      E.PermissionDeniedError && e instanceof E.PermissionDeniedError ? "这把钥匙没有调用这个模型的权限，点「设置」换模型或换钥匙。" :
+      E.RateLimitError && e instanceof E.RateLimitError ? "调用太频繁或额度用完，等一会儿再问。" :
+      E.APIUserAbortError && e instanceof E.APIUserAbortError || ctl.signal.aborted ? "已停止。" :
+      E.APIConnectionError && e instanceof E.APIConnectionError ? "连不上 Claude，检查一下网络。" :
+      E.APIError && e instanceof E.APIError ? "Claude 返回错误：" + (e.message || e.status) : "出错了：" + (e && e.message || e);
+    if (shown) { const keep = document.createElement("div"); box.insertBefore(keep, out); renderAnswer(keep, shown); }
+    // drop the unanswered turn so the next question starts clean
+    while (AI.msgs.length && !(AI.msgs[AI.msgs.length - 1].role === "assistant" && !AI.msgs[AI.msgs.length - 1].content.some(b => b.type === "tool_use"))) AI.msgs.pop();
+  } finally { act.firstChild && act.firstChild.textContent === "思考中…" && act.firstChild.remove(); AI.busy = null; $a("aiSend").disabled = false; $a("aiStop").hidden = true; }
+}
+function openAI(){ $a("aiPanel").classList.add("open"); if (!$a("aiLog").childElementCount) intro(); setTimeout(() => ($a("aiKey") || $a("aiQ")).focus(), 30); }
+window.rz2003OpenAI = openAI;
+$a("aiClose").addEventListener("click", () => $a("aiPanel").classList.remove("open"));
+$a("aiNew").addEventListener("click", () => { if (AI.busy) AI.busy.abort(); AI.msgs = []; intro(); });
+$a("aiSet").addEventListener("click", settings);
+$a("aiStop").addEventListener("click", () => { if (AI.busy) AI.busy.abort(); });
+$a("aiForm").addEventListener("submit", ev => { ev.preventDefault(); ask($a("aiQ").value); });
+$a("aiQ").addEventListener("keydown", ev => { if (ev.key === "Enter" && !ev.shiftKey && !ev.isComposing) { ev.preventDefault(); ask($a("aiQ").value); } });
+$a("aiLog").addEventListener("click", ev => {
+  const b = ev.target.closest("button[data-q]"); if (b) { ask(b.dataset.q); return; }
+  if (ev.target.id === "aiKeySave") { const k = ($a("aiKey").value || "").trim(), m = $a("aiModel") ? $a("aiModel").value : getModel();
+    try { if (k) localStorage.setItem(KEY, k); localStorage.setItem(MODEL_KEY, m); } catch (e) {} intro(); return; }
+  if (ev.target.id === "aiKeyDel") { try { localStorage.removeItem(KEY); } catch (e) {} AI.msgs = []; intro(); }
+});
+$a("aiLog").addEventListener("click", ev => { const a = ev.target.closest("a[href^='#/e/']"); if (a && innerWidth < 900) $a("aiPanel").classList.remove("open"); });
+document.addEventListener("keydown", ev => { if (ev.key === "Escape" && $a("aiPanel").classList.contains("open") && (!$("zoom") || $("zoom").hidden)) $a("aiPanel").classList.remove("open"); });
+
 }
 </script>
 </body>

@@ -245,7 +245,8 @@ class SiteTest(unittest.TestCase):
         self.assertIn("t1", p.get_attribute('.rz2003-mapbox path[data-i="CHN"] >> nth=0', "class"))
         self.assertEqual(p.get_attribute('.rz2003-mapbox path[data-i="VNM"]', "class"), "tr")  # only its region 东南亚
         self.assertIsNone(p.get_attribute('.rz2003-mapbox path[data-i="RUS"]', "class"))
-        self.assertTrue(p.get_attribute("#ask", "href").startswith("https://claude.ai/"))
+        self.assertTrue(p.get_attribute("#libLink", "href").startswith("https://claude.ai/"))
+        self.assertEqual(p.locator(".rz2003-tile .si").count() + p.locator(".rz2003-tile .li").count(), 4)  # Si and Li tiles, lock screen and sidebar
         self.assertEqual(p.errors, [])
 
     def test_chain_segments_in_directory(self):
@@ -266,7 +267,56 @@ class SiteTest(unittest.TestCase):
         self.assertTrue(p.is_visible('#nav a[href="#/n/pv:cell"]'))
         self.assertEqual(p.get_attribute('#nav a[aria-current="page"]', "href"), "#/n/pv:cell")
         self.assertIn("in", p.get_attribute('#nav .rz2003-chain[data-chain="pv"]', "class"))
-        self.assertEqual(p.locator('#nav .rz2003-chain[data-chain="pv"] .kids a').count(), 10)
+        self.assertEqual(p.locator('#nav .rz2003-chain[data-chain="pv"] .kids a.kid:not(.sub)').count(), 10)
+        nav = p.inner_text("#nav")
+        self.assertTrue(nav.find("储能产业链") < nav.find("财报分析") < nav.find("资料类型") < nav.find("未归入环节"), nav)  # 财报 after the chains, 未归入 at the bottom
+        p.goto(self.srv.url + "#/n/pv:aux/1"); p.wait_for_timeout(600)  # a segment opens to its sub-industries; a sub link jumps to its section
+        self.assertEqual(p.get_attribute('#nav a[aria-current="page"]', "href"), "#/n/pv:aux/1")
+        self.assertEqual([t.strip() for t in p.locator('#nav .rz2003-fold[data-fold="pv:aux"] a.sub').all_inner_texts()], ["光伏玻璃", "银浆"])
+        self.assertLess(p.locator("#cd-1").bounding_box()["y"], 400)
+        p.goto(self.srv.url + "#/f"); p.wait_for_timeout(400)
+        self.assertEqual(p.get_attribute('#nav [data-tog="fin"]', "aria-expanded"), "true")
+        self.assertEqual(p.errors, [])
+
+    def test_ask_panel_on_site(self):
+        p = self.page()
+        p.add_init_script("""(() => { window.__calls = [];
+          class Stub { constructor(o) { window.__opts = o; this.beta = {messages: {stream: params => { window.__calls.push(JSON.parse(JSON.stringify(params))); const n = window.__calls.length;
+            const msg = n === 1 ? {stop_reason: "tool_use", content: [{type: "tool_use", id: "tu1", name: "search_library", input: {query: "储能电芯"}}]}
+                                : {stop_reason: "end_turn", content: [{type: "text", text: "**结论**：大电芯加速 [[t-cellnote]]"}]};
+            const evs = msg.content.filter(b => b.type === "text").map(b => ({type: "content_block_delta", delta: {type: "text_delta", text: b.text}}));
+            return {[Symbol.asyncIterator]: async function* () { for (const e of evs) yield e; }, finalMessage: async () => msg}; }}}; } }
+          window.RZ2003_AI_SDK = {Anthropic: Stub}; })()""")
+        p.goto(self.srv.url); self.unlock(p)
+        p.click("#ask"); p.wait_for_timeout(200)
+        self.assertTrue(p.is_visible("#aiPanel"))
+        self.assertTrue(p.is_visible("#aiKey"))  # no key yet: asks for one
+        p.fill("#aiKey", "sk-ant-test-key"); p.click("#aiKeySave"); p.wait_for_timeout(100)
+        self.assertEqual(p.evaluate("localStorage.getItem('rz2003-ai-key')"), "sk-ant-test-key")
+        p.fill("#aiQ", "储能电芯怎么样"); p.press("#aiQ", "Enter"); p.wait_for_timeout(700)
+        calls = p.evaluate("window.__calls")
+        self.assertEqual(len(calls), 2)
+        self.assertEqual(calls[0]["model"], "claude-opus-5-5")
+        self.assertEqual([t["name"] for t in calls[0]["tools"]], ["search_library", "read_entry", "chain_node", "fin_companies"])
+        result = calls[1]["messages"][2]["content"][0]
+        self.assertEqual(result["type"], "tool_result")
+        self.assertIn("储能电芯出货格局", result["content"])  # the search ran over the decrypted entries
+        self.assertTrue(p.evaluate("window.__opts.dangerouslyAllowBrowser"))
+        ans = p.locator("#aiLog .m.a").last
+        self.assertEqual(ans.locator('a[href="#/e/t-cellnote"]').count(), 1)
+        self.assertIn("查资料库：储能电芯", ans.inner_text())
+        self.assertNotIn("sk-ant-test-key", open(os.path.join(ROOT, "index.html"), encoding="utf-8").read())  # the key is never in the page
+        p.click("#aiSet"); p.click("#aiKeyDel"); p.wait_for_timeout(100)
+        self.assertIsNone(p.evaluate("localStorage.getItem('rz2003-ai-key')"))
+        self.assertEqual(p.errors, [])
+
+    def test_refresh_button(self):
+        p = self.page(); p.goto(self.srv.url); self.unlock(p)
+        p.goto(self.srv.url + "#/n/pv:aux"); p.wait_for_timeout(500)
+        p.click("#refreshBtn"); p.wait_for_timeout(600)
+        self.assertEqual(p.inner_text("#refreshBtn"), "已刷新")
+        self.assertIn("光伏玻璃", p.inner_text("#view"))
+        self.assertTrue(p.is_visible('#nav a[href="#/n/pv:aux"]'))
         self.assertEqual(p.errors, [])
 
     def test_teardown_platform_page(self):
@@ -395,7 +445,7 @@ class SiteTest(unittest.TestCase):
         p = self.page(); p.goto(self.srv.url)
         self.unlock(p)
         nav = p.inner_text("#nav")
-        self.assertTrue(nav.find("光伏产业链") < nav.find("财报分析") < nav.find("储能产业链"), nav)
+        self.assertTrue(nav.find("光伏产业链") < nav.find("储能产业链") < nav.find("财报分析"), nav)
         p.click('#nav a[href="#/f"]'); p.wait_for_timeout(500)
         view = p.inner_text("#view")
         self.assertIn("1 / 2", view)  # loss-making companies in 2025
