@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="generator" content="ryantey2003-research-site">
+<title>Ryanzzy 光储·硅/锂研究</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@500;600&family=Noto+Sans+SC:wght@400;500;700&display=swap">
+<style>
+/* ryantey2003 · Ryanzzy 光储·硅/锂研究
+   A password-locked reading room for the research library. Everything readable lives in an
+   AES-GCM encrypted file; this page only decrypts it in the reader's own browser. */
+:root{color-scheme:light;
+  --bg:#F3F4F6;--surface:#FFFFFF;--surface-2:#ECEEF1;--line:#DCE0E5;--grid:#E8EBEE;
+  --ink:#1D2127;--ink-2:#4A5260;--ink-3:#6D7786;
+  --accent:#A8302C;--accent-ink:#8F2724;--accent-soft:#F7E9E8;--mark:#D4000F;
+  --blue:#1E5FB3;--blue-soft:#E7EEF8;--amber:#B7791F;--amber-soft:#FBF1E1;
+  --up:#A8302C;--down:#1F7A4D;--warn:#7E5300;--warn-soft:#FFF4D9;--warn-line:#E8C67A;
+  --f-body:"MiSans","Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  --f-num:"IBM Plex Sans Condensed","MiSans","Noto Sans SC",system-ui,sans-serif;
+  --rz2003-max:1680px;--rz2003-pad:clamp(16px,2.2vw,40px);
+  font-size:clamp(16px,0.42vw + 11.5px,22px)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.65 var(--f-body);-webkit-font-smoothing:antialiased}
+button,input{font:inherit;color:inherit}
+a{color:var(--blue)}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:4px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+.rz2003-btn{display:inline-flex;align-items:center;gap:.4rem;min-height:44px;padding:.45rem 1.05rem;border-radius:9px;border:1px solid var(--line);background:var(--surface);cursor:pointer;font-size:.95rem;text-decoration:none;color:var(--ink)}
+.rz2003-btn:hover{background:var(--surface-2)}
+.rz2003-btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+.rz2003-btn.pri:hover{background:var(--accent-ink)}
+</style>
+<style>
+/* lock screen */
+.rz2003-lock{min-height:100vh;display:grid;place-items:center;padding:var(--rz2003-pad)}
+.rz2003-lock form{width:min(30rem,100%);background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:2.2rem 2rem 1.8rem;box-shadow:0 18px 50px rgba(20,22,26,.08)}
+.rz2003-brand{display:flex;align-items:center;gap:.8rem}
+.rz2003-brand i{width:.45rem;height:2.3rem;background:var(--mark);border-radius:2px;flex:none}
+.rz2003-brand b{font-size:1.45rem;line-height:1.2;letter-spacing:.01em}
+.rz2003-brand small{display:block;font-size:.8rem;color:var(--ink-3);font-weight:400;letter-spacing:.04em}
+.rz2003-lock label{display:block;margin:1.6rem 0 .4rem;font-size:.92rem;color:var(--ink-2)}
+.rz2003-lock input[type=password]{width:100%;font-size:1.15rem;padding:.75rem .95rem;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.rz2003-lock .row{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-top:1rem;flex-wrap:wrap}
+.rz2003-lock .remember{display:flex;align-items:center;gap:.45rem;font-size:.9rem;color:var(--ink-2);margin:0}
+.rz2003-lock .remember input{width:1.1rem;height:1.1rem}
+.rz2003-lock .msg{min-height:1.5rem;margin-top:.9rem;font-size:.9rem;color:var(--accent)}
+.rz2003-lock .msg.busy{color:var(--ink-3)}
+</style>
+<style>
+/* app shell */
+.rz2003-top{position:sticky;top:0;z-index:10;background:rgba(255,255,255,.94);backdrop-filter:saturate(1.4) blur(8px);border-bottom:1px solid var(--line)}
+.rz2003-top .in{max-width:var(--rz2003-max);margin:0 auto;padding:.8rem var(--rz2003-pad);display:flex;flex-wrap:wrap;align-items:center;gap:.7rem 1.4rem}
+.rz2003-top .rz2003-brand{cursor:pointer;text-decoration:none;color:inherit}
+.rz2003-search{flex:1 1 18rem;max-width:40rem;position:relative}
+.rz2003-search input{width:100%;font-size:max(16px,1rem);padding:.65rem 1rem .65rem 2.5rem;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.rz2003-search svg{position:absolute;left:.85rem;top:50%;width:1.05rem;height:1.05rem;transform:translateY(-50%);stroke:var(--ink-3)}
+.rz2003-stats{margin-left:auto;font-size:.85rem;color:var(--ink-2);white-space:nowrap;font-variant-numeric:tabular-nums}
+.rz2003-stats b{font-family:var(--f-num);font-size:1.02rem;color:var(--ink)}
+.rz2003-main{max-width:var(--rz2003-max);margin:0 auto;padding:1.4rem var(--rz2003-pad) 4rem}
+.rz2003-sec{margin:2.2rem 0 .9rem;display:flex;align-items:baseline;gap:.7rem;flex-wrap:wrap}
+.rz2003-sec h2{margin:0;font-size:1.3rem}
+.rz2003-sec span{color:var(--ink-3);font-size:.9rem}
+.rz2003-main > .rz2003-sec:first-child{margin-top:.3rem}
+</style>
+<style>
+/* value-chain maps */
+.rz2003-chains{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,34rem),1fr));gap:1.2rem}
+.rz2003-chain{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:1.2rem 1.3rem 1.3rem;border-top:4px solid var(--c)}
+.rz2003-chain h3{margin:0 0 .2rem;font-size:1.25rem;display:flex;align-items:baseline;gap:.6rem}
+.rz2003-chain h3 em{font-style:normal;font-size:.85rem;color:var(--ink-3);font-weight:500}
+.rz2003-chain .lead{margin:0 0 1rem;color:var(--ink-2);font-size:.9rem}
+.rz2003-flow{display:grid;grid-template-columns:repeat(auto-fill,minmax(8.4rem,1fr));gap:.55rem}
+.rz2003-node{display:flex;flex-direction:column;justify-content:center;min-width:6.6rem;min-height:4.4rem;padding:.55rem .85rem;border-radius:10px;border:1px solid var(--line);background:var(--bg);text-decoration:none;color:var(--ink);transition:border-color .15s,background .15s}
+.rz2003-node:hover{border-color:var(--c);background:var(--surface)}
+.rz2003-node b{font-size:1rem;font-weight:700;line-height:1.3}
+.rz2003-node b em{font-style:normal;font-family:var(--f-num);font-weight:600;color:var(--c);margin-right:.35rem;font-size:.85rem}
+.rz2003-node span{font-family:var(--f-num);font-size:.9rem;color:var(--ink-3)}
+.rz2003-node.empty{opacity:.55}
+.rz2003-arrow{align-self:center;color:var(--ink-3);font-size:1rem}
+.rz2003-types{display:grid;grid-template-columns:repeat(auto-fill,minmax(10.5rem,1fr));gap:.7rem}
+.rz2003-type{display:block;text-decoration:none;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:.85rem 1rem}
+.rz2003-type:hover{border-color:var(--ink-3)}
+.rz2003-type .n{font-family:var(--f-num);font-size:1.75rem;font-weight:600;line-height:1.1}
+.rz2003-type .t{display:flex;align-items:center;gap:.45rem;font-size:.95rem;color:var(--ink-2)}
+.rz2003-type .t i,.rz2003-badge i{width:.55rem;height:.55rem;border-radius:2px;display:inline-block;flex:none}
+</style>
+<style>
+/* lists and cards */
+.rz2003-head{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem 1rem;margin:.4rem 0 1rem}
+.rz2003-head h1{margin:0;font-size:clamp(1.4rem,1.1rem + 1vw,2rem);line-height:1.25}
+.rz2003-head .count{font-family:var(--f-num);color:var(--ink-3);font-size:1rem}
+.rz2003-crumb{display:flex;flex-wrap:wrap;gap:.35rem .5rem;align-items:center;font-size:.88rem;color:var(--ink-3)}
+.rz2003-crumb a{color:var(--ink-2);text-decoration:none}
+.rz2003-crumb a:hover{color:var(--accent)}
+.rz2003-chips{display:flex;flex-wrap:wrap;gap:.4rem;margin:0 0 1.1rem}
+.rz2003-chip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:.25rem .85rem;font-size:.88rem;cursor:pointer;min-height:36px;text-decoration:none;color:var(--ink);display:inline-flex;align-items:center;gap:.35rem}
+.rz2003-chip[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.rz2003-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,24rem),1fr));gap:.8rem}
+.rz2003-card{display:block;text-decoration:none;color:inherit;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:.95rem 1.1rem 1rem;transition:border-color .15s}
+.rz2003-card:hover{border-color:var(--accent)}
+.rz2003-meta{display:flex;flex-wrap:wrap;align-items:center;gap:.25rem .6rem;font-size:.8rem;color:var(--ink-3)}
+.rz2003-meta .dt{margin-left:auto;font-family:var(--f-num);white-space:nowrap}
+.rz2003-badge{display:inline-flex;align-items:center;gap:.3rem;font-weight:500;color:var(--ink-2)}
+.rz2003-card h3{margin:.35rem 0 .3rem;font-size:1.08rem;line-height:1.4}
+.rz2003-card p{margin:0;font-size:.92rem;color:var(--ink-2);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.rz2003-pv{display:flex;align-items:baseline;gap:.7rem;margin-top:.35rem}
+.rz2003-pv .v{font-family:var(--f-num);font-size:1.5rem;font-weight:600}
+.rz2003-pv .u{font-size:.8rem;color:var(--ink-3)}
+.rz2003-empty{padding:2.5rem 1rem;text-align:center;color:var(--ink-2);background:var(--surface);border:1px dashed var(--line);border-radius:12px}
+.rz2003-recent{list-style:none;margin:0;padding:0;background:var(--surface);border:1px solid var(--line);border-radius:12px}
+.rz2003-recent li{border-bottom:1px solid var(--grid)}
+.rz2003-recent li:last-child{border-bottom:0}
+.rz2003-recent a{display:flex;gap:1rem;align-items:baseline;padding:.65rem 1.1rem;text-decoration:none;color:var(--ink)}
+.rz2003-recent a:hover{background:var(--bg)}
+.rz2003-recent time{font-family:var(--f-num);color:var(--ink-3);white-space:nowrap;font-size:.9rem;min-width:6.2em}
+.rz2003-recent .rz2003-badge{margin-left:auto;font-size:.8rem;white-space:nowrap}
+</style>
+<style>
+/* reader */
+.rz2003-reader{max-width:min(100%,76rem);margin:0 auto;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:clamp(1.2rem,2.5vw,2.6rem)}
+.rz2003-back{display:inline-flex;align-items:center;gap:.3rem;color:var(--blue);text-decoration:none;font-size:.95rem;margin-bottom:.8rem;min-height:40px}
+.rz2003-tags{display:flex;flex-wrap:wrap;gap:.35rem;margin-bottom:.7rem}
+.rz2003-tag{font-size:.8rem;padding:.12rem .6rem;border-radius:5px;background:var(--surface-2);color:var(--ink-2);text-decoration:none;white-space:nowrap}
+.rz2003-tag.type{background:var(--accent-soft);color:var(--accent-ink);font-weight:500}
+.rz2003-tag.node{background:var(--blue-soft);color:var(--blue)}
+.rz2003-reader h1{margin:.1rem 0 .25rem;font-size:clamp(1.5rem,1.15rem + 1.1vw,2.2rem);line-height:1.25}
+.rz2003-reader .en{color:var(--ink-3);font-size:.95rem;margin-bottom:.6rem}
+.rz2003-lead{font-size:1.06rem;margin:.8rem 0 1.2rem;padding-left:1rem;border-left:3px solid var(--accent)}
+.rz2003-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(10rem,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:1.1rem 0}
+.rz2003-metric{background:var(--surface);padding:.75rem .9rem}
+.rz2003-metric .l{font-size:.82rem;color:var(--ink-3)}
+.rz2003-metric .v{font-family:var(--f-num);font-size:clamp(1.3rem,1rem + .8vw,1.75rem);font-weight:600;line-height:1.2;overflow-wrap:anywhere}
+.rz2003-metric .v small{font-size:.75rem;font-weight:400;color:var(--ink-3);margin-left:.25rem;font-family:var(--f-body)}
+.rz2003-metric .d{font-size:.8rem;color:var(--ink-2)}
+.rz2003-h{margin:1.8rem 0 .5rem;font-size:.85rem;font-weight:700;color:var(--ink-3);letter-spacing:.06em;border-top:1px solid var(--line);padding-top:1rem}
+.rz2003-body h3{font-size:1.15rem;margin:1.5rem 0 .4rem}
+.rz2003-body h4{font-size:1.02rem;margin:1.2rem 0 .3rem;color:var(--accent-ink)}
+.rz2003-body p{margin:.5rem 0}
+.rz2003-body ul{margin:.3rem 0 .7rem;padding-left:1.35rem}
+.rz2003-body li{margin:.2rem 0}
+.rz2003-body li.todo{list-style:"☐  "}
+.rz2003-body .rz2003-tw th{text-align:left}
+.rz2003-body pre{white-space:pre-wrap;font-size:.9rem;background:var(--surface-2);padding:.8rem 1rem;border-radius:8px}
+.rz2003-take{margin:.3rem 0;padding-left:1.4rem}.rz2003-take li{margin:.35rem 0}
+.rz2003-notes{background:var(--warn-soft);border:1px solid var(--warn-line);border-radius:10px;padding:.75rem 1.05rem;margin:1.3rem 0;color:var(--warn);font-size:.92rem}
+.rz2003-notes h5{margin:0 0 .3rem;font-size:.9rem}.rz2003-notes ul{margin:0;padding-left:1.2rem}
+.rz2003-tw{overflow-x:auto;border:1px solid var(--line);border-radius:9px;margin:.4rem 0}
+.rz2003-tw table{border-collapse:collapse;width:100%;font-size:.88rem;font-variant-numeric:tabular-nums}
+.rz2003-tw th,.rz2003-tw td{padding:.45rem .7rem;border-bottom:1px solid var(--grid);text-align:right;white-space:nowrap}
+.rz2003-tw th:first-child,.rz2003-tw td:first-child,.rz2003-tw td.txt{text-align:left}
+.rz2003-tw td.txt{white-space:normal;min-width:8em}
+.rz2003-tw th{background:var(--surface-2);font-weight:500;color:var(--ink-2)}
+.rz2003-tw tr.foot td{font-weight:700}
+.rz2003-tblock{margin:1.1rem 0}.rz2003-tblock h5{margin:0 0 .4rem;font-size:.95rem}
+.rz2003-tnote{font-size:.8rem;color:var(--ink-3);margin-top:.3rem}
+.rz2003-rel{display:flex;flex-wrap:wrap;gap:.45rem}
+.rz2003-rel a{font-size:.9rem;padding:.28rem .8rem;border:1px solid var(--line);border-radius:999px;text-decoration:none;color:var(--ink)}
+.rz2003-rel a:hover{border-color:var(--accent);color:var(--accent-ink)}
+.rz2003-kv{display:grid;grid-template-columns:7em minmax(0,1fr);gap:.3rem .8rem;font-size:.92rem;margin:0}
+.rz2003-kv dt{color:var(--ink-3)}.rz2003-kv dd{margin:0;overflow-wrap:anywhere}
+.rz2003-hist{list-style:none;padding:0;margin:0;font-size:.9rem}.rz2003-hist li{display:flex;gap:.9rem;padding:.2rem 0}.rz2003-hist time{font-family:var(--f-num);color:var(--ink-3);white-space:nowrap}
+.rz2003-chart{margin:1.1rem 0}
+.rz2003-chart figcaption{font-weight:700;font-size:.95rem;margin-bottom:.35rem}
+.rz2003-chart figcaption span{font-weight:400;color:var(--ink-3);font-size:.82rem;margin-left:.6rem}
+.rz2003-chart svg{display:block;width:100%;height:auto}
+.rz2003-chart .gl{stroke:var(--grid)}.rz2003-chart .ax{fill:var(--ink-3);font-size:12px;font-family:var(--f-num)}
+.rz2003-chart .vl{fill:var(--ink);font-size:12.5px;font-family:var(--f-num);font-weight:600}
+.rz2003-chart .ln{fill:none;stroke:var(--accent);stroke-width:2.4;stroke-linejoin:round}
+.rz2003-chart .ln.est{stroke-dasharray:6 5}
+.rz2003-chart .mk{fill:#fff;stroke:var(--accent);stroke-width:2}
+.rz2003-chart .bar{fill:var(--accent)}.rz2003-chart .bar.est{opacity:.4}
+.rz2003-foot{margin-top:3rem;color:var(--ink-3);font-size:.8rem;text-align:center}
+@media (max-width:640px){.rz2003-stats{display:none}.rz2003-top .rz2003-brand{flex:1 1 auto}.rz2003-search{order:3;flex-basis:100%;max-width:none}#lockBtn{min-height:38px;padding:.3rem .85rem}
+  .rz2003-flow{grid-template-columns:1fr 1fr}.rz2003-recent a{flex-wrap:wrap;gap:.1rem .8rem}.rz2003-recent a > span:not(.rz2003-badge){flex-basis:100%;order:3}}
+</style>
+</head>
+<body>
+<div class="rz2003-lock" id="lock" data-ryantey2003="lock">
+<form id="lockForm" autocomplete="on" data-ryantey2003="unlock-form">
+  <div class="rz2003-brand"><i aria-hidden="true"></i><b>Ryanzzy 光储·硅/锂研究<small>光伏 · 储能研究资料库</small></b></div>
+  <input type="text" name="username" value="ryanzzy-research" autocomplete="username" hidden>
+  <label for="pw">输入密码查看</label>
+  <input id="pw" type="password" autocomplete="current-password" required>
+  <div class="row">
+    <label class="remember"><input type="checkbox" id="remember"> 在这台设备记住</label>
+    <button class="rz2003-btn pri" type="submit">进入</button>
+  </div>
+  <div class="msg" id="lockMsg" role="status"></div>
+</form>
+</div>
+
+<div id="app" hidden data-ryantey2003="app">
+<header class="rz2003-top"><div class="in">
+  <a class="rz2003-brand" href="#/" data-ryantey2003="home"><i aria-hidden="true"></i><b>Ryanzzy 光储·硅/锂研究<small>光伏 · 储能研究资料库</small></b></a>
+  <label class="rz2003-search"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="q" type="search" placeholder="搜索标题、正文、公司、地区、标签…" autocomplete="off" aria-label="搜索"></label>
+  <div class="rz2003-stats" id="stats"></div>
+  <button class="rz2003-btn" id="lockBtn" type="button">锁定</button>
+</div></header>
+<main class="rz2003-main" id="view" aria-live="polite" data-ryantey2003="view"></main>
+</div>
+
+<script>
+{
+const RYANTEY2003 = "ryantey2003";
+const FILES = {key: "data/key_" + RYANTEY2003 + ".json", data: "data/library_" + RYANTEY2003 + ".enc"};
+const STORE = "rz2003-research-key";
+const TYPES = {meeting:{n:"会议小结",c:"#A8302C"}, report:{n:"研究报告",c:"#1E5FB3"}, note:{n:"知识条目",c:"#2C2C2C"}, policy:{n:"政策",c:"#B7791F"},
+  price:{n:"价格数据",c:"#D4000F"}, data:{n:"数据集",c:"#4F7A8A"}, work:{n:"工作项目",c:"#7A5AA8"}, output:{n:"成果与工具",c:"#94A3B8"}};
+const TYPE_ORDER = ["meeting","report","policy","price","data","note","work","output"];
+const SECTORS = {pv:"光伏", ess:"储能", pvess:"光储综合", other:"其他"};
+const CHAINS = [
+  {k:"pv", n:"光伏产业链", sub:"硅", c:"#A8302C", lead:"从硅料到电站：供给、价格、技术、装机与贸易政策。", sectors:["pv","pvess","other",""], nodes:[
+    {k:"poly", n:"多晶硅", re:/多晶硅|硅料|颗粒硅|工业硅|polysilicon/i},
+    {k:"wafer", n:"硅片", re:/硅片|wafer/i},
+    {k:"cell", n:"电池片", re:/电池片|光伏电池|TOPCon|HJT|异质结|xBC|BC电池|BC组件|\bBC\b|钙钛矿|叠层|perovskite/i},
+    {k:"module", n:"组件", re:/组件|module|FOB|CIF|210R/i},
+    {k:"aux", n:"辅材", re:/辅材|玻璃|胶膜|EVA|POE|边框|银浆|银价|焊带|接线盒|石英砂/i},
+    {k:"equip", n:"设备", re:/设备|整线|技改/i},
+    {k:"install", n:"装机与项目", re:/装机|项目库|电站|PPA|RUPTL|PLN|开发商|招标|需求|installation/i},
+    {k:"trade", n:"贸易与政策", re:/出口|进口|贸易|关税|232|双反|AD\/CVD|301|ALMM|DCR|TKDN|本地含量|本土含量|政策|消费税|能效|NZIA|CBAM|原产地/i}]},
+  {k:"ess", n:"储能产业链", sub:"锂", c:"#1E5FB3", lead:"从锂资源到储能电站：材料、电芯、系统、招标、需求与市场机制。", sectors:["ess","pvess","other",""], nodes:[
+    {k:"lithium", n:"锂资源与锂盐", re:/碳酸锂|氢氧化锂|锂矿|锂辉石|锂云母|盐湖|锂资源|锂盐|lithium/i},
+    {k:"material", n:"电池材料", re:/正极|负极|电解液|隔膜|磷酸铁锂|LFP|三元|前驱体|石墨|钠电|钠离子|六氟|铜箔|主材/i},
+    {k:"cell", n:"电芯", re:/电芯|储能电池|动力电池|314Ah|587|588|大电芯|宁德|海辰|亿纬|比亚迪|中创新航|楚能|瑞浦|国轩|CATL|Hithium|EVE/i},
+    {k:"system", n:"系统集成", re:/系统集成|集成商|PCS|变流器|电池舱|直流舱|构网|BMS|温控|液冷|SST|储能系统/i},
+    {k:"tender", n:"招标与项目", re:/招标|中标|订单|拍卖|EPC|项目/i},
+    {k:"demand", n:"装机与需求", re:/装机|需求|AIDC|工商储|户储|出货|数据中心/i},
+    {k:"market", n:"政策与市场", re:/容量电价|现货|电价|政策|退税|REITs|电力市场|补贴|收益/i}]}];
+
+const $ = id => document.getElementById(id);
+const esc = v => String(v == null ? "" : v).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const safeUrl = u => typeof u === "string" && /^https:\/\//.test(u) ? u : "";
+const arr = v => Array.isArray(v) ? v : [];
+const typeOf = k => TYPES[k] || {n: k || "未分类", c: "#94A3B8"};
+const S = {items: [], byId: new Map(), exportedAt: "", q: ""};
+
+/* ---------- crypto: PBKDF2-SHA256 → key-encryption key → AES-GCM data key ---------- */
+const b64d = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const b64e = u8 => { let s = ""; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s); };
+async function fetchJson(path){ const r = await fetch(path + "?t=" + Date.now(), {cache: "no-store"}); if (!r.ok) throw new Error("http " + r.status); return r.json(); }
+async function kek(password, key){
+  const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(password), "PBKDF2", false, ["deriveKey"]);
+  return crypto.subtle.deriveKey({name: "PBKDF2", salt: b64d(key.salt), iterations: key.iter, hash: "SHA-256"}, base, {name: "AES-GCM", length: 256}, false, ["decrypt"]);
+}
+async function openData(rawKey){
+  const k = await crypto.subtle.importKey("raw", rawKey, "AES-GCM", false, ["decrypt"]);
+  const box = await fetchJson(FILES.data);
+  const plain = await crypto.subtle.decrypt({name: "AES-GCM", iv: b64d(box.iv)}, k, b64d(box.ct));
+  const stream = new Blob([plain]).stream().pipeThrough(new DecompressionStream("gzip"));
+  return JSON.parse(await new Response(stream).text());
+}
+async function unlockWithPassword(password, remember){
+  const key = await fetchJson(FILES.key);
+  let raw;
+  try { raw = new Uint8Array(await crypto.subtle.decrypt({name: "AES-GCM", iv: b64d(key.wrapIv)}, await kek(password, key), b64d(key.wrapped))); }
+  catch (e) { const err = new Error("bad"); err.bad = true; throw err; }
+  const data = await openData(raw);
+  if (remember) { try { localStorage.setItem(STORE, JSON.stringify({kid: key.kid, k: b64e(raw)})); } catch (e) {} }
+  return data;
+}
+async function unlockRemembered(){
+  let saved = null; try { saved = JSON.parse(localStorage.getItem(STORE) || "null"); } catch (e) {}
+  if (!saved || !saved.k) return null;
+  const key = await fetchJson(FILES.key);
+  if (key.kid !== saved.kid) { try { localStorage.removeItem(STORE); } catch (e) {} return null; }
+  try { return await openData(b64d(saved.k)); } catch (e) { try { localStorage.removeItem(STORE); } catch (e2) {} return null; }
+}
+
+/* ---------- data shaping ---------- */
+function blobOf(x){
+  return [x.title, x.en, x.summary, x.body, x.topic, typeOf(x.type).n, SECTORS[x.sector], arr(x.tags).join(" "), arr(x.region).join(" "), x.origin, x.publisher,
+    arr(x.takeaways).join(" "), arr(x.metrics).map(m => (m.l || "") + (m.v || "")).join(" "), arr(x.tables).map(t => (t.title || "") + " " + arr(t.rows).map(r => arr(r).join(" ")).join(" ")).join(" ")].join(" ").toLowerCase();
+}
+function classify(x){
+  const text = [x.title, x.en, x.topic, arr(x.tags).join(" "), x.summary].join(" ");
+  const out = [];
+  for (const ch of CHAINS) {
+    if (!ch.sectors.includes(x.sector || "")) continue;
+    for (const nd of ch.nodes) if (nd.re.test(text)) out.push(ch.k + ":" + nd.k);
+  }
+  return out;
+}
+function load(payload){
+  S.items = arr(payload.items).filter(x => x && x.id && x.title).map(x => Object.assign({}, x, {_b: blobOf(x), _n: classify(x)}));
+  S.byId = new Map(S.items.map(x => [x.id, x]));
+  S.exportedAt = payload.exported_at || "";
+  const last = S.items.map(x => x.updated || x.added || "").sort().pop() || "";
+  $("stats").innerHTML = "<b>" + S.items.length + "</b> 条 · 更新至 <b>" + esc(last) + "</b>";
+}
+const dateKey = x => String(x.updated || x.added || x.date || "");
+const byDate = (a, b) => dateKey(b).localeCompare(dateKey(a)) || String(b.date || "").localeCompare(String(a.date || ""));
+const nodeLabel = key => { const [c, n] = key.split(":"); const ch = CHAINS.find(z => z.k === c); const nd = ch && ch.nodes.find(z => z.k === n); return nd ? ch.n.replace("产业链", "") + " · " + nd.n : key; };
+
+/* ---------- markdown, tables, charts ---------- */
+function inline(s){ return esc(s).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g, (m, id, lab) => '<a href="#/e/' + encodeURIComponent(id) + '">' + (lab || id) + "</a>"); }
+function md(src){
+  const lines = String(src || "").split(/\r?\n/); let h = "", list = false, i = 0;
+  const close = () => { if (list) { h += "</ul>"; list = false; } };
+  const cells = r => r.trim().replace(/^\|/, "").replace(/\|$/, "").split("|").map(c => c.trim());
+  const isRule = r => r.length && r.every(c => /^:?-{2,}:?$/.test(c));
+  while (i < lines.length) {
+    const l = lines[i].replace(/\s+$/, ""); i++;
+    if (!l.trim()) { close(); continue; }
+    let m;
+    if (/^\s*```/.test(l)) { close(); const buf = []; while (i < lines.length && !/^\s*```/.test(lines[i])) buf.push(lines[i++]); i++; h += "<pre>" + esc(buf.join("\n")) + "</pre>"; continue; }
+    if (/^\s*<!--.*-->\s*$/.test(l) || /^\[\/\/\]: #/.test(l)) continue;
+    if (/^\s*\|/.test(l)) { close(); const rows = [cells(l)]; while (i < lines.length && /^\s*\|/.test(lines[i])) rows.push(cells(lines[i++]));
+      const head = rows.length > 1 && isRule(rows[1]) ? rows[0] : null, body = rows.filter((r, k) => !(head && k === 0) && !isRule(r));
+      h += '<div class="rz2003-tw"><table>' + (head ? "<thead><tr>" + head.map(c => "<th>" + inline(c) + "</th>").join("") + "</tr></thead>" : "") + "<tbody>" + body.map(r => "<tr>" + r.map(c => '<td class="txt">' + inline(c) + "</td>").join("") + "</tr>").join("") + "</tbody></table></div>"; continue; }
+    if ((m = l.match(/^#{1,2}\s+(.*)/))) { close(); h += "<h3>" + inline(m[1]) + "</h3>"; }
+    else if ((m = l.match(/^#{3,}\s+(.*)/))) { close(); h += "<h4>" + inline(m[1]) + "</h4>"; }
+    else if ((m = l.match(/^\s*(?:[-•*]|\d+[.、])\s+(.*)/))) { if (!list) { h += "<ul>"; list = true; } h += "<li>" + inline(m[1]) + "</li>"; }
+    else if ((m = l.match(/^\s*\[\s?\]\s*(.*)/))) { if (!list) { h += "<ul>"; list = true; } h += '<li class="todo">' + inline(m[1]) + "</li>"; }
+    else if (/^---+$/.test(l.trim())) { close(); h += '<hr style="border:0;border-top:1px solid var(--line);margin:1rem 0">'; }
+    else { close(); h += "<p>" + inline(l) + "</p>"; }
+  }
+  close(); return h;
+}
+function tableBlock(t){
+  const rows = arr(t.rows);
+  return '<div class="rz2003-tblock"><h5>' + esc(t.title || "数据表") + '</h5><div class="rz2003-tw"><table><thead><tr>' + arr(t.cols).map(c => "<th>" + esc(c) + "</th>").join("") + "</tr></thead><tbody>" +
+    rows.map((r, i) => "<tr" + (t.foot && i === rows.length - 1 ? ' class="foot"' : "") + ">" + arr(r).map((c, j) => "<td" + ((j > 0 && !/\d/.test(String(c))) || String(c).length > 14 ? ' class="txt"' : "") + ">" + esc(c) + "</td>").join("") + "</tr>").join("") +
+    "</tbody></table></div>" + (t.note ? '<div class="rz2003-tnote">' + esc(t.note) + "</div>" : "") + "</div>";
+}
+const fmtV = v => Number(v).toLocaleString("en-US", {maximumFractionDigits: 4});
+function niceStep(raw){ const p = Math.pow(10, Math.floor(Math.log10(raw))), f = raw / p; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * p; }
+function chartSvg(ch){
+  const labels = arr(ch.labels), v = arr(ch.values).map(Number), n = Math.min(labels.length, v.length);
+  if (n < 1 || v.slice(0, n).every(x => isNaN(x))) return "";
+  const W = 820, est = typeof ch.estFrom === "number" ? ch.estFrom : n; let s = "";
+  if (ch.type === "hbar") {
+    const L = 170, R = 70, rowH = 30, H = n * rowH + 12, hi = Math.max(...v.slice(0, n).filter(x => !isNaN(x)), 0) || 1;
+    for (let k = 0; k < n; k++) { const y = 6 + k * rowH, w = Math.max(1, (v[k] || 0) / hi * (W - L - R));
+      s += '<text class="ax" x="' + (L - 10) + '" y="' + (y + 19) + '" text-anchor="end">' + esc(labels[k]) + '</text><rect class="bar" x="' + L + '" y="' + (y + 6) + '" width="' + w + '" height="17" rx="3"/><text class="vl" x="' + (L + w + 6) + '" y="' + (y + 19) + '">' + fmtV(v[k]) + "</text>"; }
+    return '<svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="' + esc(ch.title) + '" data-ryantey2003="chart">' + s + "</svg>";
+  }
+  const H = 300, L = 60, R = 20, T = 28, B = 32, pw = W - L - R, ph = H - T - B, vals = v.slice(0, n).filter(x => !isNaN(x));
+  let lo, hi, step;
+  if (ch.auto || ch.type === "line") { const mn = Math.min(...vals), mx = Math.max(...vals), pad = (mx - mn) * .15 || Math.abs(mx) * .05 || 1; step = niceStep((mx - mn + 2 * pad) / 4); lo = typeof ch.yMin === "number" ? ch.yMin : Math.floor((mn - pad) / step) * step; hi = typeof ch.yMax === "number" ? ch.yMax : Math.ceil((mx + pad) / step) * step; step = niceStep((hi - lo) / 4); }
+  else { lo = Math.min(0, ...vals); const top = Math.max(...vals); step = niceStep((top - lo) / 4 || 1); hi = Math.ceil(top / step) * step; }
+  const y = val => T + ph - (val - lo) / (hi - lo || 1) * ph, band = pw / n, x = k => L + band * k + band / 2;
+  for (let t = lo; t <= hi + step * 1e-6; t += step) s += '<line class="gl" x1="' + L + '" x2="' + (W - R) + '" y1="' + y(t) + '" y2="' + y(t) + '"/><text class="ax" x="' + (L - 8) + '" y="' + (y(t) + 4) + '" text-anchor="end">' + fmtV(+t.toFixed(6)) + "</text>";
+  const every = Math.max(1, Math.ceil(n / Math.floor(pw / 56)));
+  for (let k = 0; k < n; k++) if (k % every === 0 || k === n - 1) s += '<text class="ax" x="' + x(k) + '" y="' + (H - 10) + '" text-anchor="middle">' + esc(labels[k]) + "</text>";
+  const mark = new Set([n - 1, v.indexOf(Math.max(...vals)), v.indexOf(Math.min(...vals))]);
+  if (ch.type === "line") {
+    const pts = []; for (let k = 0; k < n; k++) if (!isNaN(v[k])) pts.push([k, x(k), y(v[k])]);
+    const act = pts.filter(p => p[0] < est), fut = pts.filter(p => p[0] >= est - 1);
+    if (act.length > 1) s += '<path class="ln" d="' + act.map((p, i) => (i ? "L" : "M") + p[1] + "," + p[2]).join("") + '"/>';
+    if (est < n && fut.length > 1) s += '<path class="ln est" d="' + fut.map((p, i) => (i ? "L" : "M") + p[1] + "," + p[2]).join("") + '"/>';
+    mark.forEach(k => { if (k >= 0 && !isNaN(v[k])) s += '<circle class="mk" cx="' + x(k) + '" cy="' + y(v[k]) + '" r="4.5"/><text class="vl" x="' + Math.min(W - R - 24, Math.max(L + 24, x(k))) + '" y="' + (y(v[k]) - 11) + '" text-anchor="middle">' + fmtV(v[k]) + "</text>"; });
+  } else {
+    const bw = Math.min(band * .64, 30), b0 = y(Math.max(lo, 0));
+    for (let k = 0; k < n; k++) if (!isNaN(v[k])) { const top = y(v[k]), h = b0 - top; if (h > 0) s += '<rect class="bar' + (k >= est ? " est" : "") + '" x="' + (x(k) - bw / 2) + '" y="' + top + '" width="' + bw + '" height="' + h + '" rx="2"/>'; }
+    mark.forEach(k => { if (k >= 0 && !isNaN(v[k])) s += '<text class="vl" x="' + x(k) + '" y="' + (y(v[k]) - 7) + '" text-anchor="middle">' + fmtV(v[k]) + "</text>"; });
+  }
+  return '<svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="' + esc(ch.title) + '" data-ryantey2003="chart">' + s + "</svg>";
+}
+
+/* ---------- views ---------- */
+function badge(x){ const t = typeOf(x.type); return '<span class="rz2003-badge"><i style="background:' + t.c + '"></i>' + esc(t.n) + "</span>"; }
+function card(x){
+  let inner = '<div class="rz2003-meta">' + badge(x) + (x.sector ? "<span>" + esc(SECTORS[x.sector] || "") + "</span>" : "") + (x.topic ? "<span>· " + esc(x.topic) + "</span>" : "") + '<span class="dt">' + esc(x.date || x.period || "") + "</span></div><h3>" + esc(x.title) + "</h3>";
+  const m0 = arr(x.metrics)[0];
+  if (x.type === "price" && m0) inner += '<div class="rz2003-pv"><span class="v">' + esc(m0.v) + '</span><span class="u">' + esc(m0.u || "") + "</span></div>";
+  else inner += "<p>" + esc(x.summary || "") + "</p>";
+  return '<a class="rz2003-card" href="#/e/' + encodeURIComponent(x.id) + '" data-ryantey2003="card">' + inner + "</a>";
+}
+function cards(list){ return list.length ? '<div class="rz2003-cards">' + list.map(card).join("") + "</div>" : '<div class="rz2003-empty">这里还没有条目。</div>'; }
+function home(){
+  const count = key => S.items.filter(x => x._n.includes(key)).length;
+  let h = "";
+  h += '<div class="rz2003-sec"><h2>产业链</h2><span>点任一环节查看相关资料</span></div><div class="rz2003-chains">';
+  for (const ch of CHAINS) {
+    h += '<section class="rz2003-chain" style="--c:' + ch.c + '"><h3>' + esc(ch.n) + "<em>" + esc(ch.sub) + "</em></h3><p class=\"lead\">" + esc(ch.lead) + '</p><div class="rz2003-flow">';
+    h += ch.nodes.map((nd, i) => { const c = count(ch.k + ":" + nd.k); return '<a class="rz2003-node' + (c ? "" : " empty") + '" style="--c:' + ch.c + '" href="#/n/' + ch.k + ":" + nd.k + '"><b><em>' + String(i + 1).padStart(2, "0") + "</em>" + esc(nd.n) + "</b><span>" + c + " 条</span></a>"; }).join("");
+    h += "</div></section>";
+  }
+  h += "</div>";
+  const tcount = k => S.items.filter(x => x.type === k).length, other = S.items.filter(x => !x._n.length).length;
+  h += '<div class="rz2003-sec"><h2>按类型</h2></div><div class="rz2003-types">' + TYPE_ORDER.filter(k => tcount(k)).map(k => '<a class="rz2003-type" href="#/t/' + k + '"><div class="t"><i style="background:' + TYPES[k].c + '"></i>' + TYPES[k].n + '</div><div class="n">' + tcount(k) + "</div></a>").join("") +
+    (other ? '<a class="rz2003-type" href="#/n/other"><div class="t"><i style="background:#C9CCD1"></i>综合 · 未归入环节</div><div class="n">' + other + "</div></a>" : "") + "</div>";
+  const rec = S.items.slice().sort(byDate).slice(0, 14);
+  h += '<div class="rz2003-sec"><h2>最近更新</h2></div><ul class="rz2003-recent">' + rec.map(x => '<li><a href="#/e/' + encodeURIComponent(x.id) + '"><time>' + esc(dateKey(x)) + "</time><span>" + esc(x.title) + "</span>" + badge(x) + "</a></li>").join("") + "</ul>";
+  h += '<div class="rz2003-foot">' + (S.exportedAt ? "资料同步于 " + esc(S.exportedAt.slice(0, 16).replace("T", " ")) + " UTC" : "") + "</div>";
+  return h;
+}
+function listView(title, list, crumb, filterType){
+  const types = TYPE_ORDER.filter(k => list.some(x => x.type === k));
+  const shown = filterType ? list.filter(x => x.type === filterType) : list;
+  let h = '<div class="rz2003-crumb"><a href="#/">首页</a>' + (crumb ? " / " + crumb : "") + '</div><div class="rz2003-head"><h1>' + esc(title) + '</h1><span class="count">' + shown.length + " 条</span></div>";
+  if (types.length > 1) h += '<div class="rz2003-chips" role="group" aria-label="类型">' + '<button class="rz2003-chip" data-ft="" aria-pressed="' + !filterType + '">全部</button>' + types.map(k => '<button class="rz2003-chip" data-ft="' + k + '" aria-pressed="' + (filterType === k) + '">' + TYPES[k].n + " " + list.filter(x => x.type === k).length + "</button>").join("") + "</div>";
+  return h + cards(shown.slice().sort(byDate));
+}
+function search(q){
+  const toks = q.toLowerCase().split(/\s+/).filter(Boolean);
+  const scored = S.items.map(x => { let hit = 0, s = 0; const t = (x.title + " " + (x.en || "")).toLowerCase();
+    for (const w of toks) if (x._b.includes(w)) { hit++; s += 1 + (t.includes(w) ? 3 : 0); } return {x, hit, s}; }).filter(r => r.hit === toks.length);
+  return scored.sort((a, b) => b.s - a.s || byDate(a.x, b.x)).map(r => r.x);
+}
+function reader(x){
+  const back = '<a class="rz2003-back" href="javascript:history.back()">← 返回</a>';
+  let h = '<article class="rz2003-reader" data-ryantey2003="reader">' + back + '<div class="rz2003-tags"><span class="rz2003-tag type">' + esc(typeOf(x.type).n) + "</span>" + (x.sector ? '<span class="rz2003-tag">' + esc(SECTORS[x.sector] || "") + "</span>" : "") + (x.topic ? '<span class="rz2003-tag">' + esc(x.topic) + "</span>" : "") +
+    x._n.map(k => '<a class="rz2003-tag node" href="#/n/' + k + '">' + esc(nodeLabel(k)) + "</a>").join("") + (x.period && x.period !== x.date ? '<span class="rz2003-tag">数据期 ' + esc(x.period) + "</span>" : "") + (x.date ? '<span class="rz2003-tag">' + esc(x.date) + "</span>" : "") + arr(x.region).map(r => '<span class="rz2003-tag">' + esc(r) + "</span>").join("") + "</div>";
+  h += "<h1>" + esc(x.title) + "</h1>" + (x.en && x.en !== x.title ? '<div class="en">' + esc(x.en) + "</div>" : "");
+  if (x.summary) h += '<p class="rz2003-lead">' + inline(x.summary) + "</p>";
+  const link = safeUrl(x.link); if (link) h += '<p><a class="rz2003-btn" href="' + esc(link) + '" target="_blank" rel="noopener noreferrer">打开原页面</a></p>';
+  if (arr(x.metrics).length) h += '<div class="rz2003-metrics">' + x.metrics.map(m => '<div class="rz2003-metric"><div class="l">' + esc(m.l) + '</div><div class="v">' + esc(m.v) + (m.u ? "<small>" + esc(m.u) + "</small>" : "") + "</div>" + (m.d ? '<div class="d">' + esc(m.d) + "</div>" : "") + "</div>").join("") + "</div>";
+  if (x.chart) { const svg = chartSvg(x.chart); if (svg) h += '<figure class="rz2003-chart"><figcaption>' + esc(x.chart.title || "") + "<span>单位：" + esc(x.chart.unit || "") + "</span></figcaption>" + svg + "</figure>"; }
+  if (arr(x.takeaways).length) h += '<div class="rz2003-h">核心结论</div><ol class="rz2003-take">' + x.takeaways.map(t => "<li>" + inline(t) + "</li>").join("") + "</ol>";
+  if (x.body) h += '<div class="rz2003-body">' + md(x.body) + "</div>";
+  if (arr(x.tables).length) h += '<div class="rz2003-h">数据表</div>' + x.tables.map(tableBlock).join("");
+  if (arr(x.notes).length) h += '<div class="rz2003-notes"><h5>口径提示</h5><ul>' + x.notes.map(n => "<li>" + inline(n) + "</li>").join("") + "</ul></div>";
+  const rel = arr(x.rel).map(id => S.byId.get(id)).filter(Boolean);
+  if (rel.length) h += '<div class="rz2003-h">相关条目</div><div class="rz2003-rel">' + rel.map(r => '<a href="#/e/' + encodeURIComponent(r.id) + '">' + esc(r.title) + "</a>").join("") + "</div>";
+  if (arr(x.sources).length) h += '<div class="rz2003-h">出处</div><div class="rz2003-rel">' + x.sources.map(s => { const r = S.byId.get(s.id); return r ? '<a href="#/e/' + encodeURIComponent(r.id) + '">' + esc(r.title) + (s.pages ? " · " + esc(s.pages) : "") + "</a>" : '<span class="rz2003-tag">' + esc(s.id || "") + (s.pages ? " · " + esc(s.pages) : "") + "</span>"; }).join("") + "</div>";
+  const info = [["来源", x.origin], ["机构", x.publisher], ["作者", x.authors], ["价格编码", x.code], ["规格", x.spec], ["原文件", x.file], ["数据来源", arr(x.dataSources).join("；")], ["标签", arr(x.tags).join("、")], ["收录", x.added], ["更新", x.updated]].filter(r => r[1]);
+  if (info.length) h += '<div class="rz2003-h">信息</div><dl class="rz2003-kv">' + info.map(r => "<dt>" + esc(r[0]) + "</dt><dd>" + esc(r[1]) + "</dd>").join("") + "</dl>";
+  if (arr(x.history).length) h += '<div class="rz2003-h">更新记录</div><ul class="rz2003-hist">' + x.history.slice().sort((a, b) => String(b.date).localeCompare(String(a.date))).map(r => "<li><time>" + esc(r.date) + "</time><span>" + esc(r.text) + "</span></li>").join("") + "</ul>";
+  return h + "</article>";
+}
+let filterType = "", lastRoute = "";
+function route(){
+  const hash = decodeURIComponent(location.hash.replace(/^#\/?/, "")), [kind, ...rest] = hash.split("/"), arg = rest.join("/");
+  if (hash !== lastRoute) { filterType = ""; lastRoute = hash; }
+  let h;
+  if (kind === "e") { const x = S.byId.get(arg); h = x ? reader(x) : '<div class="rz2003-empty">找不到这条资料。<br><br><a href="#/">回到首页</a></div>'; }
+  else if (kind === "n" && arg === "other") h = listView("综合 · 未归入环节", S.items.filter(x => !x._n.length), "", filterType);
+  else if (kind === "n") { const [c] = arg.split(":"), ch = CHAINS.find(z => z.k === c); h = listView(nodeLabel(arg), S.items.filter(x => x._n.includes(arg)), ch ? '<a href="#/c/' + ch.k + '">' + esc(ch.n) + "</a>" : "", filterType); }
+  else if (kind === "c") { const ch = CHAINS.find(z => z.k === arg); h = ch ? listView(ch.n, S.items.filter(x => x._n.some(k => k.startsWith(ch.k + ":"))), "", filterType) : home(); }
+  else if (kind === "t" && TYPES[arg]) h = listView(TYPES[arg].n, S.items.filter(x => x.type === arg), "", "");
+  else if (kind === "q" && arg) { $("q").value = arg; h = listView("搜索：" + arg, search(arg), "", filterType); }
+  else h = home();
+  $("view").innerHTML = h;
+  if (kind !== "q") window.scrollTo(0, 0);
+}
+$("view").addEventListener("click", ev => { const b = ev.target.closest("[data-ft]"); if (!b) return; filterType = b.dataset.ft; route(); });
+let qt; $("q").addEventListener("input", ev => { clearTimeout(qt); qt = setTimeout(() => { const v = ev.target.value.trim(); location.hash = v ? "#/q/" + encodeURIComponent(v) : "#/"; }, 250); });
+window.addEventListener("hashchange", route);
+$("lockBtn").addEventListener("click", () => { try { localStorage.removeItem(STORE); } catch (e) {} location.hash = ""; location.reload(); });
+
+function enter(payload){ load(payload); $("lock").hidden = true; $("app").hidden = false; route(); }
+$("lockForm").addEventListener("submit", async ev => {
+  ev.preventDefault(); const pw = $("pw").value; if (!pw) return;
+  const msg = $("lockMsg"); msg.className = "msg busy"; msg.textContent = "正在解锁…";
+  try { const data = await unlockWithPassword(pw, $("remember").checked); $("pw").value = ""; msg.textContent = ""; enter(data); }
+  catch (e) { msg.className = "msg"; msg.textContent = e.bad ? "密码不对，请再试一次。" : "资料读取失败，请稍后刷新重试。"; $("pw").select(); }
+});
+(async () => {
+  if (!window.crypto || !crypto.subtle || typeof DecompressionStream === "undefined") { $("lockMsg").textContent = "这个浏览器太旧，打不开加密资料，请换用新版 Chrome、Safari 或 Edge。"; return; }
+  try { const data = await unlockRemembered(); if (data) { enter(data); return; } } catch (e) {}
+  try { const r = await fetch("data/key_ryantey2003.json?t=" + Date.now(), {method: "HEAD", cache: "no-store"}); if (r.status === 404) { $("lockMsg").className = "msg busy"; $("lockMsg").textContent = "资料还没上传：在资料库桌面应用设好密码后，下一次同步就会出现。"; } } catch (e) {}
+  $("pw").focus();
+})();
+}
+</script>
+</body>
+</html>
