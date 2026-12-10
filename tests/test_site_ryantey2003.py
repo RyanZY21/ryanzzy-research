@@ -42,6 +42,16 @@ KNOW = {"generator": RT2003 + "-chain-knowledge", "updated": "2026-12-10", "node
                                                    "src": "t-cellnote", "asof": "2026"}],
                  "facts": [{"k": "出货", "t": "测试企业：2026 年储能电芯出货 100 GWh", "q": "出货 100 GWh", "src": "t-cellmeet", "asof": "2026"},
                            {"k": "判断", "t": "测试判断：大电芯加速", "src": "t-cellnote"}]}}}
+# SMM prices and indicators per chain node, split by sub-industry (site-pages/chain-data_ryantey2003.json in the private repo)
+CD = {"generator": RT2003 + "-chain-data", "updated": "2026-12-10", "source": "SMM", "nodes": {
+    "pv:aux": {"subs": [
+        {"n": "光伏玻璃", "prices": [{"c": "T-GL-1", "n": "3.2mm 镀膜玻璃", "s": "3.2mm", "u": "元/平方米", "d": "2026-12-10", "v": 17, "m1": 0, "m3": 4.3,
+                                     "p": [["2026-09-04", 16.3], ["2026-10-09", 16.3], ["2026-12-10", 17]]}],
+         "series": [{"id": "t1", "n": "光伏玻璃月度产量（测试）", "u": "万吨", "f": "月", "k": "bar", "p": [["2026-09", 150], ["2026-10", 148.8]]},
+                    {"id": "t2", "n": "光伏玻璃库存天数（测试）", "u": "天", "f": "月", "k": "line", "p": [["2026-09", 30], ["2026-10", 28], ["2026-11", 27]]}]},
+        {"n": "银浆", "prices": [{"c": "T-SP-1", "n": "TOPCon 正银（测试）", "u": "元/千克", "d": "2026-12-10", "v": 10406.5, "m1": -14.7, "m3": 5.2, "p": []}], "series": []}],
+        "proc": {"src": "测试工艺来源", "in": "玻璃 · 胶膜", "out": "组件", "mat": [{"n": "光伏玻璃", "d": "组件正面盖板"}]}},
+    "ess:system": {"subs": [], "proc": {"src": "储能拆解平台", "levels": [{"v": "5.016 MWh", "n": "储能系统", "m": "含 12 个电池簇"}, {"v": "418 kWh", "n": "电池簇", "m": ""}]}}}}
 FIN = {"generator": RT2003 + "-fin-pv", "as_of": "2026-08-18", "period_note": "FY2025 + 2026Q1", "source": "测试财报来源", "unit": "亿元",
        "periods": ["2024A", "2025A", "2026Q1"], "stages": [{"n": "组件/一体化", "node": "pv:module"}, {"n": "逆变器", "node": None}],
        "companies": [{"t": "999001", "n": "测试组件A", "s": "组件/一体化", "tier": "核心光伏", "x": "SH",
@@ -75,7 +85,8 @@ def make_data(folder, page=False):
     with open(os.path.join(folder, "data", "library_" + RT2003 + ".enc"), "w") as f:
         json.dump(box, f)
     if page:
-        for name, body in (("storage-teardown", PAGE_HTML), ("chain-knowledge", json.dumps(KNOW, ensure_ascii=False)), ("fin-pv", json.dumps(FIN, ensure_ascii=False))):
+        for name, body in (("storage-teardown", PAGE_HTML), ("chain-knowledge", json.dumps(KNOW, ensure_ascii=False)), ("fin-pv", json.dumps(FIN, ensure_ascii=False)),
+                           ("chain-data", json.dumps(CD, ensure_ascii=False))):
             piv = os.urandom(12)
             with open(os.path.join(folder, "data", "page_" + name + "_" + RT2003 + ".enc"), "w") as f:
                 json.dump({"generator": RT2003 + "-research-site", "v": 1, "kid": key["kid"], "iv": b64(piv),
@@ -253,12 +264,13 @@ class SiteTest(unittest.TestCase):
     def test_teardown_platform_page(self):
         p = self.page(); p.goto(self.srv.url)
         self.unlock(p)
-        nav = p.inner_text("#nav")
-        i_ess, i_td, i_aidc = nav.find("储能产业链"), nav.find("储能拆解平台"), nav.find("AIDC")
-        self.assertTrue(0 <= i_ess < i_td < i_aidc, nav)
+        self.assertNotIn("储能拆解平台", p.inner_text("#nav"))  # part of the storage chain, not a directory line of its own
         self.assertEqual(p.get_attribute(".rz2003-flowbox .hd a", "href"), "#/p/storage-teardown")
-        p.click('#nav a[href="#/p/storage-teardown"]'); p.wait_for_timeout(800)
-        self.assertEqual(p.get_attribute('#nav a[aria-current="page"]', "href"), "#/p/storage-teardown")
+        p.goto(self.srv.url + "#/n/ess:system"); p.wait_for_timeout(500)
+        self.assertEqual(p.locator('.rz2003-subnav a[href="#/p/storage-teardown"]').count(), 1)
+        p.click('.rz2003-pagecard[href="#/p/storage-teardown"]'); p.wait_for_timeout(800)
+        self.assertEqual(p.get_attribute('#nav a[aria-current="page"]', "href"), "#/c/ess")
+        self.assertEqual(p.locator("#crumb a, #crumb span").all_inner_texts(), ["首页", "储能产业链", "系统集成", "储能拆解平台"])
         self.assertIn("allow-scripts", p.get_attribute("#pageFrame iframe", "sandbox"))
         self.assertNotIn("allow-same-origin", p.get_attribute("#pageFrame iframe", "sandbox"))
         self.assertEqual(p.frame_locator("#pageFrame iframe").locator("#m").inner_text(), "拆解台测试页 ok")
@@ -294,6 +306,50 @@ class SiteTest(unittest.TestCase):
         p.goto(self.srv.url + "#/n/pv:cell"); p.wait_for_timeout(400)
         self.assertEqual(p.locator(".rz2003-know").count(), 0)  # no knowledge yet: just the entries
         self.assertEqual(p.errors, [])
+
+    def test_chain_data(self):
+        p = self.page(); p.goto(self.srv.url)
+        self.unlock(p)
+        p.goto(self.srv.url + "#/c/pv"); p.wait_for_timeout(500)
+        segs = p.locator(".rz2003-segs .seg")
+        self.assertEqual(segs.count(), 10)  # 工业硅 … 贸易与政策
+        self.assertEqual(segs.first.locator("b").first.inner_text(), "工业硅")
+        aux = p.locator('.rz2003-segs .seg[href="#/n/pv:aux"]').inner_text()
+        for t in ("光伏玻璃 · 银浆", "3.2mm 镀膜玻璃", "17", "2 个价格 · 2 组数据"):
+            self.assertIn(t, aux)
+        self.assertEqual(p.locator(".rz2003-flowbox").count(), 0)  # the segment cards replace the flow lane here
+        p.goto(self.srv.url + "#/n/pv:aux"); p.wait_for_timeout(500)
+        self.assertEqual([" ".join(t.split()) for t in p.locator(".rz2003-subnav button").all_inner_texts()], ["光伏玻璃 3", "银浆 1", "工艺与材料"])
+        self.assertEqual(p.locator(".rz2003-glance > div").count(), 2)
+        self.assertEqual(p.locator(".rz2003-pt tbody tr").count(), 2)
+        down = p.locator("#cd-1 .rz2003-chg.dn").first
+        self.assertEqual(down.inner_text(), "▼ 14.7%")  # arrow and number, not colour alone
+        self.assertEqual(p.locator("#cd-0 .rz2003-chg").first.inner_text(), "持平")
+        self.assertEqual(p.locator("#cd-0 .rz2003-sc").count(), 2)
+        self.assertEqual(p.locator("#cd-0 .rz2003-sc").first.locator("rect.b").count(), 2)  # a flow: bars
+        self.assertEqual(p.locator("#cd-0 .rz2003-sc").nth(1).locator("path.l").count(), 1)  # a level: a line
+        self.assertIn("2026-10：148.8 万吨", p.locator("#cd-0 .rz2003-sc rect.hit title").nth(1).text_content())
+        self.assertIn("测试工艺来源", p.inner_text(".rz2003-proc"))
+        p.click('.rz2003-subnav [data-jump="cd-proc"]'); p.wait_for_timeout(900)
+        self.assertGreater(p.evaluate("scrollY"), 0)
+        y = p.locator("#cd-proc").bounding_box()["y"]
+        self.assertTrue(p.locator(".rz2003-bar").bounding_box()["height"] - 2 <= y < 900, y)  # on screen, not under the sticky bar
+        p.goto(self.srv.url + "#/n/ess:system"); p.wait_for_timeout(500)
+        self.assertIn("含 12 个电池簇", p.inner_text(".rz2003-proc"))
+        p.goto(self.srv.url + "#/n/pv:cell"); p.wait_for_timeout(400)
+        self.assertEqual(p.locator(".rz2003-cd, .rz2003-subnav, .rz2003-glance").count(), 0)  # no data for this node: nothing empty shown
+        self.assertEqual(p.errors, [])
+
+    def test_fits_the_screen(self):
+        for w in (1280, 2560):
+            p = self.browser.new_page(viewport={"width": w, "height": 900}); p.goto(self.srv.url)
+            self.unlock(p)
+            hero = p.locator(".rz2003-hero > div").first.bounding_box(), p.locator(".rz2003-map").bounding_box()
+            self.assertLess(abs(hero[0]["y"] - hero[1]["y"]), 80, w)  # map stays beside the title, also on a 13-inch laptop
+            main, view = p.locator(".rz2003-main").bounding_box(), p.viewport_size["width"] - p.locator("#side").bounding_box()["width"]
+            self.assertGreater(main["width"], view - 2, w)  # no empty band on a wide screen
+            self.assertEqual(p.evaluate("document.documentElement.scrollWidth"), w)
+            p.close()
 
     def test_financial_statements(self):
         p = self.page(); p.goto(self.srv.url)
