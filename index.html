@@ -448,6 +448,12 @@ body.rz2003-zoomed{overflow:hidden}
 .rz2003-grip:focus-visible{outline:none}
 body.rz2003-dragging{cursor:col-resize;user-select:none}
 @media (max-width:860px){.rz2003-grip{display:none}}
+/* ryantey2003 · pointing at a chart: guide line, dot and the period's value */
+svg rect.hit{fill:transparent}
+svg .xh{stroke:var(--ink-3);stroke-width:1;stroke-dasharray:3 3;pointer-events:none}
+svg .xd{fill:var(--surface);stroke:var(--ink);stroke-width:2;pointer-events:none}
+.rz2003-tipbox{position:fixed;z-index:80;pointer-events:none;padding:.3rem .6rem;border-radius:5px;background:rgba(29,33,39,.93);color:#fff;font:500 .82rem/1.45 var(--f-num);white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.18)}
+.rz2003-tipbox[hidden]{display:none}
 .rz2003-segs .cnt{margin-top:auto;padding-top:.3rem;font-size:.76rem;color:var(--ink-3)}
 </style>
 <style>
@@ -689,6 +695,8 @@ const PAGES = {
     lead: "2026 年 1—7 月电池片、组件进出口：流向地图、桑基图、国家排名、月度贸易量和双边明细，可按 GW、吨、美元切换。"},
   "pv-projects": {n: "光伏终端项目库", chain: "pv", node: "pv:install",
     lead: "全球约 9.6 万个光伏项目单元的地图与项目表、分布式国家汇总；欧盟 NZIA 政策场景测算；382 条全球光伏政策（截至 2026-07-31）。"},
+  "ess-atlas": {n: "储能研究图谱", chain: "ess", node: "ess:cell",
+    lead: "SMM 储能研究图谱 11 个专题：大电芯与客户（电芯卖给谁、9 月分客户价格）、2025 全球装机、降本与钠电等，含会上口径的客户量和价格（2026 年 9–10 月）。"},
   "storage-teardown": {n: "储能拆解平台", chain: "ess", node: "ess:system",
   lead: "从 5.016 MWh 储能舱一层层拆到电池簇、电池包、314Ah 电芯，再到原料 → 关键材料 → 电芯部件的产业链；点部件看参数、代表企业和关联金属。"}};
 const OFTEN = ["TOPCon", "碳酸锂", "组件 FOB", "AIDC", "储能招标", "印度", "多晶硅", "容量电价", "户储", "美国", "电芯"];
@@ -860,6 +868,8 @@ function tableBlock(t){
     "</tbody></table></div>" + (t.note ? '<div class="rz2003-tnote">' + esc(t.note) + "</div>" : "") + "</div>";
 }
 const fmtV = v => Number(v).toLocaleString("en-US", {maximumFractionDigits: 4});
+// ryantey2003 · an invisible column per period: pointing at it shows the period's value (see the hover script near the end)
+const hitRect = (x, y, w, h, cx, cy, t) => '<rect class="hit" x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + Math.max(1, w).toFixed(1) + '" height="' + h.toFixed(1) + '" data-cx="' + cx.toFixed(1) + '" data-cy="' + cy.toFixed(1) + '" data-t="' + esc(t) + '"/>';
 function niceStep(raw){ const p = Math.pow(10, Math.floor(Math.log10(raw))), f = raw / p; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * p; }
 function chartSvg(ch){
   const labels = arr(ch.labels), v = arr(ch.values).map(Number), n = Math.min(labels.length, v.length);
@@ -891,6 +901,7 @@ function chartSvg(ch){
     for (let k = 0; k < n; k++) if (!isNaN(v[k])) { const top = y(v[k]), h = b0 - top; if (h > 0) s += '<rect class="bar' + (k >= est ? " est" : "") + '" x="' + (x(k) - bw / 2) + '" y="' + top + '" width="' + bw + '" height="' + h + '" rx="2"/>'; }
     mark.forEach(k => { if (k >= 0 && !isNaN(v[k])) s += '<text class="vl" x="' + x(k) + '" y="' + (y(v[k]) - 7) + '" text-anchor="middle">' + fmtV(v[k]) + "</text>"; });
   }
+  for (let k = 0; k < n; k++) if (!isNaN(v[k])) s += hitRect(L + band * k, T, band, ph, x(k), y(v[k]), labels[k] + "：" + fmtV(v[k]) + (ch.unit ? " " + ch.unit : ""));
   return '<svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="' + esc(ch.title) + '" data-ryantey2003="chart">' + s + "</svg>";
 }
 
@@ -1000,6 +1011,7 @@ function finChart(c, k, title){
     if (v != null) { const top = Math.min(y(v), z), hh = Math.max(1, Math.abs(y(v) - z));
       g += '<rect x="' + x.toFixed(1) + '" y="' + top.toFixed(1) + '" width="' + w.toFixed(1) + '" height="' + hh.toFixed(1) + '" rx="3" class="' + (v < 0 ? "neg" : p.endsWith("A") ? "" : "q") + '"><title>' + esc(p + "：" + fAmt(v) + " 亿元") + "</title></rect>"; }
     if (i % 2 === 1 || i === ps.length - 1) g += '<text x="' + (x + w / 2).toFixed(1) + '" y="' + (H - 8) + '" text-anchor="middle">' + esc(p.endsWith("A") ? p.slice(2, 4) : p.slice(2)) + "</text>"; });
+  ps.forEach((p, i) => { const v = vals[i]; if (v != null) g += hitRect(pl + i * bw, pt, bw, H - pt - pb, pl + i * bw + bw / 2, y(v), p + "：" + fAmt(v) + " 亿元"); });
   const li = S.fin.periods.indexOf(finLast()), lv = vals[li];
   if (lv != null) { const x = pl + li * bw + bw / 2; g += '<text class="v" x="' + x.toFixed(1) + '" y="' + (lv < 0 ? y(lv) + 14 : y(lv) - 6).toFixed(1) + '" text-anchor="middle">' + fAmt(lv) + "</text>"; }
   const svg = '<svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="' + esc(title + "：" + ps.map((p, i) => p + " " + fAmt(vals[i])).join("，")) + '">' + g + "</svg>";
@@ -1143,7 +1155,7 @@ function seriesChart(z, W, H, big){
   else { const d = pts.map((q, k) => (k ? "L" : "M") + x(k).toFixed(1) + "," + y(v[k]).toFixed(1)).join(""), base = y(lo <= 0 && hi >= 0 ? 0 : lo).toFixed(1);
     g += '<path class="a" d="' + d + "L" + x(n - 1).toFixed(1) + "," + base + "L" + x(0).toFixed(1) + "," + base + 'Z"/><path class="l" d="' + d + '"/><circle class="m" cx="' + x(n - 1).toFixed(1) + '" cy="' + y(v[n - 1]).toFixed(1) + '" r="' + (big ? 4.5 : 3.5) + '"/>'; }
   if (big) [n - 1, v.indexOf(mx), v.indexOf(mn)].filter((k, j, a) => a.indexOf(k) === j).forEach(k => g += '<text class="v" x="' + Math.min(W - R - 24, Math.max(L + 24, x(k))).toFixed(1) + '" y="' + (Math.min(y(v[k]), bar ? y(Math.max(lo, 0)) : y(v[k])) - 9).toFixed(1) + '" text-anchor="middle">' + fmtV(v[k]) + "</text>");
-  pts.forEach((q, k) => g += '<rect class="hit" x="' + (L + band * k).toFixed(1) + '" y="' + T + '" width="' + band.toFixed(1) + '" height="' + ph + '"><title>' + esc(q[0] + "：" + fmtV(v[k]) + " " + (z.u || "")) + "</title></rect>");
+  pts.forEach((q, k) => g += hitRect(L + band * k, T, band, ph, x(k), y(v[k]), q[0] + "：" + fmtV(v[k]) + (z.u ? " " + z.u : "")));
   const last = pts[n - 1];
   return '<svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="' + esc(z.n + "，" + pts[0][0] + " 至 " + last[0] + "，最新 " + fmtV(+last[1]) + " " + (z.u || "")) + '">' + g + "</svg>";
 }
@@ -1392,6 +1404,33 @@ $("scrim").addEventListener("click", () => menu(false));
 document.addEventListener("keydown", ev => { if (ev.key === "Escape") { if ($("zoom") && !$("zoom").hidden) closeZoom(); else menu(false); } });
 $("lockBtn").addEventListener("click", () => { try { localStorage.removeItem(STORE); } catch (e) {} location.hash = ""; location.reload(); });
 $("libLink").href = $("ask").href = LIBRARY_URL;
+/* ryantey2003 · pointing at any chart (cards, entries, financials, the enlarged view) shows that period's value */
+(() => {
+  const NS = "http://www.w3.org/2000/svg", tip = document.createElement("div");
+  tip.className = "rz2003-tipbox"; tip.hidden = true; tip.dataset.ryantey2003 = "chart-tip"; document.body.appendChild(tip);
+  let on = null;
+  const clear = () => { tip.hidden = true; if (on) { on.querySelectorAll(".xh,.xd").forEach(e => e.remove()); on = null; } };
+  const show = ev => {
+    const r = ev.target && ev.target.closest ? ev.target.closest("rect.hit[data-t]") : null;
+    if (!r) { if (on || !tip.hidden) clear(); return; }
+    const svg = r.ownerSVGElement; if (on && on !== svg) clear(); on = svg;
+    let ln = svg.querySelector(".xh"), dot = svg.querySelector(".xd");
+    if (!ln) { const first = svg.querySelector("rect.hit");
+      ln = document.createElementNS(NS, "line"); ln.setAttribute("class", "xh"); svg.insertBefore(ln, first);
+      dot = document.createElementNS(NS, "circle"); dot.setAttribute("class", "xd"); dot.setAttribute("r", "4"); svg.insertBefore(dot, first); }
+    const cx = r.getAttribute("data-cx"), y0 = +r.getAttribute("y");
+    ln.setAttribute("x1", cx); ln.setAttribute("x2", cx); ln.setAttribute("y1", y0); ln.setAttribute("y2", y0 + +r.getAttribute("height"));
+    dot.setAttribute("cx", cx); dot.setAttribute("cy", r.getAttribute("data-cy"));
+    tip.textContent = r.getAttribute("data-t"); tip.hidden = false;
+    const w = tip.offsetWidth, h = tip.offsetHeight; let x = ev.clientX + 14, y = ev.clientY - h - 10;
+    if (x + w > innerWidth - 8) x = ev.clientX - w - 14; if (y < 8) y = ev.clientY + 18;
+    tip.style.left = x + "px"; tip.style.top = y + "px";
+  };
+  document.addEventListener("pointermove", show, {passive: true});
+  document.addEventListener("pointerdown", show, {passive: true});
+  window.addEventListener("scroll", clear, {passive: true, capture: true});
+})();
+
 /* ryantey2003 · sidebar width: drag its edge (or arrow keys on the handle); remembered on this device, double-click resets */
 (() => {
   const KEY = "rz2003-side-w", html = document.documentElement, app = $("app"), lo = 180, hi = 520;

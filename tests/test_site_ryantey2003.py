@@ -282,7 +282,7 @@ class SiteTest(unittest.TestCase):
         self.assertEqual(w.evaluate("document.title"), "储能拆解平台")
         w.close()
         p.goto(self.srv.url + "#/c/ess"); p.wait_for_timeout(400)
-        self.assertIn("储能拆解平台", p.inner_text(".rz2003-pagecard"))
+        self.assertEqual(p.locator('.rz2003-pagecard[href="#/p/storage-teardown"]').count(), 1)
         self.assertEqual(p.errors, [])
 
     def test_chain_knowledge(self):
@@ -328,12 +328,20 @@ class SiteTest(unittest.TestCase):
         self.assertEqual(p.locator("#cd-0 .rz2003-sc").count(), 2)
         self.assertEqual(p.locator("#cd-0 .rz2003-sc").first.locator("rect.b").count(), 2)  # a flow: bars
         self.assertEqual(p.locator("#cd-0 .rz2003-sc").nth(1).locator("path.l").count(), 1)  # a level: a line
-        self.assertIn("2026-10：148.8 万吨", p.locator("#cd-0 .rz2003-sc rect.hit title").nth(1).text_content())
+        self.assertEqual(p.locator("#cd-0 .rz2003-sc rect.hit").nth(1).get_attribute("data-t"), "2026-10：148.8 万吨")
         self.assertIn("测试工艺来源", p.inner_text(".rz2003-proc"))
         p.click('.rz2003-subnav [data-jump="cd-proc"]'); p.wait_for_timeout(900)
         self.assertGreater(p.evaluate("scrollY"), 0)
         y = p.locator("#cd-proc").bounding_box()["y"]
         self.assertTrue(p.locator(".rz2003-bar").bounding_box()["height"] - 2 <= y < 900, y)  # on screen, not under the sticky bar
+        # pointing at a chart shows that period's value with a guide line
+        h = p.locator("#cd-0 .rz2003-sc >> nth=0").locator("rect.hit").nth(1)
+        h.scroll_into_view_if_needed(); p.wait_for_timeout(400); h.hover(); p.wait_for_timeout(100)
+        self.assertTrue(p.is_visible(".rz2003-tipbox"))
+        self.assertEqual(p.inner_text(".rz2003-tipbox"), "2026-10：148.8 万吨")
+        self.assertEqual(p.locator("#cd-0 .rz2003-sc >> nth=0").locator("line.xh").count(), 1)
+        p.mouse.move(5, 5); p.wait_for_timeout(100)
+        self.assertFalse(p.is_visible(".rz2003-tipbox"))
         # a chart opens large with its numbers, newest first; Esc closes
         p.click("#cd-0 .rz2003-sc >> nth=0"); p.wait_for_timeout(200)
         self.assertTrue(p.is_visible("#zoom"))
