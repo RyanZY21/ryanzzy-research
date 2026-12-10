@@ -351,7 +351,12 @@ body[data-page=p] .rz2003-main{max-width:none;padding-bottom:2rem}
 .rz2003-spark polyline{fill:none;stroke:var(--c,var(--ink-2));stroke-width:1.5;stroke-linejoin:round;stroke-linecap:round}
 .rz2003-spark circle{fill:var(--c,var(--ink-2))}
 .rz2003-scs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,19rem),1fr));gap:1rem 1.2rem;margin-top:1.1rem}
-.rz2003-sc{margin:0;padding:.75rem .8rem .3rem;border:1px solid var(--grid);border-radius:6px}
+.rz2003-sc{position:relative;margin:0;padding:.75rem .8rem .3rem;border:1px solid var(--grid);border-radius:6px;cursor:zoom-in;transition:border-color .15s,box-shadow .15s}
+[data-zoom]{cursor:zoom-in}
+[data-zoom]:hover,[data-zoom]:focus-visible{border-color:var(--c,var(--blue));box-shadow:0 2px 10px rgba(29,33,39,.07);outline:none}
+[data-zoom]::after{content:"放大 ↗";position:absolute;top:.55rem;right:.7rem;font-size:.72rem;color:var(--ink-3);opacity:0;transition:opacity .15s}
+[data-zoom]:hover::after,[data-zoom]:focus-visible::after{opacity:1}
+.rz2003-fchart,.rz2003-chart{position:relative}
 .rz2003-sc figcaption{display:flex;flex-direction:column;gap:.1rem;margin-bottom:.35rem}
 .rz2003-sc figcaption b{font-size:.88rem;font-weight:600;line-height:1.35}
 .rz2003-sc figcaption span{font-size:.76rem;color:var(--ink-3)}
@@ -359,7 +364,9 @@ body[data-page=p] .rz2003-main{max-width:none;padding-bottom:2rem}
 .rz2003-sc svg{display:block;width:100%;height:auto;overflow:visible}
 .rz2003-sc .gl{stroke:var(--grid);stroke-width:1}
 .rz2003-sc text{font:500 12.5px var(--f-num);fill:var(--ink-3)}
-.rz2003-sc .b{fill:var(--c,var(--blue))}
+.rz2003-sc .b{fill:var(--c,var(--blue));fill-opacity:.38}
+.rz2003-sc .b.last{fill-opacity:1}
+.rz2003-sc .a{fill:var(--c,var(--blue));fill-opacity:.07}
 .rz2003-sc .l{fill:none;stroke:var(--c,var(--blue));stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
 .rz2003-sc .m{fill:var(--c,var(--blue));stroke:#fff;stroke-width:2}
 .rz2003-sc .hit{fill:transparent}
@@ -405,6 +412,42 @@ body[data-page=p] .rz2003-main{max-width:none;padding-bottom:2rem}
 .rz2003-segs .px i{font-style:normal;font-size:.76rem;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rz2003-segs .px > span{font-size:.78rem;color:var(--ink-3)}
 .rz2003-segs .px b{font:600 1.15rem/1.2 var(--f-num);color:var(--ink)}
+/* ryantey2003 · enlarged chart with its numbers */
+.rz2003-zoom{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:clamp(.6rem,3vw,2.4rem);background:rgba(20,22,26,.42)}
+.rz2003-zoom[hidden]{display:none}
+body.rz2003-zoomed{overflow:hidden}
+.rz2003-zoom .box{display:flex;flex-direction:column;width:min(68rem,100%);max-height:100%;background:var(--surface);border-radius:10px;box-shadow:0 24px 70px rgba(0,0,0,.28);overflow:hidden}
+.rz2003-zoom .hd{display:flex;align-items:center;gap:.6rem;padding:1rem 1.2rem .8rem;border-bottom:1px solid var(--grid)}
+.rz2003-zoom .hd > div{flex:1 1 auto;min-width:0}
+.rz2003-zoom h3{margin:0;font:700 1.1rem/1.35 var(--f-body)}
+.rz2003-zoom .hd span{font-size:.8rem;color:var(--ink-3)}
+.rz2003-zoom .ch{padding:1rem 1.2rem .4rem;flex:none}
+.rz2003-zoom .ch svg{display:block;width:100%;height:auto;max-height:52vh}
+.rz2003-zoom .ch text{font:500 13px var(--f-num);fill:var(--ink-3)}
+.rz2003-zoom .ch text.v{fill:var(--ink);font-weight:600}
+.rz2003-zoom .ch .gl{stroke:var(--grid);stroke-width:1}
+.rz2003-zoom .ch .zl{stroke:#9AA3AF}
+.rz2003-zoom .ch .b{fill:var(--zc,var(--blue));fill-opacity:.4}
+.rz2003-zoom .ch rect[class=""]{fill:var(--blue)}
+.rz2003-zoom .ch .b.last{fill-opacity:1}
+.rz2003-zoom .ch rect.neg{fill:var(--accent)}
+.rz2003-zoom .ch rect.q{fill:#8FB0DA}
+.rz2003-zoom .ch .a{fill:var(--zc,var(--blue));fill-opacity:.07}
+.rz2003-zoom .ch .l,.rz2003-zoom .ch .ln{fill:none;stroke:var(--zc,var(--blue));stroke-width:2.2;stroke-linejoin:round}
+.rz2003-zoom .ch .m,.rz2003-zoom .ch .mk{fill:var(--zc,var(--blue));stroke:#fff;stroke-width:2}
+.rz2003-zoom .ch .bar{fill:var(--zc,var(--blue))}
+.rz2003-zoom .ch .hit{fill:transparent}
+.rz2003-zoom .ch .hit:hover{fill:rgba(29,33,39,.06)}
+.rz2003-zoom .tb{margin:.4rem 1.2rem 1.2rem;overflow:auto;min-height:6rem}
+.rz2003-zoom .tb th{position:sticky;top:0}
+/* ryantey2003 · drag the sidebar edge to set its width */
+.rz2003-grip{position:fixed;top:0;bottom:0;left:calc(var(--rz2003-side) - 5px);z-index:25;width:9px;cursor:col-resize;touch-action:none}
+#app[hidden] .rz2003-grip{display:none}
+.rz2003-grip::after{content:"";position:absolute;top:0;bottom:0;left:4px;width:1px;background:transparent;transition:background .15s,box-shadow .15s}
+.rz2003-grip:hover::after,.rz2003-grip.drag::after,.rz2003-grip:focus-visible::after{background:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.rz2003-grip:focus-visible{outline:none}
+body.rz2003-dragging{cursor:col-resize;user-select:none}
+@media (max-width:860px){.rz2003-grip{display:none}}
 .rz2003-segs .cnt{margin-top:auto;padding-top:.3rem;font-size:.76rem;color:var(--ink-3)}
 </style>
 <style>
@@ -850,7 +893,7 @@ function chartSvg(ch){
 function navHtml(){
   let i = 0;
   const tcount = k => S.items.filter(x => x.type === k).length;
-  const link = (href, label, count) => '<a href="' + href + '" data-nav="' + href + '"><em>' + String(++i).padStart(2, "0") + "</em><span>" + esc(label) + "</span>" + (count != null ? "<small>" + count + "</small>" : "") + "</a>";
+  const link = (href, label, count) => '<a href="' + href + '" data-nav="' + href + '"><em>' + String(++i).padStart(2, "0") + "</em><span>" + esc(label) + "</span></a>";
   const ext = (href, label) => '<a href="' + esc(href) + '" target="_blank" rel="noopener noreferrer"><em>' + String(++i).padStart(2, "0") + "</em><span>" + esc(label) + " ↗</span></a>";
   const other = S.items.filter(x => !x._n.length).length, cn = inCountry("CHN").length;
   let h = link("#/", "资料库首页") + link("#/r", "最近更新") + ext(LIBRARY_URL, "问资料库（Claude）");
@@ -954,7 +997,8 @@ function finChart(c, k, title){
     if (i % 2 === 1 || i === ps.length - 1) g += '<text x="' + (x + w / 2).toFixed(1) + '" y="' + (H - 8) + '" text-anchor="middle">' + esc(p.endsWith("A") ? p.slice(2, 4) : p.slice(2)) + "</text>"; });
   const li = S.fin.periods.indexOf(finLast()), lv = vals[li];
   if (lv != null) { const x = pl + li * bw + bw / 2; g += '<text class="v" x="' + x.toFixed(1) + '" y="' + (lv < 0 ? y(lv) + 14 : y(lv) - 6).toFixed(1) + '" text-anchor="middle">' + fAmt(lv) + "</text>"; }
-  return '<div class="rz2003-fchart"><h3>' + esc(title) + '</h3><svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="' + esc(title + "：" + ps.map((p, i) => p + " " + fAmt(vals[i])).join("，")) + '">' + g + "</svg></div>";
+  const svg = '<svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="' + esc(title + "：" + ps.map((p, i) => p + " " + fAmt(vals[i])).join("，")) + '">' + g + "</svg>";
+  return '<div class="rz2003-fchart"' + zoomable({t: c.n + " · " + title.replace(/（亿元）$/, ""), u: "亿元", sub: "合并报表", rows: ps.map((p, i) => [p, vals[i]]), svg: () => svg}) + "><h3>" + esc(title) + "</h3>" + svg + "</div>";
 }
 const FIN_ROWS = [["利润表"], ["rev", "营业收入"], ["gm", "毛利率", "pct"], ["op", "营业利润"], ["np", "归母净利润"], ["dnp", "扣非归母净利润"], ["rd", "研发费用"], ["imp", "资产与信用减值"],
   ["现金流量表"], ["ocf", "经营活动现金流"], ["capex", "资本开支"], ["fcf", "自由现金流"],
@@ -1022,6 +1066,34 @@ function relatedHtml(list, filterType){
     (meet.length ? '<div class="rz2003-sec"><h2>会议小结</h2><a class="more" href="#/t/meeting">全部会议小结 →</a></div><p class="rz2003-note">会议全文在这里；会上谈到的产量、价格、企业动向已经整理进上面的核心数据。</p>' + cards(meet) : "");
 }
 
+/* ---------- enlarge a chart ----------
+   ryantey2003 · charts register {t title, u unit, sub, rows: [[period, value]], svg()} and carry data-zoom; a click opens them large with the numbers. */
+const ZOOM = [];
+const zoomable = z => ' data-zoom="' + (ZOOM.push(z) - 1) + '" tabindex="0" role="button" title="点击放大，查看数据"';
+function openZoom(i){
+  const z = ZOOM[i]; if (!z) return;
+  let box = $("zoom");
+  if (!box) { box = document.createElement("div"); box.id = "zoom"; box.className = "rz2003-zoom"; box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "true"); box.dataset.ryantey2003 = "zoom";
+    box.addEventListener("click", ev => { if (ev.target === box || ev.target.closest("[data-zclose]")) closeZoom(); const c = ev.target.closest("[data-zcopy]"); if (c) copyZoom(c); });
+    document.body.appendChild(box); }
+  const rows = z.rows.filter(r => r[1] != null && !isNaN(r[1])), unit = z.u ? "（" + esc(z.u) + "）" : "";
+  const tr = rows.map((r, k) => { const prev = k ? rows[k - 1][1] : null, ch = prev ? (r[1] - prev) / Math.abs(prev) * 100 : null;
+    return "<tr><td>" + esc(r[0]) + "</td><td>" + fmtV(r[1]) + "</td><td>" + (ch == null || !isFinite(ch) ? "—" : chgHtml(ch)) + "</td></tr>"; }).reverse().join("");
+  box.innerHTML = '<div class="box"><div class="hd"><div><h3 id="zoomT">' + esc(z.t) + "</h3><span>" + esc([z.sub, z.u ? "单位：" + z.u : "", rows.length + " 期"].filter(Boolean).join(" · ")) + '</span></div>' +
+    '<button type="button" class="rz2003-btn" data-zcopy>复制数据</button><button type="button" class="rz2003-btn" data-zclose>关闭</button></div>' +
+    '<div class="ch">' + z.svg() + '</div><div class="rz2003-tw tb"><table><thead><tr><th>期间</th><th>数值' + unit + "</th><th>较上期</th></tr></thead><tbody>" + tr + "</tbody></table></div></div>";
+  const src = document.querySelector('[data-zoom="' + i + '"]'), zc = src ? getComputedStyle(src).getPropertyValue("--c").trim() : "";
+  if (zc) box.style.setProperty("--zc", zc); else box.style.removeProperty("--zc");
+  box.setAttribute("aria-labelledby", "zoomT"); box._z = z; box._back = document.activeElement; box.hidden = false; document.body.classList.add("rz2003-zoomed");
+  box.querySelector("[data-zclose]").focus();
+}
+function closeZoom(){ const box = $("zoom"); if (!box || box.hidden) return; box.hidden = true; document.body.classList.remove("rz2003-zoomed"); if (box._back && box._back.focus) box._back.focus(); }
+async function copyZoom(btn){
+  const z = $("zoom")._z, tsv = ["期间\t数值" + (z.u ? "（" + z.u + "）" : ""), ...z.rows.map(r => r[0] + "\t" + r[1])].join("\n");
+  try { await navigator.clipboard.writeText(tsv); btn.textContent = "已复制"; } catch (e) { btn.textContent = "复制失败"; }
+  setTimeout(() => { btn.textContent = "复制数据"; }, 1600);
+}
+
 /* ---------- chain data ----------
    ryantey2003 · SMM prices and indicators for every node, split by sub-industry, plus process and materials notes
    (site-pages/chain-data_ryantey2003.json in the private repo, encrypted like a page). {nodes: {"pv:aux": {subs: [{n, prices: [], series: []}], proc: {}}}}
@@ -1049,24 +1121,32 @@ function priceTable(list){
       '</td><td class="sk">' + sparkSvg(r.p) + "</td><td>" + esc(shortD(r.d || "")) + "</td></tr>").join("") + "</tbody></table></div>";
 }
 // one indicator as a small chart: bars for flows, a line for levels (prices, rates, stocks); every point has a hover title
-function seriesSvg(z, i){
+function seriesChart(z, W, H, big){
   const pts = arr(z.p).filter(q => q[1] != null && !isNaN(+q[1])), n = pts.length; if (!n) return "";
-  const W = 400, H = 180, L = 50, R = 12, T = 14, B = 26, pw = W - L - R, ph = H - T - B, v = pts.map(q => +q[1]);
-  const bar = z.k === "bar", mn = Math.min(...v), mx = Math.max(...v);
+  const L = big ? 64 : 50, R = big ? 18 : 12, T = big ? 22 : 14, B = big ? 32 : 26, pw = W - L - R, ph = H - T - B, v = pts.map(q => +q[1]);
+  const bar = z.k === "bar", mn = Math.min(...v), mx = Math.max(...v), rows = big ? 5 : 3;
   let lo, hi, step;
-  if (bar) { lo = Math.min(0, mn); step = niceStep((mx - lo) / 3 || 1); hi = Math.max(step, Math.ceil(mx / step) * step); }
-  else { const pad = (mx - mn) * .12 || Math.abs(mx) * .05 || 1; step = niceStep((mx - mn + 2 * pad) / 3); lo = Math.floor((mn - pad) / step) * step; hi = Math.ceil((mx + pad) / step) * step; if (mn >= 0 && lo < 0) lo = 0; }
+  if (bar) { lo = Math.min(0, mn); step = niceStep((mx - lo) / rows || 1); hi = Math.max(step, Math.ceil(mx / step) * step); }
+  else { const pad = (mx - mn) * .12 || Math.abs(mx) * .05 || 1; step = niceStep((mx - mn + 2 * pad) / rows); lo = Math.floor((mn - pad) / step) * step; hi = Math.ceil((mx + pad) / step) * step; if (mn >= 0 && lo < 0) lo = 0; }
   const y = val => T + ph - (val - lo) / (hi - lo || 1) * ph, band = pw / n, x = k => L + band * k + band / 2;
   let g = "";
-  for (let t = lo; t <= hi + step * 1e-6; t += step) g += '<line class="gl" x1="' + L + '" x2="' + (W - R) + '" y1="' + y(t).toFixed(1) + '" y2="' + y(t).toFixed(1) + '"/><text x="' + (L - 6) + '" y="' + (y(t) + 3.5).toFixed(1) + '" text-anchor="end">' + fmtV(+t.toFixed(6)) + "</text>";
-  [0, Math.floor((n - 1) / 2), n - 1].filter((k, j, a) => a.indexOf(k) === j).forEach(k => g += '<text x="' + Math.min(W - R - 16, Math.max(L + 16, x(k))).toFixed(1) + '" y="' + (H - 6) + '" text-anchor="middle">' + esc(shortD(pts[k][0])) + "</text>");
-  if (bar) { const bw = Math.max(1.5, Math.min(band * .7, 18)), b0 = y(Math.max(lo, 0));
-    pts.forEach((q, k) => { const top = y(v[k]), h = Math.max(1, Math.abs(b0 - top)); g += '<rect class="b" x="' + (x(k) - bw / 2).toFixed(1) + '" y="' + Math.min(top, b0).toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + h.toFixed(1) + '" rx="' + Math.min(2, bw / 3).toFixed(1) + '"/>'; }); }
-  else g += '<path class="l" d="' + pts.map((q, k) => (k ? "L" : "M") + x(k).toFixed(1) + "," + y(v[k]).toFixed(1)).join("") + '"/><circle class="m" cx="' + x(n - 1).toFixed(1) + '" cy="' + y(v[n - 1]).toFixed(1) + '" r="3.5"/>';
+  for (let t = lo; t <= hi + step * 1e-6; t += step) g += '<line class="gl" x1="' + L + '" x2="' + (W - R) + '" y1="' + y(t).toFixed(1) + '" y2="' + y(t).toFixed(1) + '"/><text x="' + (L - 7) + '" y="' + (y(t) + 3.5).toFixed(1) + '" text-anchor="end">' + fmtV(+t.toFixed(6)) + "</text>";
+  const ticks = big ? Math.min(n, 8) : 3, xs = [...new Set([...Array(ticks).keys()].map(j => Math.round(j * (n - 1) / Math.max(1, ticks - 1))))];
+  xs.forEach(k => g += '<text x="' + Math.min(W - R - 18, Math.max(L + 18, x(k))).toFixed(1) + '" y="' + (H - 8) + '" text-anchor="middle">' + esc(big ? pts[k][0] : shortD(pts[k][0])) + "</text>");
+  if (bar) { const bw = Math.max(1.5, Math.min(band * .68, big ? 30 : 18)), b0 = y(Math.max(lo, 0));
+    pts.forEach((q, k) => { const top = y(v[k]), h = Math.max(1, Math.abs(b0 - top)); g += '<rect class="b' + (k === n - 1 ? " last" : "") + '" x="' + (x(k) - bw / 2).toFixed(1) + '" y="' + Math.min(top, b0).toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + h.toFixed(1) + '" rx="' + Math.min(big ? 3 : 2, bw / 3).toFixed(1) + '"/>'; }); }
+  else { const d = pts.map((q, k) => (k ? "L" : "M") + x(k).toFixed(1) + "," + y(v[k]).toFixed(1)).join(""), base = y(lo <= 0 && hi >= 0 ? 0 : lo).toFixed(1);
+    g += '<path class="a" d="' + d + "L" + x(n - 1).toFixed(1) + "," + base + "L" + x(0).toFixed(1) + "," + base + 'Z"/><path class="l" d="' + d + '"/><circle class="m" cx="' + x(n - 1).toFixed(1) + '" cy="' + y(v[n - 1]).toFixed(1) + '" r="' + (big ? 4.5 : 3.5) + '"/>'; }
+  if (big) [n - 1, v.indexOf(mx), v.indexOf(mn)].filter((k, j, a) => a.indexOf(k) === j).forEach(k => g += '<text class="v" x="' + Math.min(W - R - 24, Math.max(L + 24, x(k))).toFixed(1) + '" y="' + (Math.min(y(v[k]), bar ? y(Math.max(lo, 0)) : y(v[k])) - 9).toFixed(1) + '" text-anchor="middle">' + fmtV(v[k]) + "</text>");
   pts.forEach((q, k) => g += '<rect class="hit" x="' + (L + band * k).toFixed(1) + '" y="' + T + '" width="' + band.toFixed(1) + '" height="' + ph + '"><title>' + esc(q[0] + "：" + fmtV(v[k]) + " " + (z.u || "")) + "</title></rect>");
   const last = pts[n - 1];
-  return '<figure class="rz2003-sc" data-ryantey2003="series"><figcaption><b>' + esc(z.n) + '</b><span><em>' + fmtV(+last[1]) + "</em> " + esc(z.u || "") + " · " + esc(last[0]) + (z.f ? " · " + esc(z.f) + "度" : "") + "</span></figcaption>" +
-    '<svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="' + esc(z.n + "，" + pts[0][0] + " 至 " + last[0] + "，最新 " + fmtV(+last[1]) + " " + (z.u || "")) + '">' + g + "</svg></figure>";
+  return '<svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="' + esc(z.n + "，" + pts[0][0] + " 至 " + last[0] + "，最新 " + fmtV(+last[1]) + " " + (z.u || "")) + '">' + g + "</svg>";
+}
+function seriesSvg(z){
+  const pts = arr(z.p).filter(q => q[1] != null && !isNaN(+q[1])); if (!pts.length) return "";
+  const last = pts[pts.length - 1], sub = (z.f ? z.f + "度 · " : "") + "SMM";
+  return '<figure class="rz2003-sc" data-ryantey2003="series"' + zoomable({t: z.n, u: z.u, sub, rows: pts.map(q => [q[0], +q[1]]), svg: () => seriesChart(z, 920, 380, true)}) +
+    '><figcaption><b>' + esc(z.n) + '</b><span><em>' + fmtV(+last[1]) + "</em> " + esc(z.u || "") + " · " + esc(last[0]) + (z.f ? " · " + esc(z.f) + "度" : "") + "</span></figcaption>" + seriesChart(z, 400, 180, false) + "</figure>";
 }
 // the newest price of a node (its first priced sub), for the chain's segment cards
 function headPrice(key){ for (const z of cdSubs(key)) for (const r of arr(z.prices)) if (r.v != null) return r; return null; }
@@ -1200,7 +1280,7 @@ function reader(x){
   if (x.summary) h += '<p class="rz2003-lead">' + inline(x.summary) + "</p>";
   const link = safeUrl(x.link); if (link) h += '<p><a class="rz2003-btn" href="' + esc(link) + '" target="_blank" rel="noopener noreferrer">打开原页面</a></p>';
   if (arr(x.metrics).length) h += '<div class="rz2003-metrics">' + x.metrics.map(m => '<div class="rz2003-metric"><div class="l">' + esc(m.l) + '</div><div class="v">' + esc(m.v) + (m.u ? "<small>" + esc(m.u) + "</small>" : "") + "</div>" + (m.d ? '<div class="d">' + esc(m.d) + "</div>" : "") + "</div>").join("") + "</div>";
-  if (x.chart) { const svg = chartSvg(x.chart); if (svg) h += '<figure class="rz2003-chart"><figcaption>' + esc(x.chart.title || "") + "<span>单位：" + esc(x.chart.unit || "") + "</span></figcaption>" + svg + "</figure>"; }
+  if (x.chart) { const svg = chartSvg(x.chart); if (svg) h += '<figure class="rz2003-chart"' + zoomable({t: x.chart.title || x.title, u: x.chart.unit || "", sub: "", rows: arr(x.chart.labels).map((l, k) => [l, Number(arr(x.chart.values)[k])]), svg: () => svg}) + '><figcaption>' + esc(x.chart.title || "") + "<span>单位：" + esc(x.chart.unit || "") + "</span></figcaption>" + svg + "</figure>"; }
   if (arr(x.takeaways).length) h += '<div class="rz2003-h">核心结论</div><ol class="rz2003-take">' + x.takeaways.map(t => "<li>" + inline(t) + "</li>").join("") + "</ol>";
   if (x.body) h += '<div class="rz2003-body">' + md(x.body) + "</div>";
   if (arr(x.tables).length) h += '<div class="rz2003-h">数据表</div>' + x.tables.map(tableBlock).join("");
@@ -1221,6 +1301,7 @@ function route(){
   const hash = decodeURIComponent(location.hash.replace(/^#\/?/, "")), [kind, ...rest] = hash.split("/"), arg = rest.join("/");
   if (hash !== lastRoute) { filterType = ""; lastRoute = hash; }
   let h, crumb = [], nav = "", page = kind || "home";
+  ZOOM.length = 0; closeZoom();
   if (kind === "e") { const x = S.byId.get(arg); h = x ? reader(x) : '<div class="rz2003-empty">找不到这条资料。<br><br><a href="#/">回到首页</a></div>';
     if (x) { crumb = [[typeOf(x.type).n, "#/t/" + x.type], [x.title]]; nav = "#/t/" + x.type; } }
   else if (kind === "n" && arg === "other") { h = listView("综合 · 未归入环节", S.items.filter(x => !x._n.length), filterType, "这些资料没有匹配到任何产业链环节。"); crumb = [["未归入环节"]]; nav = "#/n/other"; }
@@ -1289,10 +1370,11 @@ async function showPage(key){
 }
 $("view").addEventListener("click", ev => {
   const b = ev.target.closest("[data-ft]"); if (b) { filterType = b.dataset.ft; route(); return; }
+  const zf = ev.target.closest("[data-zoom]"); if (zf) { openZoom(+zf.dataset.zoom); return; }
   const j = ev.target.closest("[data-jump]"); if (j) { const t = $(j.dataset.jump); if (t) t.scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start"}); return; }
   const p = ev.target.closest(".rz2003-mapbox path[data-go]"); if (p) location.hash = "#/g/" + p.dataset.i;
 });
-$("view").addEventListener("keydown", ev => { const p = ev.target.closest && ev.target.closest(".rz2003-mapbox path[tabindex]"); if (p && (ev.key === "Enter" || ev.key === " ")) { ev.preventDefault(); location.hash = "#/g/" + p.dataset.i; } });
+$("view").addEventListener("keydown", ev => { const zf = ev.target.closest && ev.target.closest("[data-zoom]"); if (zf && (ev.key === "Enter" || ev.key === " ")) { ev.preventDefault(); openZoom(+zf.dataset.zoom); return; } const p = ev.target.closest && ev.target.closest(".rz2003-mapbox path[tabindex]"); if (p && (ev.key === "Enter" || ev.key === " ")) { ev.preventDefault(); location.hash = "#/g/" + p.dataset.i; } });
 $("view").addEventListener("mousemove", mapTip);
 $("view").addEventListener("focusin", mapTip);
 $("view").addEventListener("mouseleave", hideTips);
@@ -1302,9 +1384,31 @@ let qt; $("q").addEventListener("input", ev => { clearTimeout(qt); qt = setTimeo
 window.addEventListener("hashchange", route);
 $("menuBtn").addEventListener("click", () => menu(!document.body.classList.contains("rz2003-menu-open")));
 $("scrim").addEventListener("click", () => menu(false));
-document.addEventListener("keydown", ev => { if (ev.key === "Escape") menu(false); });
+document.addEventListener("keydown", ev => { if (ev.key === "Escape") { if ($("zoom") && !$("zoom").hidden) closeZoom(); else menu(false); } });
 $("lockBtn").addEventListener("click", () => { try { localStorage.removeItem(STORE); } catch (e) {} location.hash = ""; location.reload(); });
 $("libLink").href = $("ask").href = LIBRARY_URL;
+/* ryantey2003 · sidebar width: drag its edge (or arrow keys on the handle); remembered on this device, double-click resets */
+(() => {
+  const KEY = "rz2003-side-w", html = document.documentElement, app = $("app"), lo = 180, hi = 520;
+  const set = w => { w = Math.round(Math.min(Math.max(w, lo), Math.min(hi, innerWidth - 480))); html.style.setProperty("--rz2003-side", w + "px"); return w; };
+  try { const w = +localStorage.getItem(KEY); if (w) set(w); } catch (e) {}
+  const save = w => { try { localStorage.setItem(KEY, String(w)); } catch (e) {} };
+  const g = document.createElement("div");
+  g.className = "rz2003-grip"; g.tabIndex = 0; g.title = "拖动调整左栏宽度，双击恢复默认"; g.dataset.ryantey2003 = "side-grip";
+  g.setAttribute("role", "separator"); g.setAttribute("aria-orientation", "vertical"); g.setAttribute("aria-label", "拖动调整左栏宽度");
+  app.appendChild(g);
+  g.addEventListener("pointerdown", ev => {
+    if (ev.button !== 0) return; ev.preventDefault();
+    const x0 = ev.clientX, w0 = $("side").getBoundingClientRect().width; let w = w0;
+    g.setPointerCapture(ev.pointerId); g.classList.add("drag"); document.body.classList.add("rz2003-dragging");
+    const move = e => { w = set(w0 + e.clientX - x0); };
+    const up = () => { g.classList.remove("drag"); document.body.classList.remove("rz2003-dragging"); g.removeEventListener("pointermove", move); g.removeEventListener("pointerup", up); g.removeEventListener("pointercancel", up); save(w); };
+    g.addEventListener("pointermove", move); g.addEventListener("pointerup", up); g.addEventListener("pointercancel", up);
+  });
+  g.addEventListener("dblclick", () => { html.style.removeProperty("--rz2003-side"); try { localStorage.removeItem(KEY); } catch (e) {} });
+  g.addEventListener("keydown", ev => { const d = ev.key === "ArrowLeft" ? -16 : ev.key === "ArrowRight" ? 16 : 0; if (d) { ev.preventDefault(); save(set($("side").getBoundingClientRect().width + d)); } });
+})();
+
 
 async function enter(payload){
   load(payload); geoIndex(await loadMap()); await Promise.all([loadKnow(), loadFin(), loadChainData()]);

@@ -334,10 +334,34 @@ class SiteTest(unittest.TestCase):
         self.assertGreater(p.evaluate("scrollY"), 0)
         y = p.locator("#cd-proc").bounding_box()["y"]
         self.assertTrue(p.locator(".rz2003-bar").bounding_box()["height"] - 2 <= y < 900, y)  # on screen, not under the sticky bar
+        # a chart opens large with its numbers, newest first; Esc closes
+        p.click("#cd-0 .rz2003-sc >> nth=0"); p.wait_for_timeout(200)
+        self.assertTrue(p.is_visible("#zoom"))
+        self.assertIn("光伏玻璃月度产量（测试）", p.inner_text("#zoom h3"))
+        self.assertEqual(p.locator("#zoom tbody tr").count(), 2)
+        self.assertEqual([" ".join(t.split()) for t in p.locator("#zoom tbody tr").first.locator("td").all_inner_texts()], ["2026-10", "148.8", "▼ 0.8%"])
+        self.assertGreater(p.locator("#zoom .ch svg").bounding_box()["width"], 700)
+        p.keyboard.press("Escape"); p.wait_for_timeout(100)
+        self.assertFalse(p.is_visible("#zoom"))
         p.goto(self.srv.url + "#/n/ess:system"); p.wait_for_timeout(500)
         self.assertIn("含 12 个电池簇", p.inner_text(".rz2003-proc"))
         p.goto(self.srv.url + "#/n/pv:cell"); p.wait_for_timeout(400)
         self.assertEqual(p.locator(".rz2003-cd, .rz2003-subnav, .rz2003-glance").count(), 0)  # no data for this node: nothing empty shown
+        self.assertEqual(p.errors, [])
+
+    def test_sidebar_width_and_no_counts(self):
+        p = self.page(); p.goto(self.srv.url)
+        self.unlock(p)
+        self.assertEqual(p.locator("#nav a small").count(), 0)  # no counts in the directory
+        w0 = p.locator("#side").bounding_box()["width"]; g = p.locator(".rz2003-grip").bounding_box()
+        p.mouse.move(g["x"] + 4, 400); p.mouse.down(); p.mouse.move(g["x"] + 64, 400, steps=5); p.mouse.up()
+        w1 = p.locator("#side").bounding_box()["width"]
+        self.assertLess(abs(w1 - w0 - 60), 4)
+        self.assertLess(abs(p.locator(".rz2003-pane").bounding_box()["x"] - w1), 2)  # the page moves with it
+        p.reload(); self.unlock(p)
+        self.assertLess(abs(p.locator("#side").bounding_box()["width"] - w1), 2)  # remembered
+        p.dblclick(".rz2003-grip"); p.wait_for_timeout(100)
+        self.assertLess(abs(p.locator("#side").bounding_box()["width"] - w0), 2)
         self.assertEqual(p.errors, [])
 
     def test_fits_the_screen(self):
