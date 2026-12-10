@@ -13,10 +13,12 @@ import hashlib
 import http.server
 import json
 import os
+import re
 import shutil
 import tempfile
 import threading
 import unittest
+import urllib.parse
 
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 from playwright.sync_api import sync_playwright
@@ -123,7 +125,9 @@ class SiteTest(unittest.TestCase):
         p.on("pageerror", lambda e: p.errors.append(str(e)))
         return p
 
-    def unlock(self, p, password=PASSWORD):
+    def unlock(self, p, password=PASSWORD, name="测试访客"):
+        if not p.input_value("#user"):
+            p.fill("#user", name)
         p.fill("#pw", password)
         p.press("#pw", "Enter")
         p.wait_for_timeout(2500)
@@ -273,8 +277,35 @@ class SiteTest(unittest.TestCase):
         p.click("#pwToggle")
         self.assertEqual(p.get_attribute("#pw", "type"), "password")
         self.assertFalse(p.is_visible("#capsMsg"))
+        p.fill("#pw", PASSWORD); p.press("#pw", "Enter"); p.wait_for_timeout(600)
+        self.assertIn("先填一个名字", p.inner_text("#lockMsg"))  # any name will do, but one is asked for
+        self.assertFalse(p.is_visible("#app"))
         self.unlock(p)
+        self.assertTrue(p.is_visible("#app"))
         self.assertEqual(p.get_attribute("#pw", "type"), "password")
+        self.assertEqual(p.errors, [])
+
+    def test_visit_log(self):
+        """The name is sent to the visit sheet on entry (password and remembered device); it never gates entry."""
+        log, hits = "https://visit-log.test/exec", []
+        with open(os.path.join(ROOT, "index.html"), encoding="utf-8") as f:
+            html = f.read()
+        self.assertEqual(html.count('const VISIT_LOG = "'), 1)
+        html = re.sub(r'const VISIT_LOG = "[^"]*";', 'const VISIT_LOG = "' + log + '";', html)
+        p = self.page()
+        p.route("**/index.html*", lambda r: r.fulfill(status=200, content_type="text/html; charset=utf-8", body=html))
+        p.route(log + "*", lambda r: (hits.append(urllib.parse.parse_qs(urllib.parse.urlparse(r.request.url).query)), r.fulfill(status=200, body="ok")))
+        p.goto(self.srv.url)
+        p.check("#remember")
+        self.unlock(p, name="  王五 ")
+        self.assertTrue(p.is_visible("#app"))
+        self.assertEqual([(h["u"][0], h["how"][0]) for h in hits], [("王五", "密码")])
+        p.reload(); p.wait_for_timeout(2000)
+        self.assertTrue(p.is_visible("#app"))
+        self.assertEqual([(h["u"][0], h["how"][0]) for h in hits][1:], [("王五", "记住的设备")])
+        self.assertEqual(hits[0]["src"], ["ryantey2003"])
+        p.click("#lockBtn"); p.wait_for_timeout(800)
+        self.assertEqual(p.evaluate("[localStorage.getItem('rz2003-research-key'), localStorage.getItem('rz2003-research-user')]"), [None, None])
         self.assertEqual(p.errors, [])
 
     def test_map_click_and_region_pages(self):
