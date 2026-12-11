@@ -50,8 +50,17 @@ CD = {"generator": RT2003 + "-chain-data", "updated": "2026-12-10", "source": "S
          "series": [{"id": "t1", "n": "光伏玻璃月度产量（测试）", "u": "万吨", "f": "月", "k": "bar", "p": [["2026-09", 150], ["2026-10", 148.8]]},
                     {"id": "t2", "n": "光伏玻璃库存天数（测试）", "u": "天", "f": "月", "k": "line", "p": [["2026-09", 30], ["2026-10", 28], ["2026-11", 27]]}]},
         {"n": "银浆", "prices": [{"c": "T-SP-1", "n": "TOPCon 正银（测试）", "u": "元/千克", "d": "2026-12-10", "v": 10406.5, "m1": -14.7, "m3": 5.2, "p": []}], "series": []}],
-        "proc": {"src": "测试工艺来源", "in": "玻璃 · 胶膜", "out": "组件", "mat": [{"n": "光伏玻璃", "d": "组件正面盖板"}]}},
-    "ess:system": {"subs": [], "proc": {"src": "储能拆解平台", "levels": [{"v": "5.016 MWh", "n": "储能系统", "m": "含 12 个电池簇"}, {"v": "418 kWh", "n": "电池簇", "m": ""}]}}}}
+        "proc": {"src": "测试工艺来源", "in": "玻璃 · 胶膜", "out": "组件", "mat": [{"n": "光伏玻璃", "d": "组件正面盖板"}]},
+        "flow": {"routes": [
+            {"n": "光伏玻璃（测试）", "cap": "测试路线一", "st": [{"k": "heap", "n": "石英砂", "o": "ore"}, {"k": "melt", "n": "熔窑", "a": "约 1,500 °C", "f": "纯碱", "o": "melt"},
+                                                         {"k": "glass", "n": "光伏玻璃", "l": "银浆 →", "to": "pv:aux|银浆"}]},
+            {"n": "胶膜（测试）", "st": [{"k": "bag", "n": "EVA 粒子", "o": "powder"}, {"k": "roll", "n": "胶膜", "l": "组件 →", "to": "pv:module"}]}]}},
+    "ess:system": {"subs": [], "proc": {"src": "储能拆解平台", "levels": [{"v": "5.016 MWh", "n": "储能系统", "m": "含 12 个电池簇"}, {"v": "418 kWh", "n": "电池簇", "m": ""}]}}},
+    "flow_note": "温度是该工序的典型区间（测试）"}
+# every icon the private repo's flow data may use (its tools/build_chain_data_ryantey2003.py FLOW_ICONS); the page must draw each one
+FLOW_ICONS = ["arc", "bag", "bandsaw", "bath", "bell", "cell", "chamber", "chips", "chunk", "coater", "column", "container", "crusher", "drum", "dryer",
+              "fbr", "frame", "glass", "granule", "grid", "heap", "inverter", "kiln", "ladle", "melt", "mixer", "panel", "pond", "press", "print", "puller",
+              "pvcell", "rack", "reactor", "rods", "roll", "rolls", "stack", "tube", "tunnel", "wafer", "weld", "winder", "wiresaw"]
 FIN = {"generator": RT2003 + "-fin-pv", "as_of": "2026-08-18", "period_note": "FY2025 + 2026Q1", "source": "测试财报来源", "unit": "亿元",
        "periods": ["2024A", "2025A", "2026Q1"], "stages": [{"n": "组件/一体化", "node": "pv:module"}, {"n": "逆变器", "node": None}],
        "companies": [{"t": "999001", "n": "测试组件A", "s": "组件/一体化", "tier": "核心光伏", "x": "SH",
@@ -366,6 +375,33 @@ class SiteTest(unittest.TestCase):
         self.assertIn("全部 3 条", p.inner_text(".rz2003-kn"))
         p.goto(self.srv.url + "#/n/pv:cell"); p.wait_for_timeout(400)
         self.assertEqual(p.locator(".rz2003-know").count(), 0)  # no knowledge yet: just the entries
+        self.assertEqual(p.errors, [])
+
+    def test_process_flow(self):
+        p = self.page(); p.goto(self.srv.url)
+        self.unlock(p)
+        self.assertEqual(sorted(p.evaluate("window.RZ2003_FX_ICONS")), FLOW_ICONS)  # every icon the data can name is drawn
+        p.goto(self.srv.url + "#/n/pv:aux"); p.wait_for_timeout(500)
+        fx = p.locator(".rz2003-fx")
+        self.assertEqual(fx.count(), 1)
+        lane0, lane1 = '.rz2003-fx .fx-lane[data-lane="0"]', '.rz2003-fx .fx-lane[data-lane="1"]'
+        self.assertEqual(p.locator(".rz2003-fx .fx-tabs button").count(), 2)
+        self.assertTrue(p.is_visible(lane0)); self.assertFalse(p.is_visible(lane1))
+        self.assertEqual(p.locator(lane0 + " .ico").count(), 3)  # one icon per step
+        self.assertEqual(p.locator(lane0 + " .lbl > div").count(), 3)  # and one label under each
+        self.assertEqual(p.locator(lane0 + " .flow circle").count(), 10)  # material dots in the two pipes
+        self.assertIn("+ 纯碱", p.text_content(lane0 + " .feed text"))  # a feed dropping in from above
+        self.assertEqual(p.get_attribute(lane0 + " a.go", "href"), "#/n/pv:aux/1")  # sub-industry link found by name
+        p.click('.rz2003-fx [data-fx="route"][data-i="1"]'); p.wait_for_timeout(100)
+        self.assertTrue(p.is_visible(lane1)); self.assertFalse(p.is_visible(lane0))
+        self.assertEqual(p.get_attribute(lane1 + " a.go", "href"), "#/n/pv:module")
+        p.click('.rz2003-fx [data-fx="play"]')
+        self.assertIn("paused", fx.get_attribute("class")); self.assertEqual(p.inner_text('.rz2003-fx [data-fx="play"]'), "播放")
+        p.click('.rz2003-fx [data-fx="rate"][data-r="2"]'); p.wait_for_timeout(150)
+        self.assertEqual(p.get_attribute('.rz2003-fx [data-fx="rate"][data-r="2"]', "aria-pressed"), "true")
+        self.assertTrue(p.evaluate("() => { const a = document.querySelector('.rz2003-fx').getAnimations({subtree: true}); return a.length > 0 && a.every(x => x.playbackRate === 2); }"))
+        self.assertIn("典型区间", p.inner_text(".rz2003-fx figcaption"))
+        self.assertTrue(p.is_visible('.rz2003-subnav [data-jump="cd-proc"]'))
         self.assertEqual(p.errors, [])
 
     def test_chain_data(self):

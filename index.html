@@ -573,6 +573,111 @@ svg .xd{fill:var(--surface);stroke:var(--ink);stroke-width:2;pointer-events:none
 .rz2003-chart .ln.est{stroke-dasharray:6 5}
 .rz2003-chart .mk{fill:#fff;stroke:var(--accent);stroke-width:2}
 .rz2003-chart .bar{fill:var(--accent)}.rz2003-chart .bar.est{opacity:.4}
+/* ryantey2003 · process flow: lane per route, icons in the route colour, material dots coloured by state */
+.rz2003-fx{margin:0 0 1.4rem;padding:1rem 1.1rem .9rem;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+.rz2003-fx:fullscreen{overflow:auto;padding:2rem 2.4rem;border:0;border-radius:0;display:flex;flex-direction:column;justify-content:center}
+.rz2003-fx .fx-hd{display:flex;align-items:center;justify-content:space-between;gap:.6rem 1rem;flex-wrap:wrap}
+.rz2003-fx .fx-hd b{display:block;font-size:1rem}
+.rz2003-fx .fx-hd small{display:block;font-size:.78rem;color:var(--ink-3)}
+.rz2003-fx .fx-ctl{display:flex;align-items:center;gap:.45rem;flex-wrap:wrap}
+.rz2003-fx .fx-ctl .rz2003-btn{min-height:30px;padding:.15rem .8rem;font-size:.8rem}
+.rz2003-fx [data-fx="play"]{background:var(--c);border-color:var(--c);color:#fff;border-radius:999px}
+.rz2003-fx .rates{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.rz2003-fx .rates button{min-height:30px;min-width:2.6rem;padding:0 .5rem;border:0;border-left:1px solid var(--line);background:#fff;font:600 .78rem/1 var(--f-num);color:var(--ink-2);cursor:pointer}
+.rz2003-fx .rates button:first-child{border-left:0}
+.rz2003-fx .rates button[aria-pressed="true"]{background:var(--c);color:#fff}
+.rz2003-fx .fx-tabs{display:flex;flex-wrap:wrap;gap:.35rem;margin:.8rem 0 0}
+.rz2003-fx .fx-tabs button{padding:.3rem .8rem;border:1px solid var(--line);border-radius:5px;background:#fff;font-size:.82rem;font-weight:600;color:var(--ink-2);cursor:pointer}
+.rz2003-fx .fx-tabs button[aria-selected="true"]{background:var(--rc);border-color:var(--rc);color:#fff}
+.rz2003-fx .fx-scroll{overflow-x:auto;margin:.7rem -.3rem 0;padding:0 .3rem .4rem}
+.rz2003-fx .fx-lane{--rc:var(--c);min-width:calc(var(--n) * 118px);max-width:calc(var(--n) * 200px);padding:.7rem .6rem .8rem;border-radius:10px;background:color-mix(in srgb,var(--rc) 5%,#fff);color:var(--rc)}
+.rz2003-fx .fx-lane[hidden]{display:none}
+.rz2003-fx .fx-scroll.more{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 3rem),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 3rem),transparent)}
+.rz2003-fx .fx-scroll.more.end{-webkit-mask-image:none;mask-image:none}
+.rz2003-fx .fx-hint{display:none;font-size:.74rem;color:var(--ink-3)}
+.rz2003-fx.has-more .fx-hint{display:inline}
+.rz2003-fx .cap{margin:0 0 .3rem .4rem;font:700 .72rem/1.4 var(--f-body);letter-spacing:.1em;color:var(--rc)}
+.rz2003-fx svg{display:block;width:100%;height:auto;overflow:visible}
+.rz2003-fx .lbl{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:.4rem;margin-top:.2rem;text-align:center;color:var(--ink)}
+.rz2003-fx .lbl b{display:block;font-size:.84rem;line-height:1.3}
+.rz2003-fx .lbl small{display:block;font-size:.72rem;line-height:1.35}
+.rz2003-fx .lbl .a{margin-top:.15rem;font-family:var(--f-num);color:var(--ink-2)}
+.rz2003-fx .lbl .b{color:var(--ink-3)}
+.rz2003-fx .lbl .go{display:inline-block;margin-top:.2rem;font-size:.74rem;font-weight:700;color:var(--rc);text-decoration:none}
+.rz2003-fx .lbl .go:hover{text-decoration:underline}
+.rz2003-fx figcaption{margin-top:.7rem;font-size:.74rem;line-height:1.55;color:var(--ink-3)}
+/* drawing */
+.rz2003-fx .ln,.rz2003-fx .fing,.rz2003-fx .bolt,.rz2003-fx .flame,.rz2003-fx .spark,.rz2003-fx .wires,.rz2003-fx .blade,.rz2003-fx .sheet,.rz2003-fx .stripes,.rz2003-fx .coil,.rz2003-fx .rodglow,.rz2003-fx .heat{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.rz2003-fx .ln{stroke:currentColor;stroke-width:2}
+.rz2003-fx .tn{fill:color-mix(in srgb,currentColor 9%,#fff);stroke:currentColor;stroke-width:2;stroke-linejoin:round}
+.rz2003-fx .bx{fill:#fff;stroke:currentColor;stroke-width:2}
+.rz2003-fx .frm{fill:none;stroke:#8A929D;stroke-width:6}
+.rz2003-fx .solid{stroke:color-mix(in srgb,currentColor 70%,#000);stroke-width:1.2}
+.rz2003-fx .solid,.rz2003-fx .dots,.rz2003-fx .flow,.rz2003-fx .fdrop,.rz2003-fx .pool{fill:currentColor}
+.rz2003-fx .op{fill:color-mix(in srgb,currentColor 55%,#fff)}
+.rz2003-fx .soft{fill:currentColor;fill-opacity:.22}
+.rz2003-fx .o-route{color:var(--rc);fill:var(--rc)}
+.rz2003-fx .elec rect{fill:var(--rc);opacity:.85}
+.rz2003-fx .fing{stroke:#fff;stroke-width:1;opacity:.7}
+.rz2003-fx .bolt{stroke:#E8B21E;stroke-width:2}
+.rz2003-fx .flame{stroke:#E8742E;stroke-width:2}
+.rz2003-fx .spark{stroke:#E8B21E;stroke-width:2}
+.rz2003-fx .wires{stroke:var(--ink-3);stroke-width:1.2}
+.rz2003-fx .blade{stroke:var(--ink-2);stroke-width:3}
+.rz2003-fx .sheet{stroke:var(--ink-3);stroke-width:2.4}
+.rz2003-fx .stripes{stroke:currentColor;stroke-width:22;opacity:.18}
+.rz2003-fx .coil{stroke:#E8742E;stroke-width:2.4}
+.rz2003-fx .rodglow{stroke:#E8742E;stroke-width:4}
+.rz2003-fx .heat{stroke:#E8742E;stroke-width:3}
+.rz2003-fx rect.glow,.rz2003-fx ellipse.glow{fill:currentColor}
+.rz2003-fx .plasma{fill:#9B7BD4;opacity:.5}
+.rz2003-fx .sun{fill:#E8B21E}
+.rz2003-fx .led{fill:#3FA66B}
+.rz2003-fx .blink{fill:#3FA66B}
+.rz2003-fx .pipe{fill:none;stroke:currentColor;stroke-opacity:.14;stroke-width:9;stroke-linecap:round}
+.rz2003-fx .fpipe{fill:none;stroke:currentColor;stroke-opacity:.25;stroke-width:3;stroke-dasharray:2 4}
+.rz2003-fx .feed text{font:600 10.5px var(--f-body);fill:var(--ink-2)}
+.rz2003-fx .drip{stroke-opacity:.5}
+/* material states */
+.rz2003-fx .o-ore{color:#A88A68}.rz2003-fx .o-melt{color:#E2603A}.rz2003-fx .o-hot{color:#EE9A5B}.rz2003-fx .o-gas{color:#7FA6CC}
+.rz2003-fx .o-liquid{color:#4E95C2}.rz2003-fx .o-si{color:#7D8794}.rz2003-fx .o-wafer{color:#55657C}.rz2003-fx .o-cell{color:#2F5687}
+.rz2003-fx .o-panel{color:#2F5687}.rz2003-fx .o-glass{color:#7DB8CF}.rz2003-fx .o-powder{color:#C2A877}.rz2003-fx .o-film{color:#9DB0C2}
+.rz2003-fx .o-solid{color:#8A929D}.rz2003-fx .o-power{color:#E0A82E}
+/* motion */
+.rz2003-fx .flow circle{animation:rz2003-fx-flow 3s linear infinite}
+.rz2003-fx .fdrop circle{animation:rz2003-fx-drop 1.2s linear infinite}
+.rz2003-fx .bub{fill:currentColor;fill-opacity:.55;animation:rz2003-fx-bub 2.2s ease-in infinite}
+.rz2003-fx .bub.big{fill-opacity:.9;animation-duration:1.6s}
+.rz2003-fx .drop{fill:currentColor;animation:rz2003-fx-fall 1.8s linear infinite}
+.rz2003-fx .glow{animation:rz2003-fx-glow 2s ease-in-out infinite}
+.rz2003-fx .glow.d1{animation-delay:-.7s}.rz2003-fx .glow.d2{animation-delay:-1.4s}
+.rz2003-fx .flick{animation:rz2003-fx-flick .5s steps(2,jump-none) infinite}
+.rz2003-fx .blink{animation:rz2003-fx-blink 1.6s steps(2,jump-none) infinite}
+.rz2003-fx .spin{transform-box:fill-box;transform-origin:center;animation:rz2003-fx-spin 2.4s linear infinite}
+.rz2003-fx .spin.rev{animation-direction:reverse}
+.rz2003-fx .twirl{transform-box:fill-box;transform-origin:center;animation:rz2003-fx-twirl .8s linear infinite}
+.rz2003-fx .dash{stroke-dasharray:6 6;animation:rz2003-fx-dash .8s linear infinite}
+.rz2003-fx .dash2{stroke-dasharray:6 10;animation:rz2003-fx-dash 1.2s linear infinite}
+.rz2003-fx .wave{stroke-dasharray:4 3;animation:rz2003-fx-dash .7s linear infinite}
+.rz2003-fx .press{animation:rz2003-fx-press 2s ease-in-out infinite}
+.rz2003-fx .sweep{animation:rz2003-fx-sweep 2.4s ease-in-out infinite alternate}
+.rz2003-fx .pull{animation:rz2003-fx-pull 6s ease-in-out infinite}
+.rz2003-fx .drip{animation:rz2003-fx-blink 1.2s steps(2,jump-none) infinite}
+.rz2003-fx.paused *,.rz2003-fx.paused *::before{animation-play-state:paused!important}
+@keyframes rz2003-fx-flow{from{transform:translateX(0)}to{transform:translateX(150px)}}
+@keyframes rz2003-fx-drop{from{transform:translateY(0);opacity:1}to{transform:translateY(18px);opacity:.2}}
+@keyframes rz2003-fx-bub{0%{transform:translateY(0);opacity:0}20%{opacity:1}100%{transform:translateY(-26px);opacity:0}}
+@keyframes rz2003-fx-fall{0%{transform:translateY(-14px);opacity:0}30%{opacity:1}100%{transform:translateY(22px);opacity:0}}
+@keyframes rz2003-fx-glow{0%,100%{opacity:.55}50%{opacity:1}}
+@keyframes rz2003-fx-flick{0%{opacity:1}50%{opacity:.25}}
+@keyframes rz2003-fx-blink{0%{opacity:1}50%{opacity:.25}}
+@keyframes rz2003-fx-spin{to{transform:rotate(360deg)}}
+@keyframes rz2003-fx-twirl{0%{transform:scaleX(1)}50%{transform:scaleX(-1)}100%{transform:scaleX(1)}}
+@keyframes rz2003-fx-dash{to{stroke-dashoffset:-12}}
+@keyframes rz2003-fx-press{0%,100%{transform:translateY(0)}50%{transform:translateY(8px)}}
+@keyframes rz2003-fx-sweep{from{transform:translateX(0)}to{transform:translateX(34px)}}
+@keyframes rz2003-fx-pull{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+@media (prefers-reduced-motion:reduce){.rz2003-fx *{animation-play-state:paused}}
 </style>
 <style>
 /* narrower screens */
@@ -1253,7 +1358,7 @@ function priceGlance(key){
 function subNav(key){
   const subs = cdSubs(key), pgs = Object.entries(PAGES).filter(([, pg]) => pg.node === key); if (!subs.length && !pgs.length) return "";
   return '<nav class="rz2003-subnav" aria-label="细分产业"><span>细分产业</span>' + subs.map((z, i) => '<button type="button" class="rz2003-chip" data-jump="cd-' + i + '">' + esc(z.n) + " <small>" + (arr(z.prices).length + arr(z.series).length) + "</small></button>").join("") +
-    (cdOf(key) && cdOf(key).proc ? '<button type="button" class="rz2003-chip" data-jump="cd-proc">工艺与材料</button>' : "") +
+    (cdOf(key) && (cdOf(key).proc || cdOf(key).flow) ? '<button type="button" class="rz2003-chip" data-jump="cd-proc">工艺与材料</button>' : "") +
     pgs.map(([k, pg]) => '<a class="rz2003-chip pg" href="#/p/' + k + '">' + esc(pg.n) + " →</a>").join("") + "</nav>";
 }
 function subSections(key, color){
@@ -1261,12 +1366,134 @@ function subSections(key, color){
     return '<section class="rz2003-cd" id="cd-' + i + '" style="--c:' + color + '" data-ryantey2003="sub"><div class="hd"><h2>' + esc(z.n) + "</h2><span>" + [ps.length && ps.length + " 个价格", ss.length && ss.length + " 组数据"].filter(Boolean).join(" · ") + "</span></div>" +
       (ps.length ? priceTable(ps) : "") + (ss.length ? '<div class="rz2003-scs">' + ss.map(seriesSvg).join("") + "</div>" : "") + "</section>"; }).join("");
 }
+/* ---------- process flows (ryantey2003): equipment icons on a lane, material dots flowing through the pipes ---------- */
+// one stage = 150 x 128 user units; icons sit on the ground line y=112, pipes run at y=82, feeds drop in from the top
+const FX_W = 150, FX_H = 128, FX_PY = 82, FX = {rate: 1};
+const fxBub = (x, y, n, cls) => Array.from({length: n}, (_, i) => '<circle class="' + (cls || "bub") + '" cx="' + (x + (i % 3) * 7 - 7) + '" cy="' + (y - (i % 2) * 6) + '" r="2.2" style="animation-delay:' + (-i * .55).toFixed(2) + 's"/>').join("");
+const FX_ICONS = {
+  heap: () => '<path class="tn" d="M22 112Q46 76 75 74Q104 76 128 112Z"/><g class="o-ore dots"><circle cx="52" cy="102" r="3"/><circle cx="66" cy="92" r="3"/><circle cx="84" cy="96" r="3"/><circle cx="98" cy="104" r="3"/><circle cx="76" cy="105" r="2.4"/><circle cx="92" cy="88" r="2.4"/></g><path class="ln drip" d="M75 52v12"/>',
+  chunk: () => '<g class="o-si solid"><path d="M38 112l5-20 18-6 9 15-4 11Z"/><path d="M64 112l8-17 20-6 12 14-4 9Z"/><path d="M84 95l12-18 16 6-2 16Z"/></g>',
+  rods: () => '<g class="o-si solid"><rect x="48" y="64" width="13" height="48" rx="3"/><rect x="68" y="56" width="13" height="56" rx="3"/><rect x="88" y="66" width="13" height="46" rx="3"/></g><path class="ln" d="M40 112h70"/>',
+  granule: () => '<g class="o-si dots">' + [[58,108],[66,108],[74,108],[82,108],[90,108],[62,101],[70,101],[78,101],[86,101],[66,94],[74,94],[82,94],[70,87],[78,87],[74,80]].map(([x, y]) => '<circle cx="' + x + '" cy="' + y + '" r="3.6"/>').join("") + "</g>",
+  wafer: () => '<g class="o-wafer solid">' + [0, 1, 2, 3].map(i => '<path d="M' + (46 + i * 4) + " " + (104 - i * 9) + 'l34-8 28 8-34 8Z"/>').join("") + "</g>",
+  pvcell: () => '<rect class="o-cell solid" x="50" y="62" width="50" height="50" rx="2"/><path class="fing" d="M50 75h50M50 87h50M50 99h50M63 62v50M75 62v50M87 62v50"/>',
+  panel: () => '<path class="o-panel solid" d="M30 98l18-40h72l-18 40Z"/><path class="fing" d="M36 85h72M42 72h72M54 58l-18 40M72 58l-18 40M90 58l-18 40"/><path class="ln" d="M66 98l-6 14M96 98l6 14M50 112h60"/>',
+  glass: () => '<path class="o-glass solid op" d="M34 106l20-46h64l-20 46Z"/><path class="ln" d="M60 72l-8 18M74 72l-5 12"/><path class="ln" d="M30 112h90"/>',
+  roll: () => '<circle class="tn" cx="66" cy="88" r="24"/><circle class="ln" cx="66" cy="88" r="15"/><circle class="ln" cx="66" cy="88" r="6"/><path class="ln" d="M66 112h50"/><path class="ln spin" d="M66 82v12M60 88h12"/>',
+  drum: () => '<path class="tn" d="M54 58h42v54H54Z"/><ellipse class="tn" cx="75" cy="58" rx="21" ry="6"/><path class="ln" d="M54 76h42M54 96h42"/>',
+  bag: () => '<path class="tn" d="M50 68h50l4 44H46Z"/><path class="ln" d="M56 68q0-12 8-12M94 68q0-12-8-12"/><g class="o-powder dots"><circle cx="65" cy="96" r="2.6"/><circle cx="76" cy="90" r="2.6"/><circle cx="86" cy="98" r="2.6"/></g>',
+  cell: () => '<rect class="o-cell solid op" x="51" y="60" width="48" height="52" rx="4"/><rect class="bx" x="57" y="54" width="9" height="6" rx="1"/><rect class="bx" x="84" y="54" width="9" height="6" rx="1"/><circle class="ln" cx="75" cy="57" r="2"/><path class="fing" d="M58 74h34"/>',
+  container: () => '<rect class="tn" x="24" y="70" width="102" height="42" rx="2"/><path class="ln" d="M36 72v38M48 72v38M60 72v38M72 72v38M84 72v38"/><circle class="ln" cx="108" cy="84" r="7"/><path class="ln spin" d="M108 79v10M103 84h10"/><g class="blink"><circle cx="100" cy="102" r="2"/><circle cx="108" cy="102" r="2"/><circle cx="116" cy="102" r="2"/></g>',
+  inverter: () => '<rect class="bx" x="46" y="58" width="58" height="54" rx="4"/><path class="ln wave" d="M54 86q6-14 12 0t12 0 12 0 6-6"/><path class="ln" d="M54 70h10M86 70h10"/>',
+  grid: () => '<path class="ln" d="M75 44l-18 68M75 44l18 68M62 70h26M58 86h34M54 100h42M50 60h50M60 70l28 16M90 70l-28 16"/><path class="ln wave" d="M20 60q15 8 30 0M100 60q15 8 30 0"/>',
+  chips: () => '<rect class="tn" x="56" y="70" width="38" height="38" rx="3"/>' + [0, 1, 2, 3].map(i => '<path class="ln" d="M' + (62 + i * 9) + " 70v-7M" + (62 + i * 9) + ' 108v7"/>').join("") + '<rect class="ln" x="66" y="80" width="18" height="18"/>',
+  arc: () => '<path class="tn" d="M34 74h82v22q0 16-16 16H50q-16 0-16-16Z"/><rect class="o-melt pool glow" x="42" y="92" width="66" height="12" rx="5"/><g class="o-route elec"><rect x="54" y="30" width="9" height="56"/><rect x="71" y="26" width="9" height="60"/><rect x="88" y="30" width="9" height="56"/></g><path class="ln" d="M30 70h90"/><path class="bolt flick" d="M58 88l-3 6h5l-3 6M75 88l-3 6h5l-3 6M92 88l-3 6h5l-3 6"/><path class="ln" d="M112 104l10 8"/>',
+  melt: () => '<path class="tn" d="M26 112V82q49-30 98 0v30Z"/><rect class="o-melt glow" x="34" y="96" width="82" height="10" rx="4"/><path class="flame flick" d="M48 92q4-10 0-16q8 6 4 16M72 92q4-12 0-18q9 7 4 18M96 92q4-10 0-16q8 6 4 16"/>',
+  ladle: () => '<path class="ln" d="M75 34v12M58 46h34M58 46l-8 24M92 46l8 24"/><path class="tn" d="M46 70h58l-6 40H52Z"/><ellipse class="o-melt glow" cx="75" cy="72" rx="27" ry="4"/><path class="ln" d="M104 72l10 6"/>',
+  crusher: () => '<path class="tn" d="M44 50h62l-14 30H58Z"/><path class="ln press" d="M58 80l8 18M92 80l-8 18"/><g class="o-si solid"><path d="M62 104l6-6 8 4-2 8Z"/><path d="M78 106l6-7 7 5-3 6Z"/></g><path class="ln" d="M52 112h46"/>',
+  reactor: () => '<rect class="tn" x="54" y="38" width="42" height="74" rx="18"/><rect class="o-route soft" x="60" y="70" width="30" height="34" rx="10"/>' + fxBub(75, 98, 6) + '<path class="ln" d="M96 56h14M40 92h14"/>',
+  column: () => '<rect class="tn" x="64" y="28" width="22" height="84" rx="9"/><path class="ln" d="M64 44h22M64 56h22M64 68h22M64 80h22M64 92h22M86 34h14v18M50 100h14"/>' + fxBub(75, 104, 3),
+  bell: () => '<path class="tn" d="M38 112V66q0-30 37-30t37 30v46Z"/><path class="rodglow glow" d="M54 108V62h8v46M71 108V56h8v52M88 108V62h8v46"/><path class="ln" d="M30 112h90"/>',
+  fbr: () => '<rect class="tn" x="58" y="30" width="34" height="82" rx="8"/><path class="ln" d="M52 60h6M52 72h6M52 84h6M92 60h6M92 72h6M92 84h6"/>' + fxBub(75, 100, 9, "bub o-si big"),
+  puller: () => '<rect class="tn" x="44" y="80" width="62" height="32" rx="6"/><rect class="tn" x="64" y="26" width="22" height="56" rx="3"/><rect class="o-si solid pull" x="69" y="54" width="12" height="34" rx="5"/><rect class="o-melt glow" x="52" y="98" width="46" height="8" rx="4"/><path class="ln" d="M75 26v28"/>',
+  bandsaw: () => '<rect class="o-si solid" x="44" y="76" width="62" height="36" rx="3"/><path class="blade sweep" d="M60 62v54"/>',
+  wiresaw: () => '<circle class="ln spin" cx="40" cy="72" r="12"/><circle class="ln spin" cx="110" cy="72" r="12"/><path class="wires dash" d="M40 60h70M40 66h70M40 72h70M40 78h70M40 84h70"/><rect class="o-si solid op" x="58" y="88" width="34" height="22" rx="2"/>',
+  bath: () => '<path class="tn" d="M34 78h82v34H34Z"/><rect class="o-liquid soft" x="36" y="88" width="78" height="22"/><rect class="ln press" x="62" y="62" width="26" height="34" rx="2"/>' + fxBub(75, 104, 4),
+  tube: () => '<rect class="tn" x="24" y="64" width="102" height="30" rx="15"/><path class="coil glow" d="M38 62v34M50 62v34M62 62v34M74 62v34M86 62v34M98 62v34M110 62v34"/><path class="ln" d="M56 76v6M66 76v6M76 76v6M86 76v6M96 76v6"/><path class="ln" d="M40 112v-16M110 112v-16"/>',
+  tunnel: () => '<rect class="tn" x="20" y="64" width="110" height="34" rx="4"/><rect class="o-hot glow" x="30" y="70" width="26" height="10" rx="3"/><rect class="o-hot glow d1" x="62" y="70" width="26" height="10" rx="3"/><rect class="o-hot glow d2" x="94" y="70" width="26" height="10" rx="3"/>' + [32, 50, 68, 86, 104, 122].map(x => '<circle class="ln spin" cx="' + x + '" cy="106" r="5"/>').join(""),
+  chamber: () => '<rect class="tn" x="40" y="50" width="70" height="56" rx="6"/><rect class="plasma glow" x="52" y="62" width="46" height="18" rx="9"/><circle class="ln" cx="75" cy="92" r="6"/><path class="ln" d="M110 92h12v20"/>',
+  print: () => '<path class="ln" d="M30 112h90"/><rect class="o-wafer solid" x="52" y="92" width="46" height="8"/><rect class="tn" x="40" y="80" width="70" height="8"/><path class="blade sweep" d="M58 60v22"/><path class="ln" d="M40 60h70"/>',
+  rack: () => '<rect class="tn" x="48" y="36" width="54" height="76" rx="3"/>' + [0, 1, 2, 3, 4].map(r => [0, 1, 2].map(c => '<circle class="led blink" style="animation-delay:' + (-(r * 3 + c) * .23).toFixed(2) + 's" cx="' + (62 + c * 13) + '" cy="' + (48 + r * 13) + '" r="2.6"/>').join("")).join(""),
+  weld: () => '<path class="ln" d="M24 104h102"/><g class="o-cell solid"><rect x="30" y="86" width="24" height="18"/><rect x="62" y="86" width="24" height="18"/><rect x="94" y="86" width="24" height="18"/></g><path class="ln" d="M30 92h88"/><path class="ln" d="M75 40v30"/><path class="spark flick" d="M75 74l-6-6M75 74l6-6M75 74v-8M75 74l-8 2M75 74l8 2"/>',
+  stack: () => '<rect class="o-glass solid op" x="38" y="96" width="74" height="7"/><rect class="o-film solid" x="42" y="88" width="74" height="5"/><rect class="o-cell solid" x="46" y="78" width="74" height="7"/><rect class="o-film solid" x="50" y="70" width="74" height="5"/><rect class="o-glass solid op" x="54" y="60" width="74" height="7"/><path class="ln" d="M30 112h96"/>',
+  press: () => '<rect class="tn" x="36" y="92" width="78" height="20" rx="2"/><rect class="o-route solid press" x="40" y="62" width="70" height="12" rx="2"/><path class="ln" d="M75 34v28"/><path class="heat glow" d="M46 88h58"/>',
+  kiln: () => '<g transform="rotate(-10 75 82)"><rect class="tn" x="18" y="70" width="114" height="26" rx="13"/><path class="stripes dash2" d="M26 83h98"/><path class="ln" d="M44 70v26M106 70v26"/></g><path class="flame flick" d="M128 70q6-6 4-12q6 6 2 12"/><circle class="ln" cx="50" cy="108" r="4"/><circle class="ln" cx="102" cy="100" r="4"/>',
+  mixer: () => '<rect class="bx" x="66" y="30" width="18" height="14" rx="2"/><path class="ln" d="M75 44v48"/><path class="tn" d="M46 56h58v44q0 12-12 12H58q-12 0-12-12Z"/><rect class="o-route soft" x="50" y="76" width="50" height="32" rx="8"/><path class="ln twirl" d="M60 90h30"/><path class="ln" d="M75 44v50"/>',
+  dryer: () => '<path class="tn" d="M52 34h46v46l-23 26-23-26Z"/>' + fxBub(75, 72, 6, "drop o-powder") + '<path class="ln" d="M75 106v6M60 30h30"/>',
+  rolls: () => '<circle class="tn" cx="75" cy="64" r="16"/><circle class="tn" cx="75" cy="98" r="16"/><path class="ln spin" d="M75 54v20M65 64h20"/><path class="ln spin rev" d="M75 88v20M65 98h20"/><path class="sheet dash" d="M24 81h102"/>',
+  coater: () => '<circle class="tn" cx="34" cy="92" r="12"/><path class="ln spin" d="M34 86v12M28 92h12"/><rect class="tn" x="62" y="70" width="44" height="28" rx="3"/><rect class="o-hot glow" x="66" y="74" width="36" height="6" rx="2"/><path class="sheet dash" d="M34 80h90"/><circle class="tn" cx="124" cy="92" r="10"/>',
+  winder: () => '<path class="ln spin" d="M75 82m-4 0a4 4 0 1 1 8 0a8 8 0 1 1-16 0a12 12 0 1 1 24 0a16 16 0 1 1-32 0a20 20 0 1 1 40 0"/><path class="sheet dash" d="M20 62h55"/><path class="ln" d="M20 102h40"/>',
+  frame: () => '<rect class="frm" x="40" y="58" width="70" height="52" rx="2"/><rect class="ln" x="47" y="65" width="56" height="38"/><rect class="bx" x="96" y="96" width="14" height="10" rx="2"/>',
+  pond: () => '<circle class="sun glow" cx="108" cy="46" r="9"/><path class="tn" d="M18 112l8-18h44l8 18Z"/><path class="tn" d="M74 112l8-18h44l8 18Z"/><path class="o-liquid soft" d="M27 108l4-10h34l4 10Z"/><path class="o-liquid soft" d="M83 108l4-10h34l4 10Z"/>'
+};
+window.RZ2003_FX_ICONS = Object.keys(FX_ICONS);  // read by tests/test_site_ryantey2003.py
+const fxState = o => "o-" + (o || "solid");
+function fxTarget(to){
+  if (!to) return "";
+  const [node, sub] = String(to).split("|"), i = sub ? cdSubs(node).findIndex(z => z.n === sub) : -1;
+  return "#/n/" + node + (i >= 0 ? "/" + i : "");
+}
+function fxLane(r, ri, color){
+  const st = arr(r.st), n = st.length; if (!n) return "";
+  let pipes = "", icons = "";
+  st.forEach((s, i) => {
+    const x = i * FX_W;
+    if (i < n - 1) {
+      pipes += '<path class="pipe" d="M' + (x + 75) + " " + FX_PY + "h" + FX_W + '"/><g class="' + fxState(s.o) + ' flow">' +
+        [0, 1, 2, 3, 4].map(k => '<circle cx="' + (x + 75) + '" cy="' + FX_PY + '" r="3.4" style="animation-delay:' + (-k * .6).toFixed(1) + 's"/>').join("") + "</g>";
+    }
+    if (s.f) icons += '<g transform="translate(' + x + ' 0)" class="feed"><text x="75" y="9" text-anchor="middle">+ ' + esc(s.f) + '</text><path class="fpipe" d="M75 14v18"/><g class="' + fxState(st[Math.max(0, i - 1)].o) + ' fdrop"><circle cx="75" cy="14" r="2.4"/><circle cx="75" cy="14" r="2.4" style="animation-delay:-.6s"/></g></g>';
+    icons += '<g transform="translate(' + x + ' 0)" class="ico" data-k="' + esc(s.k) + '">' + (FX_ICONS[s.k] || FX_ICONS.drum)() + "</g>";
+  });
+  const labels = st.map(s => { const href = fxTarget(s.to);
+    return "<div><b>" + esc(s.n) + "</b>" + (s.a ? '<small class="a">' + esc(s.a) + "</small>" : "") + (s.b ? '<small class="b">' + esc(s.b) + "</small>" : "") +
+      (s.l && href ? '<a class="go" href="' + href + '">' + esc(s.l) + "</a>" : "") + "</div>"; }).join("");
+  return '<div class="fx-lane" data-lane="' + ri + '" style="--rc:' + color + ";--n:" + n + '"' + (ri ? " hidden" : "") + ">" +
+    (r.cap ? '<p class="cap">' + esc(r.cap) + "</p>" : "") +
+    '<svg viewBox="0 0 ' + n * FX_W + " " + FX_H + '" role="img" aria-label="' + esc(r.n + "：" + st.map(s => s.n).join(" → ")) + '">' + pipes + icons + "</svg>" +
+    '<div class="lbl">' + labels + "</div></div>";
+}
+const FX_ROUTE_COLORS = ["", "#B7791F", "#2F7D6B", "#7A4FA0", "#5E6C80"];
+function flowHtml(key, color){
+  const d = cdOf(key), fl = d && d.flow, rs = fl ? arr(fl.routes) : []; if (!rs.length) return "";
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  return '<figure class="rz2003-fx' + (still ? " paused" : "") + '" data-ryantey2003="flow" style="--c:' + color + '">' +
+    '<div class="fx-hd"><div><b>工艺流程</b><small>' + rs.map(r => esc(r.n)).join(" vs ") + "</small></div>" +
+    '<div class="fx-ctl"><small class="fx-hint">左右滑动看全部工序 →</small><button type="button" class="rz2003-btn" data-fx="play" aria-pressed="' + still + '">' + (still ? "播放" : "暂停") + "</button>" +
+    '<span class="rates" role="group" aria-label="速度">' + [.5, 1, 2].map(v => '<button type="button" data-fx="rate" data-r="' + v + '" aria-pressed="' + (FX.rate === v) + '">' + v + "×</button>").join("") + "</span>" +
+    '<button type="button" class="rz2003-btn" data-fx="full">全屏看</button></div></div>' +
+    (rs.length > 1 ? '<div class="fx-tabs" role="tablist">' + rs.map((r, i) => '<button type="button" role="tab" data-fx="route" data-i="' + i + '" aria-selected="' + !i + '" style="--rc:' + (FX_ROUTE_COLORS[i] || color) + '">' + esc(r.n) + "</button>").join("") + "</div>" : "") +
+    '<div class="fx-scroll">' + rs.map((r, i) => fxLane(r, i, FX_ROUTE_COLORS[i] || color)).join("") + "</div>" +
+    (S.cd && S.cd.flow_note ? "<figcaption>" + esc(S.cd.flow_note) + "</figcaption>" : "") + "</figure>";
+}
+// after a render or tab switch: apply the chosen speed, and say so when the visible lane is wider than the box
+const fxRate = fig => requestAnimationFrame(() => {
+  try { fig.getAnimations({subtree: true}).forEach(a => { a.playbackRate = FX.rate; }); } catch (e) {}
+  const sc = fig.querySelector(".fx-scroll"); if (!sc) return;
+  sc.scrollLeft = 0; fxMore(sc);
+  if (!sc.dataset.fxScroll) {
+    sc.dataset.fxScroll = "1";
+    sc.addEventListener("scroll", () => fxMore(sc), {passive: true});
+    if (window.ResizeObserver) new ResizeObserver(() => fxMore(sc)).observe(sc);
+  }
+});
+function fxMore(sc){
+  const more = sc.scrollWidth > sc.clientWidth + 4, fig = sc.closest(".rz2003-fx");
+  sc.classList.toggle("more", more); sc.classList.toggle("end", more && sc.scrollLeft + sc.clientWidth >= sc.scrollWidth - 4);
+  if (fig) fig.classList.toggle("has-more", more);
+}
+document.addEventListener("click", ev => {
+  const b = ev.target.closest(".rz2003-fx [data-fx]"); if (!b) return;
+  const fig = b.closest(".rz2003-fx"), act = b.dataset.fx;
+  if (act === "route") {
+    fig.querySelectorAll('[data-fx="route"]').forEach(t => t.setAttribute("aria-selected", String(t === b)));
+    fig.querySelectorAll(".fx-lane").forEach(l => { l.hidden = l.dataset.lane !== b.dataset.i; });
+    fxRate(fig);
+  } else if (act === "play") {
+    const p = fig.classList.toggle("paused"); b.textContent = p ? "播放" : "暂停"; b.setAttribute("aria-pressed", String(p));
+  } else if (act === "rate") {
+    FX.rate = +b.dataset.r; fig.querySelectorAll('[data-fx="rate"]').forEach(t => t.setAttribute("aria-pressed", String(t === b))); fxRate(fig);
+  } else if (act === "full") {
+    if (document.fullscreenElement) document.exitFullscreen(); else if (fig.requestFullscreen) fig.requestFullscreen().catch(() => {});
+  }
+});
 function procHtml(key, color){
-  const d = cdOf(key), pr = d && d.proc; if (!pr) return "";
+  const d = cdOf(key), fl = flowHtml(key, color), pr = (d && d.proc) || (fl ? {} : null); if (!pr) return "";
   const sup = a => arr(a).length ? '<small class="sup">代表企业：' + arr(a).map(esc).join("、") + "</small>" : "";
   let h = '<section class="rz2003-proc" id="cd-proc" style="--c:' + color + '" data-ryantey2003="process"><div class="kh"><h2>工艺与材料</h2>' + (pr.src ? "<span>来源：" + esc(pr.src) + "</span>" : "") + "</div>";
-  if (pr.in || pr.out) h += '<div class="rz2003-io"><span>' + esc(pr.in || "") + '</span><i aria-hidden="true">→</i><b>' + esc(pr.out || "") + "</b></div>";
-  if (arr(pr.steps).length) h += '<ol class="rz2003-steps">' + pr.steps.map(t => "<li>" + esc(t) + "</li>").join("") + "</ol>";
+  h += fl;
+  if (!fl && (pr.in || pr.out)) h += '<div class="rz2003-io"><span>' + esc(pr.in || "") + '</span><i aria-hidden="true">→</i><b>' + esc(pr.out || "") + "</b></div>";
+  if (!fl && arr(pr.steps).length) h += '<ol class="rz2003-steps">' + pr.steps.map(t => "<li>" + esc(t) + "</li>").join("") + "</ol>";
   if (arr(pr.levels).length) h += '<ol class="rz2003-steps lv">' + pr.levels.map(l => "<li><b>" + esc(l.v) + "</b>" + esc(l.n) + (l.m ? "<small>" + esc(l.m) + "</small>" : "") + "</li>").join("") + "</ol>";
   if (arr(pr.kpis).length) h += '<div class="rz2003-pk">' + pr.kpis.map(k => "<div><b>" + esc(k[0]) + "</b><small>" + esc(k[1]) + "</small><span>" + esc(k[2]) + "</span></div>").join("") + "</div>";
   if (pr.desc) h += '<p class="rz2003-pdesc">' + esc(pr.desc) + "</p>";
@@ -1454,6 +1681,7 @@ function route(){
   menu(false);
   if (page === "p") showPage(arg);
   if (subJump != null) { const t = $("cd-" + subJump); if (t) requestAnimationFrame(() => t.scrollIntoView({block: "start"})); }
+  $("view").querySelectorAll(".rz2003-fx").forEach(fxRate);
 }
 const NAV_OPEN_KEY = "rz2003-nav-open";
 function openFold(k, on, save){
