@@ -94,7 +94,8 @@ def make_data(folder, page=False):
     with open(os.path.join(folder, "data", "library_" + RT2003 + ".enc"), "w") as f:
         json.dump(box, f)
     if page:
-        for name, body in (("storage-teardown", PAGE_HTML), ("chain-knowledge", json.dumps(KNOW, ensure_ascii=False)), ("fin-pv", json.dumps(FIN, ensure_ascii=False)),
+        for name, body in (("storage-teardown", PAGE_HTML), ("pv2027", PAGE_HTML.replace("拆解台测试页", "光伏2027测试页")),
+                           ("chain-knowledge", json.dumps(KNOW, ensure_ascii=False)), ("fin-pv", json.dumps(FIN, ensure_ascii=False)),
                            ("chain-data", json.dumps(CD, ensure_ascii=False))):
             piv = os.urandom(12)
             with open(os.path.join(folder, "data", "page_" + name + "_" + RT2003 + ".enc"), "w") as f:
@@ -279,7 +280,7 @@ class SiteTest(unittest.TestCase):
         self.assertTrue(p.is_visible('#nav a[href="#/n/pv:cell"]'))
         self.assertEqual(p.get_attribute('#nav a[aria-current="page"]', "href"), "#/n/pv:cell")
         self.assertIn("in", p.get_attribute('#nav .rz2003-chain[data-chain="pv"]', "class"))
-        self.assertEqual(p.locator('#nav .rz2003-chain[data-chain="pv"] .kids a.kid:not(.sub)').count(), 10)
+        self.assertEqual(p.locator('#nav .rz2003-chain[data-chain="pv"] .kids a.kid:not(.sub):not(.pg)').count(), 10)  # ten segments (plus the whole-chain page line)
         nav = p.inner_text("#nav")
         self.assertTrue(nav.find("储能产业链") < nav.find("财报分析") < nav.find("资料类型") < nav.find("未归入环节"), nav)  # 财报 after the chains, 未归入 at the bottom
         p.goto(self.srv.url + "#/n/pv:aux/1"); p.wait_for_timeout(600)  # a segment opens to its sub-industries; a sub link jumps to its section
@@ -353,6 +354,28 @@ class SiteTest(unittest.TestCase):
         w.close()
         p.goto(self.srv.url + "#/c/ess"); p.wait_for_timeout(400)
         self.assertEqual(p.locator('.rz2003-pagecard[href="#/p/storage-teardown"]').count(), 1)
+        self.assertEqual(p.errors, [])
+
+    def test_whole_chain_page(self):
+        p = self.page(); p.goto(self.srv.url)
+        self.unlock(p)
+        link = '#nav a.kid.pg[href="#/p/pv2027"]'
+        self.assertEqual(p.locator(link).count(), 1)  # first line in the 光伏产业链 fold
+        p.click('#nav [data-tog="pv"]'); p.wait_for_timeout(150)
+        first = p.locator('#nav [data-fold="pv"] > .kids > *').first
+        self.assertEqual(first.get_attribute("href"), "#/p/pv2027")
+        p.click(link); p.wait_for_timeout(800)
+        self.assertEqual(p.get_attribute('#nav a[aria-current="page"]', "href"), "#/p/pv2027")
+        self.assertEqual(p.locator("#crumb a, #crumb span").all_inner_texts(), ["首页", "光伏产业链", "光伏2027环节×区域全景"])
+        self.assertNotIn("allow-same-origin", p.get_attribute("#pageFrame iframe", "sandbox"))
+        self.assertEqual(p.frame_locator("#pageFrame iframe").locator("#m").inner_text(), "光伏2027测试页 ok")
+        p.goto(self.srv.url + "#/"); p.wait_for_timeout(200); p.click('#nav [data-tog="pv"]'); p.wait_for_timeout(100)  # fold it
+        p.goto(self.srv.url + "#/p/pv2027"); p.wait_for_timeout(600)
+        self.assertEqual(p.get_attribute('#nav [data-tog="pv"]', "aria-expanded"), "true")  # opening the page opens its chain
+        p.goto(self.srv.url + "#/c/pv"); p.wait_for_timeout(400)
+        self.assertEqual(p.locator('.rz2003-pagecard[href="#/p/pv2027"]').count(), 1)
+        p.goto(self.srv.url + "#/n/pv:install"); p.wait_for_timeout(400)
+        self.assertEqual(p.locator('.rz2003-pagecard[href="#/p/pv2027"]').count(), 0)  # not tied to one segment
         self.assertEqual(p.errors, [])
 
     def test_chain_knowledge(self):
