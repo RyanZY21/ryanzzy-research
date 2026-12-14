@@ -323,6 +323,29 @@ class SiteTest(unittest.TestCase):
         self.assertIsNone(p.evaluate("localStorage.getItem('rz2003-ai-key')"))
         self.assertEqual(p.errors, [])
 
+    def test_light_and_dark(self):
+        ctx = self.browser.new_context(viewport={"width": 1440, "height": 900}, color_scheme="dark")
+        p = ctx.new_page(); p.errors = []; p.on("pageerror", lambda e: p.errors.append(str(e)))
+        lum = lambda sel: p.evaluate("s => { const m = getComputedStyle(document.querySelector(s)).backgroundColor.match(/\\d+/g).map(Number); return (0.2126 * m[0] + 0.7152 * m[1] + 0.0722 * m[2]) / 255; }", sel)
+        p.goto(self.srv.url)
+        self.assertLess(lum(".rz2003-lock"), .2)  # the system says dark: dark before unlocking too
+        self.unlock(p)
+        self.assertIsNone(p.evaluate("document.documentElement.dataset.theme || null"))
+        self.assertLess(lum("body"), .2); self.assertLess(lum("#tick"), .2); self.assertLess(lum(".rz2003-mapbox"), .2)
+        self.assertEqual(p.get_attribute("#themeBtn", "aria-pressed"), "true")
+        p.click("#themeBtn"); p.wait_for_timeout(100)
+        self.assertEqual(p.evaluate("document.documentElement.dataset.theme"), "light")
+        self.assertGreater(lum("body"), .9); self.assertGreater(lum("#tick"), .9); self.assertGreater(lum(".rz2003-mapbox"), .9)  # white tape in light mode
+        self.assertEqual(p.get_attribute("#themeBtn", "aria-pressed"), "false")
+        p.reload(); p.wait_for_timeout(300)
+        self.assertEqual(p.evaluate("document.documentElement.dataset.theme"), "light")  # remembered, applied before unlocking
+        self.assertGreater(lum(".rz2003-lock"), .9)
+        self.unlock(p); p.click("#themeBtn"); p.wait_for_timeout(100)
+        self.assertEqual(p.evaluate("localStorage.getItem('rz2003-theme')"), "dark")
+        self.assertEqual(p.evaluate("getComputedStyle(document.querySelector('#side .rz2003-tile .li')).backgroundColor"), "rgb(30, 95, 179)")  # the badge keeps its colours
+        self.assertEqual(p.errors, [])
+        ctx.close()
+
     def test_price_ticker(self):
         p = self.page(); p.goto(self.srv.url)
         self.assertFalse(p.is_visible("#tick"))  # nothing before unlocking

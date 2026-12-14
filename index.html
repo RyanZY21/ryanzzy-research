@@ -6,6 +6,7 @@
 <meta name="robots" content="noindex,nofollow,noarchive">
 <meta name="generator" content="ryantey2003-research-site">
 <title>Ryanzzy 光储·硅/锂研究</title>
+<script>/* ryantey2003 · saved light / dark choice, applied before the first paint */try{var t=localStorage.getItem("rz2003-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@500;600&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@600;700;900&display=swap">
@@ -14,19 +15,27 @@
    A password-locked reading room for the research library. Everything readable lives in an
    AES-GCM encrypted file; this page only decrypts it in the reader's own browser.
    Layout: left directory + top bar + home panel (hero, world map, headline numbers, value-chain flow). */
-:root{color-scheme:light;
-  --bg:#F6F7F9;--surface:#FFFFFF;--surface-2:#ECEEF1;--line:#DCE0E5;--grid:#E8EBEE;
-  --ink:#1D2127;--ink-2:#4A5260;--ink-3:#6D7786;
-  --accent:#A8302C;--accent-ink:#8F2724;--accent-soft:#F7E9E8;--mark:#D4000F;
-  --blue:#1E5FB3;--blue-soft:#E7EEF8;--amber:#B7791F;--amber-soft:#FBF1E1;
-  --up:#A8302C;--down:#1F7A4D;--warn:#7E5300;--warn-soft:#FFF4D9;--warn-line:#E8C67A;
-  /* ryantey2003 · map ramp: one red hue, light → dark, checked for monotone lightness and contrast */
-  --m1:#E6A39B;--m2:#D57B72;--m3:#C1544C;--m4:#9E342E;--m5:#6F1712;--m0:#E3E6EA;--mr:#F6E8E6;--mr-line:#E3BDB8;
+:root{color-scheme:light dark;
+  /* ryantey2003 · light / dark: every colour is a pair; html[data-theme] (the ☀/☾ button, saved as rz2003-theme) forces one, otherwise the system decides */
+  --bg:light-dark(#F6F7F9,#111317);--surface:light-dark(#FFFFFF,#181B20);--surface-2:light-dark(#ECEEF1,#20242B);--line:light-dark(#DCE0E5,#2D323B);--grid:light-dark(#E8EBEE,#252A31);
+  --line-2:light-dark(#C9CED5,#3B424D);--cur:light-dark(#E8EAED,#262B33);--hover:light-dark(#FAFBFC,#1D2127);--hover-a:light-dark(rgba(29,33,39,.06),rgba(255,255,255,.07));
+  --ink:light-dark(#1D2127,#E7E9EC);--ink-2:light-dark(#4A5260,#B4BBC5);--ink-3:light-dark(#6D7786,#8C95A3);--ink-4:light-dark(#B5BCC6,#4A515C);
+  --accent:light-dark(#A8302C,#E3685F);--accent-ink:light-dark(#8F2724,#F08A82);--accent-soft:light-dark(#F7E9E8,#3A2120);--mark:light-dark(#D4000F,#FF5A63);
+  --blue:light-dark(#1E5FB3,#7CA8EC);--blue-soft:light-dark(#E7EEF8,#1B2738);--amber:light-dark(#B7791F,#E0A84A);--amber-soft:light-dark(#FBF1E1,#33281A);
+  --up:light-dark(#A8302C,#F08A82);--down:light-dark(#1F7A4D,#6CCB98);--warn:light-dark(#7E5300,#E6BC5C);--warn-soft:light-dark(#FFF4D9,#2E2610);--warn-line:light-dark(#E8C67A,#6B5520);
+  --pv:light-dark(#A8302C,#E3685F);--ess:light-dark(#1E5FB3,#7CA8EC);--t-note:light-dark(#2C2C2C,#C9CED6);
+  /* map ramp: one red hue, more entries = further from the background (light: light → dark; dark: dark → bright) */
+  --m1:light-dark(#E6A39B,#4A2724);--m2:light-dark(#D57B72,#7A332D);--m3:light-dark(#C1544C,#A9463F);--m4:light-dark(#9E342E,#D2665C);--m5:light-dark(#6F1712,#F09A90);
+  --m0:light-dark(#E3E6EA,#2A2F37);--mr:light-dark(#F6E8E6,#2E1F1E);--mr-line:light-dark(#E3BDB8,#5A3531);
+  /* price tape: a white one and a black one */
+  --tk-bg:light-dark(#FFFFFF,#15181D);--tk-line:light-dark(#DCE0E5,#000);--tk-sep:light-dark(rgba(29,33,39,.08),rgba(255,255,255,.07));--tk-name:light-dark(#4A5260,#AEB5C0);
+  --tk-v:light-dark(#1D2127,#FFFFFF);--tk-u:light-dark(#8A929D,#7E8794);--tk-up:light-dark(#C8352C,#FF6B5E);--tk-dn:light-dark(#1F7A4D,#3FC27D);
   --f-body:"MiSans","Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
   --f-num:"IBM Plex Sans Condensed","MiSans","Noto Sans SC",system-ui,sans-serif;
   --f-serif:"Noto Serif SC","Noto Serif CJK SC","Source Han Serif SC","Songti SC","STSong",serif;
   --rz2003-max:140rem;--rz2003-pad:clamp(16px,2.2vw,40px);--rz2003-gut:clamp(1rem,3vw,3.6rem);--rz2003-side:clamp(240px,17rem,300px);
   font-size:clamp(13px,min(0.5vw + 8.6px,1.65vh + 1.5px),24px)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth}
 body{margin:0;background:var(--surface);color:var(--ink);font:1rem/1.65 var(--f-body);-webkit-font-smoothing:antialiased}
@@ -47,8 +56,8 @@ a{color:var(--blue)}
 .rz2003-wm small{font-size:.78em;letter-spacing:.05em}
 .rz2003-tile{display:flex;flex:none;gap:.06em;margin-top:-.24em;font-size:.4em}
 .rz2003-tile > span{width:1.95em;height:2.05em;border-radius:.26em;display:flex;align-items:center;justify-content:center;font:700 1em/1 var(--f-body);letter-spacing:-.01em;color:#fff}
-.rz2003-tile > .si{background:var(--accent)}
-.rz2003-tile > .li{background:var(--blue)}
+.rz2003-tile > .si{background:#A8302C}  /* the badge keeps its own red and blue in both themes */
+.rz2003-tile > .li{background:#1E5FB3}
 .rz2003-slogan{font:400 .5em/1.3 var(--f-serif);letter-spacing:.16em;color:var(--ink-2)}
 .rz2003-foot-acts{display:flex;gap:.4rem}
 </style>
@@ -83,9 +92,9 @@ a{color:var(--blue)}
 .rz2003-lock .lbl{display:block;margin:0 0 .5rem;font-size:.9rem;font-weight:500;color:var(--ink-2)}
 .rz2003-field{position:relative}
 .rz2003-field input{width:100%;height:3.3rem;padding:0 4.9rem 0 2.95rem;border:1px solid var(--line);border-radius:10px;background:var(--bg);font-size:1.08rem;letter-spacing:.04em;transition:border-color .15s,box-shadow .15s,background .15s}
-.rz2003-field input:hover{border-color:#C5CBD3}
-.rz2003-field input:focus{outline:none;border-color:var(--accent);background:#fff;box-shadow:0 0 0 4px var(--accent-soft)}
-.rz2003-field[data-bad] input{border-color:var(--accent);background:#fff}
+.rz2003-field input:hover{border-color:var(--line-2)}
+.rz2003-field input:focus{outline:none;border-color:var(--accent);background:var(--surface);box-shadow:0 0 0 4px var(--accent-soft)}
+.rz2003-field[data-bad] input{border-color:var(--accent);background:var(--surface)}
 .rz2003-field > svg{position:absolute;left:1rem;top:50%;width:1.15rem;height:1.15rem;transform:translateY(-50%);color:var(--ink-3);pointer-events:none}
 .rz2003-eye{position:absolute;right:.4rem;top:50%;transform:translateY(-50%);display:inline-flex;align-items:center;gap:.35rem;min-height:2.6rem;padding:0 .75rem;border:0;border-radius:8px;background:none;color:var(--ink-2);font-size:.86rem;cursor:pointer}
 .rz2003-eye:hover{background:var(--surface-2)}
@@ -145,7 +154,7 @@ a{color:var(--blue)}
 .rz2003-chain .row{display:flex;align-items:center;gap:.1rem}
 .rz2003-chain .row > a{flex:1 1 auto}
 .rz2003-caret{flex:none;display:grid;place-items:center;width:1.75rem;height:1.75rem;border:0;border-radius:4px;background:none;color:var(--ink-3);cursor:pointer}
-.rz2003-caret:hover{background:#ECEEF1;color:var(--ink)}
+.rz2003-caret:hover{background:var(--surface-2);color:var(--ink)}
 .rz2003-caret svg{width:.85rem;height:.85rem;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;transition:transform .15s}
 .rz2003-caret[aria-expanded=true] svg{transform:rotate(90deg)}
 .rz2003-chain .kids{display:flex;flex-direction:column;gap:1px;margin:.1rem 0 .4rem 1.45rem;padding-left:.55rem;border-left:1px solid var(--line)}
@@ -162,8 +171,8 @@ a{color:var(--blue)}
 .rz2003-nav a em{font:normal 500 clamp(10.5px,.74rem,12px)/1 var(--f-serif);color:var(--ink-3);min-width:1.3em}
 .rz2003-nav a span{flex:1}
 .rz2003-nav a small{font:500 .82rem/1 var(--f-num);color:var(--ink-3)}
-.rz2003-nav a:hover{background:#ECEEF1}
-.rz2003-nav a[aria-current=page]{background:#E8EAED;color:var(--accent);font-weight:700}
+.rz2003-nav a:hover{background:var(--surface-2)}
+.rz2003-nav a[aria-current=page]{background:var(--cur);color:var(--accent);font-weight:700}
 .rz2003-nav a[aria-current=page] em{color:var(--accent)}
 .rz2003-side-foot{margin-top:auto;padding:1rem .8rem 0;border-top:1px solid var(--line);font-size:clamp(12px,.82rem,13.5px);color:var(--ink-3);display:flex;flex-direction:column;gap:.6rem;align-items:flex-start}
 .rz2003-side-foot b{font-family:var(--f-num);color:var(--ink);font-size:.92rem}
@@ -171,17 +180,21 @@ a{color:var(--blue)}
 .rz2003-who{color:var(--ink-2);line-height:1.5}
 .rz2003-who b{font-family:var(--f-body);font-size:.88rem}
 .rz2003-pane{min-width:0}
-.rz2003-bar{position:sticky;top:var(--rz2003-tick-h,0px);z-index:20;display:flex;align-items:center;gap:1rem;min-height:5.2rem;padding:.9rem var(--rz2003-gut);background:rgba(255,255,255,.96);backdrop-filter:saturate(1.4) blur(8px);border-bottom:1px solid var(--line)}
+.rz2003-bar{position:sticky;top:var(--rz2003-tick-h,0px);z-index:20;display:flex;align-items:center;gap:1rem;min-height:5.2rem;padding:.9rem var(--rz2003-gut);background:color-mix(in srgb,var(--surface) 96%,transparent);backdrop-filter:saturate(1.4) blur(8px);border-bottom:1px solid var(--line)}
 .rz2003-crumb{flex:1 1 auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.95rem;color:var(--ink-3)}
 .rz2003-crumb a{color:var(--ink-2);text-decoration:none}
 .rz2003-crumb a:hover{color:var(--accent)}
-.rz2003-crumb i{font-style:normal;margin:0 .45rem;color:#B5BCC6}
+.rz2003-crumb i{font-style:normal;margin:0 .45rem;color:var(--ink-4)}
 .rz2003-crumb span{color:var(--ink-2)}
 .rz2003-search{flex:0 1 22rem;position:relative}
 .rz2003-search input{width:100%;font-size:max(16px,.95rem);padding:.55rem .9rem .55rem 2.4rem;border:1px solid var(--line);border-radius:4px;background:var(--bg)}
 .rz2003-search svg{position:absolute;left:.8rem;top:50%;width:1rem;height:1rem;transform:translateY(-50%);stroke:var(--ink-3)}
 body[data-page=home] #topSearch{display:none}
 .rz2003-ext{color:var(--accent);text-decoration:none;font-size:.95rem;white-space:nowrap}
+.rz2003-theme{display:inline-flex;align-items:center;justify-content:center;flex:none;width:2.5rem;height:2.5rem;min-width:36px;min-height:36px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink-2);cursor:pointer}
+.rz2003-theme:hover{color:var(--ink);background:var(--surface-2)}
+.rz2003-theme:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.rz2003-theme svg{width:1.15rem;height:1.15rem;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .rz2003-ext:hover{text-decoration:underline}
 .rz2003-menu{display:none;align-items:center;justify-content:center;width:2.6rem;height:2.6rem;min-width:40px;min-height:40px;flex:none;border:0;border-radius:6px;background:none;cursor:pointer;color:var(--ink)}
 .rz2003-menu:hover{background:var(--surface-2)}
@@ -204,7 +217,7 @@ body[data-page=home] #topSearch{display:none}
 .rz2003-sec .more{margin-left:auto;color:var(--accent);text-decoration:none;font-size:.95rem}
 .rz2003-ask{position:fixed;right:clamp(1rem,2vw,2rem);bottom:clamp(1rem,2vw,2rem);z-index:30;display:inline-flex;align-items:center;gap:.45rem;padding:.85rem 1.55rem;border-radius:999px;background:var(--accent);color:#fff;text-decoration:none;font-weight:700;font-size:1.02rem;box-shadow:0 10px 26px rgba(168,48,44,.32)}
 .rz2003-ask:hover{background:var(--accent-ink)}
-.rz2003-ask svg{width:1.05rem;height:1.05rem;stroke:#fff}
+.rz2003-ask svg{width:1.05rem;height:1.05rem;stroke:var(--surface)}
 </style>
 <style>
 /* home panel: hero + map, headline numbers, value-chain flow */
@@ -213,7 +226,7 @@ body[data-page=home] #topSearch{display:none}
 .rz2003-hero h1{margin:.75rem 0 1.1rem;font:900 clamp(2.1rem,1.2rem + 2.4vw,3.5rem)/1.15 var(--f-serif);letter-spacing:.03em}
 .rz2003-lede{margin:0 0 1.7rem;max-width:34em;font-size:1.16rem;line-height:1.9;color:var(--ink-2)}
 .rz2003-hs{display:flex;max-width:40rem}
-.rz2003-hs input{flex:1;height:3.4rem;padding:0 1.1rem;font-size:max(16px,1.02rem);border:1px solid #C9CED5;border-right:0;border-radius:3px 0 0 3px;background:#fff}
+.rz2003-hs input{flex:1;height:3.4rem;padding:0 1.1rem;font-size:max(16px,1.02rem);border:1px solid var(--line-2);border-right:0;border-radius:3px 0 0 3px;background:var(--surface)}
 .rz2003-hs button{flex:none;padding:0 1.45rem;border:0;border-radius:0 3px 3px 0;background:var(--accent);color:#fff;font-size:1.02rem;font-weight:500;cursor:pointer;white-space:nowrap}
 .rz2003-hs button:hover{background:var(--accent-ink)}
 .rz2003-hs input{height:2.75rem;font-size:max(16px,.95rem);padding:0 1rem}
@@ -223,16 +236,17 @@ body[data-page=home] #topSearch{display:none}
 .rz2003-often a:hover{text-decoration:underline}
 .rz2003-asof{margin-top:2.2rem;font-size:.92rem;color:var(--ink-3)}
 .rz2003-map{margin:0}
-.rz2003-mapbox{position:relative;border:1px solid var(--line);background:#fff;padding:.6rem}
+.rz2003-mapbox{position:relative;border:1px solid var(--line);background:var(--surface);padding:.6rem}
 .rz2003-mapbox.none{padding:2.4rem 1.2rem;text-align:center;color:var(--ink-3);font-size:.92rem}
 .rz2003-mapbox svg{display:block;width:100%;height:auto}
-.rz2003-mapbox .land path{fill:var(--m0);stroke:#fff;stroke-width:.6;stroke-linejoin:round}
+#rz2003-hatch .h0{fill:var(--mr)}#rz2003-hatch .h1{fill:var(--mr-line)}
+.rz2003-mapbox .land path{fill:var(--m0);stroke:var(--surface);stroke-width:.6;stroke-linejoin:round}
 .rz2003-mapbox .land path.t1{fill:var(--m1)}.rz2003-mapbox .land path.t2{fill:var(--m2)}.rz2003-mapbox .land path.t3{fill:var(--m3)}
 .rz2003-mapbox .land path.t4{fill:var(--m4)}.rz2003-mapbox .land path.t5{fill:var(--m5)}.rz2003-mapbox .land path.tr{fill:url(#rz2003-hatch)}
 .rz2003-mapbox .land path[data-go]{cursor:pointer}
 .rz2003-mapbox .land path:focus{outline:none}
 .rz2003-mapbox .hl{fill:none;stroke:var(--ink);stroke-width:1.4;pointer-events:none}
-.rz2003-tip{position:absolute;z-index:2;pointer-events:none;background:#fff;border:1px solid var(--line);border-radius:4px;box-shadow:0 8px 22px rgba(20,22,26,.1);padding:.5rem .75rem;font-size:.82rem;line-height:1.55;white-space:nowrap}
+.rz2003-tip{position:absolute;z-index:2;pointer-events:none;background:var(--surface);border:1px solid var(--line);border-radius:4px;box-shadow:0 8px 22px rgba(20,22,26,.1);padding:.5rem .75rem;font-size:.82rem;line-height:1.55;white-space:nowrap}
 .rz2003-tip b{display:block;font-size:.92rem}
 .rz2003-tip span{display:block;color:var(--ink-2)}
 .rz2003-legend{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem .95rem;margin-top:.75rem;font-size:.85rem;color:var(--ink-2)}
@@ -258,11 +272,11 @@ body[data-page=home] #topSearch{display:none}
 .rz2003-lane .lab b{display:block;font-size:1.15rem;line-height:1.3}
 .rz2003-lane .lab small{display:block;font-size:.8rem;color:var(--ink-3)}
 .rz2003-lane .lab:hover b{color:var(--accent)}
-.rz2003-rows{border-left:3px solid #D3D8DE;padding-left:1.4rem;display:flex;flex-direction:column;gap:.55rem}
+.rz2003-rows{border-left:3px solid var(--line-2);padding-left:1.4rem;display:flex;flex-direction:column;gap:.55rem}
 .rz2003-row{display:grid;grid-template-columns:minmax(6rem,8.5rem) 1.2rem minmax(9.5rem,14rem) 1.2rem minmax(5rem,7.5rem) minmax(0,1fr);align-items:center;gap:.45rem}
 .rz2003-row .up,.rz2003-row .down{font-size:.93rem;color:var(--ink-2);line-height:1.4}
 .rz2003-row .ar{text-align:center;color:#9AA3AF}
-.rz2003-row .nd{display:flex;align-items:baseline;justify-content:space-between;gap:.8rem;padding:.68rem 1rem;background:#fff;border:1px solid var(--line);border-left:3px solid var(--c);text-decoration:none;color:var(--ink)}
+.rz2003-row .nd{display:flex;align-items:baseline;justify-content:space-between;gap:.8rem;padding:.68rem 1rem;background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--c);text-decoration:none;color:var(--ink)}
 .rz2003-row .nd:hover{border-color:var(--c)}
 .rz2003-row .nd b{font-weight:700;font-size:1.02rem}
 .rz2003-row .nd em{font-style:normal;font-family:var(--f-num);font-size:.95rem;color:var(--accent);white-space:nowrap}
@@ -295,7 +309,7 @@ body[data-page=home] #topSearch{display:none}
 .rz2003-tw td.neg{color:var(--accent)}
 .rz2003-tw td a{color:var(--blue);text-decoration:none;font-weight:500}
 .rz2003-tw tr.grp td{background:var(--bg);font-weight:600;color:var(--ink-2);text-align:left}
-.rz2003-tw tbody tr:hover td{background:#FAFBFC}
+.rz2003-tw tbody tr:hover td{background:var(--hover)}
 .rz2003-fcharts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,22rem),1fr));gap:1.2rem;margin:1rem 0 1.6rem}
 .rz2003-fchart{padding:1rem 1.1rem .6rem;border:1px solid var(--line);border-radius:8px}
 .rz2003-fchart svg{display:block;width:100%;height:auto}
@@ -344,7 +358,7 @@ body[data-page=home] #topSearch{display:none}
 .rz2003-row .ex a.hd{font-weight:500}
 .rz2003-row .ex.kh{white-space:normal;align-items:flex-start;line-height:1.38}
 .rz2003-row .ex.kh a.hd{flex:1 1 auto;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;text-overflow:clip}
-.rz2003-pagecard{display:flex;flex-direction:column;gap:.2rem;margin:0 0 1.2rem;padding:1rem 1.2rem;border:1px solid var(--line);border-left:3px solid var(--blue);background:#fff;text-decoration:none;color:var(--ink)}
+.rz2003-pagecard{display:flex;flex-direction:column;gap:.2rem;margin:0 0 1.2rem;padding:1rem 1.2rem;border:1px solid var(--line);border-left:3px solid var(--blue);background:var(--surface);text-decoration:none;color:var(--ink)}
 .rz2003-pagecard b{color:var(--blue);font-size:1.05rem}
 .rz2003-pagecard span{color:var(--ink-2);font-size:.92rem}
 .rz2003-pagecard:hover{border-color:var(--blue)}
@@ -403,9 +417,9 @@ body[data-page=p] .rz2003-main{max-width:none;padding-bottom:2rem}
 .rz2003-sc .b.last{fill-opacity:1}
 .rz2003-sc .a{fill:var(--c,var(--blue));fill-opacity:.07}
 .rz2003-sc .l{fill:none;stroke:var(--c,var(--blue));stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
-.rz2003-sc .m{fill:var(--c,var(--blue));stroke:#fff;stroke-width:2}
+.rz2003-sc .m{fill:var(--c,var(--blue));stroke:var(--surface);stroke-width:2}
 .rz2003-sc .hit{fill:transparent}
-.rz2003-sc .hit:hover{fill:rgba(29,33,39,.06)}
+.rz2003-sc .hit:hover{fill:var(--hover-a)}
 .rz2003-cdsrc{margin:-1.4rem 0 2.2rem;font-size:.78rem;color:var(--ink-3)}
 .rz2003-io{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem .8rem;margin:0 0 .9rem;font-size:1rem}
 .rz2003-io span{color:var(--ink-2)}
@@ -469,10 +483,10 @@ body.rz2003-zoomed{overflow:hidden}
 .rz2003-zoom .ch rect.q{fill:#8FB0DA}
 .rz2003-zoom .ch .a{fill:var(--zc,var(--blue));fill-opacity:.07}
 .rz2003-zoom .ch .l,.rz2003-zoom .ch .ln{fill:none;stroke:var(--zc,var(--blue));stroke-width:2.2;stroke-linejoin:round}
-.rz2003-zoom .ch .m,.rz2003-zoom .ch .mk{fill:var(--zc,var(--blue));stroke:#fff;stroke-width:2}
+.rz2003-zoom .ch .m,.rz2003-zoom .ch .mk{fill:var(--zc,var(--blue));stroke:var(--surface);stroke-width:2}
 .rz2003-zoom .ch .bar{fill:var(--zc,var(--blue))}
 .rz2003-zoom .ch .hit{fill:transparent}
-.rz2003-zoom .ch .hit:hover{fill:rgba(29,33,39,.06)}
+.rz2003-zoom .ch .hit:hover{fill:var(--hover-a)}
 .rz2003-zoom .tb{margin:.4rem 1.2rem 1.2rem;overflow:auto;min-height:6rem}
 .rz2003-zoom .tb th{position:sticky;top:0}
 /* ryantey2003 · drag the sidebar edge to set its width */
@@ -572,7 +586,7 @@ svg .xd{fill:var(--surface);stroke:var(--ink);stroke-width:2;pointer-events:none
 .rz2003-chart .vl{fill:var(--ink);font-size:12.5px;font-family:var(--f-num);font-weight:600}
 .rz2003-chart .ln{fill:none;stroke:var(--accent);stroke-width:2.4;stroke-linejoin:round}
 .rz2003-chart .ln.est{stroke-dasharray:6 5}
-.rz2003-chart .mk{fill:#fff;stroke:var(--accent);stroke-width:2}
+.rz2003-chart .mk{fill:var(--surface);stroke:var(--accent);stroke-width:2}
 .rz2003-chart .bar{fill:var(--accent)}.rz2003-chart .bar.est{opacity:.4}
 /* ryantey2003 · process flow: lane per route, icons in the route colour, material dots coloured by state */
 .rz2003-fx{margin:0 0 1.4rem;padding:1rem 1.1rem .9rem;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
@@ -584,14 +598,14 @@ svg .xd{fill:var(--surface);stroke:var(--ink);stroke-width:2;pointer-events:none
 .rz2003-fx .fx-ctl .rz2003-btn{min-height:30px;padding:.15rem .8rem;font-size:.8rem}
 .rz2003-fx [data-fx="play"]{background:var(--c);border-color:var(--c);color:#fff;border-radius:999px}
 .rz2003-fx .rates{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
-.rz2003-fx .rates button{min-height:30px;min-width:2.6rem;padding:0 .5rem;border:0;border-left:1px solid var(--line);background:#fff;font:600 .78rem/1 var(--f-num);color:var(--ink-2);cursor:pointer}
+.rz2003-fx .rates button{min-height:30px;min-width:2.6rem;padding:0 .5rem;border:0;border-left:1px solid var(--line);background:var(--surface);font:600 .78rem/1 var(--f-num);color:var(--ink-2);cursor:pointer}
 .rz2003-fx .rates button:first-child{border-left:0}
 .rz2003-fx .rates button[aria-pressed="true"]{background:var(--c);color:#fff}
 .rz2003-fx .fx-tabs{display:flex;flex-wrap:wrap;gap:.35rem;margin:.8rem 0 0}
-.rz2003-fx .fx-tabs button{padding:.3rem .8rem;border:1px solid var(--line);border-radius:5px;background:#fff;font-size:.82rem;font-weight:600;color:var(--ink-2);cursor:pointer}
+.rz2003-fx .fx-tabs button{padding:.3rem .8rem;border:1px solid var(--line);border-radius:5px;background:var(--surface);font-size:.82rem;font-weight:600;color:var(--ink-2);cursor:pointer}
 .rz2003-fx .fx-tabs button[aria-selected="true"]{background:var(--rc);border-color:var(--rc);color:#fff}
 .rz2003-fx .fx-scroll{overflow-x:auto;margin:.7rem -.3rem 0;padding:0 .3rem .4rem}
-.rz2003-fx .fx-lane{--rc:var(--c);min-width:calc(var(--n) * 118px);max-width:calc(var(--n) * 200px);padding:.7rem .6rem .8rem;border-radius:10px;background:color-mix(in srgb,var(--rc) 5%,#fff);color:var(--rc)}
+.rz2003-fx .fx-lane{--rc:var(--c);min-width:calc(var(--n) * 118px);max-width:calc(var(--n) * 200px);padding:.7rem .6rem .8rem;border-radius:10px;background:color-mix(in srgb,var(--rc) 5%,var(--surface));color:var(--rc)}
 .rz2003-fx .fx-lane[hidden]{display:none}
 .rz2003-fx .fx-scroll.more{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 3rem),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 3rem),transparent)}
 .rz2003-fx .fx-scroll.more.end{-webkit-mask-image:none;mask-image:none}
@@ -610,12 +624,12 @@ svg .xd{fill:var(--surface);stroke:var(--ink);stroke-width:2;pointer-events:none
 /* drawing */
 .rz2003-fx .ln,.rz2003-fx .fing,.rz2003-fx .bolt,.rz2003-fx .flame,.rz2003-fx .spark,.rz2003-fx .wires,.rz2003-fx .blade,.rz2003-fx .sheet,.rz2003-fx .stripes,.rz2003-fx .coil,.rz2003-fx .rodglow,.rz2003-fx .heat{fill:none;stroke-linecap:round;stroke-linejoin:round}
 .rz2003-fx .ln{stroke:currentColor;stroke-width:2}
-.rz2003-fx .tn{fill:color-mix(in srgb,currentColor 9%,#fff);stroke:currentColor;stroke-width:2;stroke-linejoin:round}
-.rz2003-fx .bx{fill:#fff;stroke:currentColor;stroke-width:2}
+.rz2003-fx .tn{fill:color-mix(in srgb,currentColor 9%,var(--surface));stroke:currentColor;stroke-width:2;stroke-linejoin:round}
+.rz2003-fx .bx{fill:var(--surface);stroke:currentColor;stroke-width:2}
 .rz2003-fx .frm{fill:none;stroke:#8A929D;stroke-width:6}
 .rz2003-fx .solid{stroke:color-mix(in srgb,currentColor 70%,#000);stroke-width:1.2}
 .rz2003-fx .solid,.rz2003-fx .dots,.rz2003-fx .flow,.rz2003-fx .fdrop,.rz2003-fx .pool{fill:currentColor}
-.rz2003-fx .op{fill:color-mix(in srgb,currentColor 55%,#fff)}
+.rz2003-fx .op{fill:color-mix(in srgb,currentColor 55%,var(--surface))}
 .rz2003-fx .soft{fill:currentColor;fill-opacity:.22}
 .rz2003-fx .o-route{color:var(--rc);fill:var(--rc)}
 .rz2003-fx .elec rect{fill:var(--rc);opacity:.85}
@@ -681,19 +695,19 @@ svg .xd{fill:var(--surface);stroke:var(--ink);stroke-width:2;pointer-events:none
 @media (prefers-reduced-motion:reduce){.rz2003-fx *{animation-play-state:paused}}
 /* ryantey2003 · price ticker: dark tape above the top bar, sticky; scrolls left forever (two copies of the row, -50%), pauses on hover or focus */
 body.rz2003-has-tick{--rz2003-tick-h:2.2rem}
-.rz2003-tick{position:sticky;top:0;z-index:21;height:var(--rz2003-tick-h);overflow:hidden;background:#15181D;color:#D7DBE1;border-bottom:1px solid #000;font-size:clamp(12px,.8rem,14px);line-height:var(--rz2003-tick-h)}
+.rz2003-tick{position:sticky;top:0;z-index:21;height:var(--rz2003-tick-h);overflow:hidden;background:var(--tk-bg);color:var(--tk-name);border-bottom:1px solid var(--tk-line);font-size:clamp(12px,.8rem,14px);line-height:var(--rz2003-tick-h)}
 .rz2003-tick-track{display:flex;width:max-content;height:100%;animation:rz2003-tick var(--tick-dur,120s) linear infinite}
 .rz2003-tick:hover .rz2003-tick-track,.rz2003-tick:focus-within .rz2003-tick-track{animation-play-state:paused}
 .rz2003-tick .grp{display:flex;align-items:center;flex:none}
-.rz2003-tick a.t{display:inline-flex;align-items:baseline;gap:.45rem;padding:0 1.05rem;white-space:nowrap;color:inherit;text-decoration:none;border-right:1px solid rgba(255,255,255,.07)}
-.rz2003-tick a.t:hover b,.rz2003-tick a.t:focus-visible b{color:#fff;text-decoration:underline}
-.rz2003-tick a.t:focus-visible{outline:2px solid #E6A39B;outline-offset:-2px}
-.rz2003-tick b{font-weight:500;color:#AEB5C0}
-.rz2003-tick .v{font:600 1em var(--f-num);color:#fff;font-variant-numeric:tabular-nums}
-.rz2003-tick small{font-size:.86em;color:#7E8794}
-.rz2003-tick .c{font:600 .92em var(--f-num);color:#8A929D}
-.rz2003-tick .c.up{color:#FF6B5E}
-.rz2003-tick .c.dn{color:#3FC27D}
+.rz2003-tick a.t{display:inline-flex;align-items:baseline;gap:.45rem;padding:0 1.05rem;white-space:nowrap;color:inherit;text-decoration:none;border-right:1px solid var(--tk-sep)}
+.rz2003-tick a.t:hover b,.rz2003-tick a.t:focus-visible b{color:var(--tk-v);text-decoration:underline}
+.rz2003-tick a.t:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.rz2003-tick b{font-weight:500;color:var(--tk-name)}
+.rz2003-tick .v{font:600 1em var(--f-num);color:var(--tk-v);font-variant-numeric:tabular-nums}
+.rz2003-tick small{font-size:.86em;color:var(--tk-u)}
+.rz2003-tick .c{font:600 .92em var(--f-num);color:var(--tk-u)}
+.rz2003-tick .c.up{color:var(--tk-up)}
+.rz2003-tick .c.dn{color:var(--tk-dn)}
 .rz2003-tick .ch{flex:none;margin:0 .2rem 0 .8rem;padding:0 .55rem;border-radius:3px;background:var(--c);color:#fff;font-size:.82em;font-weight:700;letter-spacing:.12em;line-height:1.7}
 @keyframes rz2003-tick{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 @media (prefers-reduced-motion:reduce){.rz2003-tick{overflow-x:auto}.rz2003-tick-track{animation:none}.rz2003-tick .grp[aria-hidden]{display:none}}
@@ -782,6 +796,7 @@ body.rz2003-has-tick{--rz2003-tick-h:2.2rem}
     <a class="rz2003-logo rz2003-bar-logo" href="#/" data-ryantey2003="bar-logo" aria-label="RYANZZY 光储·硅/锂研究 · 首页"><span class="rz2003-word"><span class="rz2003-wm">R<small>yanzz</small>y</span><span class="rz2003-tile" aria-hidden="true" data-ryantey2003="elements"><span class="si">Si</span><span class="li">Li</span></span></span><span class="rz2003-slogan">光储 · 硅/锂研究</span></a>
     <nav class="rz2003-crumb" id="crumb" aria-label="当前位置"></nav>
     <label class="rz2003-search" id="topSearch"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="q" type="search" placeholder="搜索标题、正文、公司、地区…" autocomplete="off" aria-label="搜索"></label>
+    <button class="rz2003-theme" id="themeBtn" type="button" aria-pressed="false" data-ryantey2003="theme"></button>
     <a class="rz2003-ext" id="libLink" href="#" target="_blank" rel="noopener noreferrer">资料库主页 ↗</a>
   </header>
   <main class="rz2003-main" id="view" aria-live="polite" data-ryantey2003="view"></main>
@@ -840,14 +855,14 @@ const GUEST_RE = /^([a-z2-9]{4})-[a-z2-9]{4}-[a-z2-9]{4}-[a-z2-9]{4}$/;
 const today = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
 // ryantey2003 · the library's own page on claude.ai; the link opens only for Ryan's account
 const LIBRARY_URL = "https://claude.ai/artifact/MQZrCy3JbyXMcKXL5DMfA6";
-const TYPES = {meeting:{n:"会议小结",c:"#A8302C"}, report:{n:"研究报告",c:"#1E5FB3"}, note:{n:"知识条目",c:"#2C2C2C"}, policy:{n:"政策",c:"#B7791F"},
+const TYPES = {meeting:{n:"会议小结",c:"#A8302C"}, report:{n:"研究报告",c:"#1E5FB3"}, note:{n:"知识条目",c:"var(--t-note)"}, policy:{n:"政策",c:"#B7791F"},
   price:{n:"价格数据",c:"#D4000F"}, data:{n:"数据集",c:"#4F7A8A"}, work:{n:"工作项目",c:"#7A5AA8"}, output:{n:"成果与工具",c:"#94A3B8"}};
 const TYPE_ORDER = ["price","report","policy","meeting","data","note","work","output"];
 const SECTORS = {pv:"光伏", ess:"储能", pvess:"光储综合", other:"其他"};
 /* Value chains. Each node: k = short name in the address (#/n/ess:aidc), n = label, re = what to match in title, English name,
    topic, tags and summary; up / down = what feeds the node and where it goes (shown in the home flow). */
 const CHAINS = [
-  {k:"pv", n:"光伏产业链", sub:"硅", c:"#A8302C", lead:"从工业硅到电站：每个环节的价格、产量、库存、开工、进出口，以及工艺、技术、装机与贸易政策。", sectors:["pv","pvess","other",""], nodes:[
+  {k:"pv", n:"光伏产业链", sub:"硅", c:"var(--pv)", lead:"从工业硅到电站：每个环节的价格、产量、库存、开工、进出口，以及工艺、技术、装机与贸易政策。", sectors:["pv","pvess","other",""], nodes:[
     {k:"silicon", n:"工业硅", up:"硅石 · 还原剂", down:"多晶硅 · 有机硅", re:/工业硅|金属硅|硅石|有机硅|metallurgical silicon/i},
     {k:"poly", n:"多晶硅", up:"工业硅", down:"硅片", re:/多晶硅|硅料|颗粒硅|polysilicon/i},
     {k:"wafer", n:"硅片", up:"拉晶 · 切片", down:"电池片", re:/硅片|wafer/i},
@@ -858,7 +873,7 @@ const CHAINS = [
     {k:"equip", n:"设备", up:"整线 · 技改", down:"各环节产能", re:/设备|整线|技改/i},
     {k:"install", n:"装机与项目", up:"开发商 · 招标", down:"并网发电", re:/装机|项目库|电站|PPA|RUPTL|PLN|开发商|招标|需求|installation/i},
     {k:"trade", n:"贸易与政策", up:"关税 · 本地含量", down:"海外市场", re:/出口|进口|贸易|关税|232|双反|AD\/CVD|301|ALMM|DCR|TKDN|本地含量|本土含量|政策|消费税|能效|NZIA|CBAM|原产地/i}]},
-  {k:"ess", n:"储能产业链", sub:"锂", c:"#1E5FB3", lead:"从锂资源到储能电站：锂盐、四大主材、电芯、系统集成的价格与供需，再到 AIDC 与电力，以及招标、需求与市场机制。", sectors:["ess","pvess","other",""], nodes:[
+  {k:"ess", n:"储能产业链", sub:"锂", c:"var(--ess)", lead:"从锂资源到储能电站：锂盐、四大主材、电芯、系统集成的价格与供需，再到 AIDC 与电力，以及招标、需求与市场机制。", sectors:["ess","pvess","other",""], nodes:[
     {k:"lithium", n:"锂资源与锂盐", up:"锂辉石 · 盐湖", down:"正极材料", re:/碳酸锂|氢氧化锂|锂矿|锂辉石|锂云母|盐湖|锂资源|锂盐|lithium/i},
     {k:"material", n:"电池材料", up:"正负极 · 电解液", down:"电芯", re:/正极|负极|电解液|隔膜|磷酸铁锂|LFP|三元|前驱体|石墨|钠电|钠离子|六氟|铜箔|主材/i},
     {k:"cell", n:"电芯", up:"314Ah · 587Ah", down:"储能系统", re:/电芯|储能电池|动力电池|314Ah|587|588|大电芯|宁德|海辰|亿纬|比亚迪|中创新航|楚能|瑞浦|国轩|CATL|Hithium|EVE/i},
@@ -1138,7 +1153,7 @@ function mapHtml(){
     p += '<path d="' + c.d + '" data-i="' + esc(c.i) + '"' + (cls ? ' class="' + cls + '" data-go="1"' + (t ? ' tabindex="0" role="link" aria-label="' + esc(c.n + "：" + countryNote(c.i)) + '"' : "") : "") + "/>";
   }
   return '<div class="rz2003-mapbox" data-ryantey2003="map"><svg viewBox="0 0 ' + S.geo.w + " " + S.geo.h + '" role="group" aria-label="资料涉及的国家与地区，颜色越深资料越多">' +
-    '<defs><pattern id="rz2003-hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" fill="#F6E8E6"/><rect width="1.4" height="5" fill="#E3BDB8"/></pattern></defs>' +
+    '<defs><pattern id="rz2003-hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect class="h0" width="5" height="5"/><rect class="h1" width="1.4" height="5"/></pattern></defs>' +
     '<g class="land">' + p + '</g><path class="hl" d=""/></svg><div class="rz2003-tip" hidden></div></div>';
 }
 function legendHtml(){
@@ -1772,6 +1787,14 @@ const sideHidden = (on, focus) => {
   if (focus) $(on ? "menuBtn" : "sideFold").focus();
 };
 try { if (localStorage.getItem(SIDE_HIDDEN_KEY) === "1") document.body.classList.add("rz2003-side-hidden"); } catch (e) {}
+// ☀ / ☾: flips between light and dark and remembers it; until clicked the system setting decides
+const THEME_KEY = "rz2003-theme", darkMQ = matchMedia("(prefers-color-scheme: dark)");
+const themeNow = () => document.documentElement.dataset.theme || (darkMQ.matches ? "dark" : "light");
+const THEME_ICON = {dark: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg>',
+                    light: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.6A8.6 8.6 0 0 1 9.4 3.5a8.6 8.6 0 1 0 11.1 11.1Z"/></svg>'};
+function themeBtn(){ const d = themeNow() === "dark", b = $("themeBtn"); b.innerHTML = THEME_ICON[d ? "dark" : "light"]; b.setAttribute("aria-pressed", String(d)); b.title = d ? "换成浅色" : "换成深色"; b.setAttribute("aria-label", "深色模式"); }
+$("themeBtn").addEventListener("click", () => { const t = themeNow() === "dark" ? "light" : "dark"; document.documentElement.dataset.theme = t; try { localStorage.setItem(THEME_KEY, t); } catch (e) {} themeBtn(); });
+darkMQ.addEventListener("change", themeBtn); themeBtn();
 $("menuBtn").addEventListener("click", () => wide() ? sideHidden(false, true) : menu(!document.body.classList.contains("rz2003-menu-open")));
 $("sideFold").addEventListener("click", () => wide() ? sideHidden(true, true) : menu(false));
 $("scrim").addEventListener("click", () => menu(false));
