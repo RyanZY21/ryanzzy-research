@@ -323,6 +323,29 @@ class SiteTest(unittest.TestCase):
         self.assertIsNone(p.evaluate("localStorage.getItem('rz2003-ai-key')"))
         self.assertEqual(p.errors, [])
 
+    def test_price_ticker(self):
+        p = self.page(); p.goto(self.srv.url)
+        self.assertFalse(p.is_visible("#tick"))  # nothing before unlocking
+        self.unlock(p)
+        self.assertTrue(p.is_visible("#tick"))
+        first = "#tick .grp:first-child"
+        self.assertEqual(p.locator(first + " a.t").count(), 2)  # lead price of each sub-industry in the test data
+        self.assertEqual(p.inner_text(first + " .ch"), "光伏")
+        t = p.inner_text(first + " a.t >> nth=0")
+        self.assertIn("光伏玻璃", t); self.assertIn("17", t); self.assertIn("▲4.3%", t)  # 17 vs 16.3 the period before
+        self.assertIn("—", p.inner_text(first + " a.t >> nth=1"))  # no earlier point, no change
+        self.assertEqual(p.get_attribute("#tick .grp:nth-child(2)", "aria-hidden"), "true")  # the copy that makes the loop seamless
+        self.assertEqual(p.get_attribute("#tick .grp:nth-child(2) a.t >> nth=0", "tabindex"), "-1")
+        tick, bar = p.locator("#tick").bounding_box(), p.locator(".rz2003-bar").bounding_box()
+        self.assertLess(abs(bar["y"] - (tick["y"] + tick["height"])), 1.5)  # the top bar sits right under the tape
+        self.assertEqual(p.evaluate("document.getElementById('tickTrack').getAnimations()[0].playState"), "running")
+        p.hover("#tick", position={"x": 20, "y": 10}); p.wait_for_timeout(100)  # hovering the tape stops it
+        self.assertEqual(p.evaluate("document.getElementById('tickTrack').getAnimations()[0].playState"), "paused")
+        p.click(first + " a.t >> nth=0"); p.wait_for_timeout(600)
+        self.assertEqual(p.evaluate("location.hash"), "#/n/pv:aux/0")
+        self.assertEqual(p.get_attribute('#nav a[aria-current="page"]', "href"), "#/n/pv:aux/0")
+        self.assertEqual(p.errors, [])
+
     def test_refresh_button(self):
         p = self.page(); p.goto(self.srv.url); self.unlock(p)
         p.goto(self.srv.url + "#/n/pv:aux"); p.wait_for_timeout(500)

@@ -171,7 +171,7 @@ a{color:var(--blue)}
 .rz2003-who{color:var(--ink-2);line-height:1.5}
 .rz2003-who b{font-family:var(--f-body);font-size:.88rem}
 .rz2003-pane{min-width:0}
-.rz2003-bar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:1rem;min-height:5.2rem;padding:.9rem var(--rz2003-gut);background:rgba(255,255,255,.96);backdrop-filter:saturate(1.4) blur(8px);border-bottom:1px solid var(--line)}
+.rz2003-bar{position:sticky;top:var(--rz2003-tick-h,0px);z-index:20;display:flex;align-items:center;gap:1rem;min-height:5.2rem;padding:.9rem var(--rz2003-gut);background:rgba(255,255,255,.96);backdrop-filter:saturate(1.4) blur(8px);border-bottom:1px solid var(--line)}
 .rz2003-crumb{flex:1 1 auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.95rem;color:var(--ink-3)}
 .rz2003-crumb a{color:var(--ink-2);text-decoration:none}
 .rz2003-crumb a:hover{color:var(--accent)}
@@ -348,7 +348,7 @@ body[data-page=home] #topSearch{display:none}
 .rz2003-pagecard b{color:var(--blue);font-size:1.05rem}
 .rz2003-pagecard span{color:var(--ink-2);font-size:.92rem}
 .rz2003-pagecard:hover{border-color:var(--blue)}
-.rz2003-frame{border:1px solid var(--line);background:var(--bg);height:max(36rem,calc(100vh - 15rem))}
+.rz2003-frame{border:1px solid var(--line);background:var(--bg);height:max(36rem,calc(100vh - 15rem - var(--rz2003-tick-h,0px)))}
 .rz2003-frame iframe{display:block;width:100%;height:100%;border:0;background:#fff}
 .rz2003-frame-msg{padding:3rem 1rem;text-align:center;color:var(--ink-2)}
 body[data-page=p] .rz2003-main{max-width:none;padding-bottom:2rem}
@@ -372,7 +372,7 @@ body[data-page=p] .rz2003-main{max-width:none;padding-bottom:2rem}
 .rz2003-glance small{font-size:.76rem;color:var(--ink-3);margin-top:-.1rem}
 .rz2003-glance .rz2003-chg{margin-top:.25rem}
 .rz2003-glance i{font-style:normal;font-size:.72rem;color:var(--ink-3)}
-.rz2003-cd,.rz2003-proc,.rz2003-segs{scroll-margin-top:6.5rem;margin:0 0 2.2rem;padding:1.2rem clamp(1rem,2vw,1.6rem) 1.1rem;border:1px solid var(--line);border-top:3px solid var(--c,var(--accent));border-radius:8px;background:var(--surface)}
+.rz2003-cd,.rz2003-proc,.rz2003-segs{scroll-margin-top:calc(6.5rem + var(--rz2003-tick-h,0px));margin:0 0 2.2rem;padding:1.2rem clamp(1rem,2vw,1.6rem) 1.1rem;border:1px solid var(--line);border-top:3px solid var(--c,var(--accent));border-radius:8px;background:var(--surface)}
 .rz2003-cd .hd,.rz2003-proc .kh,.rz2003-segs .kh{display:flex;align-items:baseline;justify-content:space-between;gap:.3rem 1rem;flex-wrap:wrap;margin-bottom:.9rem}
 .rz2003-cd h2,.rz2003-proc h2,.rz2003-segs h2{margin:0;font:700 1.2rem/1.3 var(--f-body)}
 .rz2003-cd .hd span,.rz2003-proc .kh span,.rz2003-segs .kh span{font-size:.8rem;color:var(--ink-3)}
@@ -679,6 +679,24 @@ svg .xd{fill:var(--surface);stroke:var(--ink);stroke-width:2;pointer-events:none
 @keyframes rz2003-fx-sweep{from{transform:translateX(0)}to{transform:translateX(34px)}}
 @keyframes rz2003-fx-pull{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
 @media (prefers-reduced-motion:reduce){.rz2003-fx *{animation-play-state:paused}}
+/* ryantey2003 · price ticker: dark tape above the top bar, sticky; scrolls left forever (two copies of the row, -50%), pauses on hover or focus */
+body.rz2003-has-tick{--rz2003-tick-h:2.2rem}
+.rz2003-tick{position:sticky;top:0;z-index:21;height:var(--rz2003-tick-h);overflow:hidden;background:#15181D;color:#D7DBE1;border-bottom:1px solid #000;font-size:clamp(12px,.8rem,14px);line-height:var(--rz2003-tick-h)}
+.rz2003-tick-track{display:flex;width:max-content;height:100%;animation:rz2003-tick var(--tick-dur,120s) linear infinite}
+.rz2003-tick:hover .rz2003-tick-track,.rz2003-tick:focus-within .rz2003-tick-track{animation-play-state:paused}
+.rz2003-tick .grp{display:flex;align-items:center;flex:none}
+.rz2003-tick a.t{display:inline-flex;align-items:baseline;gap:.45rem;padding:0 1.05rem;white-space:nowrap;color:inherit;text-decoration:none;border-right:1px solid rgba(255,255,255,.07)}
+.rz2003-tick a.t:hover b,.rz2003-tick a.t:focus-visible b{color:#fff;text-decoration:underline}
+.rz2003-tick a.t:focus-visible{outline:2px solid #E6A39B;outline-offset:-2px}
+.rz2003-tick b{font-weight:500;color:#AEB5C0}
+.rz2003-tick .v{font:600 1em var(--f-num);color:#fff;font-variant-numeric:tabular-nums}
+.rz2003-tick small{font-size:.86em;color:#7E8794}
+.rz2003-tick .c{font:600 .92em var(--f-num);color:#8A929D}
+.rz2003-tick .c.up{color:#FF6B5E}
+.rz2003-tick .c.dn{color:#3FC27D}
+.rz2003-tick .ch{flex:none;margin:0 .2rem 0 .8rem;padding:0 .55rem;border-radius:3px;background:var(--c);color:#fff;font-size:.82em;font-weight:700;letter-spacing:.12em;line-height:1.7}
+@keyframes rz2003-tick{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){.rz2003-tick{overflow-x:auto}.rz2003-tick-track{animation:none}.rz2003-tick .grp[aria-hidden]{display:none}}
 </style>
 <style>
 /* narrower screens */
@@ -758,6 +776,7 @@ svg .xd{fill:var(--surface);stroke:var(--ink);stroke-width:2;pointer-events:none
 </aside>
 <div class="rz2003-scrim" id="scrim" hidden></div>
 <div class="rz2003-pane">
+  <div class="rz2003-tick" id="tick" role="region" aria-label="SMM 价格滚动条：鼠标停上去暂停，点一项看该环节价格" data-ryantey2003="ticker" hidden><div class="rz2003-tick-track" id="tickTrack"></div></div>
   <header class="rz2003-bar" data-ryantey2003="bar">
     <button class="rz2003-menu" id="menuBtn" type="button" aria-label="打开目录" title="打开目录" aria-expanded="false" aria-controls="side"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
     <a class="rz2003-logo rz2003-bar-logo" href="#/" data-ryantey2003="bar-logo" aria-label="RYANZZY 光储·硅/锂研究 · 首页"><span class="rz2003-word"><span class="rz2003-wm">R<small>yanzz</small>y</span><span class="rz2003-tile" aria-hidden="true" data-ryantey2003="elements"><span class="si">Si</span><span class="li">Li</span></span></span><span class="rz2003-slogan">光储 · 硅/锂研究</span></a>
@@ -1305,7 +1324,27 @@ async function copyZoom(btn){
    (site-pages/chain-data_ryantey2003.json in the private repo, encrypted like a page). {nodes: {"pv:aux": {subs: [{n, prices: [], series: []}], proc: {}}}}
    price: {c: code, n: name, s: spec, u: unit, d: date, v: latest, m1 / m3: % change over 1 / 3 months, p: [[date, v]]}
    series: {n: name, u: unit, f: 月 / 周, k: "bar" for flows (output, trade, installs) else "line", p: [[period, v]]} */
-async function loadChainData(){ try { const d = JSON.parse(await openPage("chain-data")); S.cd = d && d.nodes ? d : null; } catch (e) { S.cd = null; } }
+async function loadChainData(){ try { const d = JSON.parse(await openPage("chain-data")); S.cd = d && d.nodes ? d : null; } catch (e) { S.cd = null; } renderTicker(); }
+/* ---------- price ticker (ryantey2003): the lead SMM price of every sub-industry, scrolling like a stock tape ---------- */
+function tickItems(){
+  const out = [], seen = new Set();
+  for (const ch of CHAINS) for (const nd of ch.nodes) { const key = ch.k + ":" + nd.k;
+    cdSubs(key).forEach((z, i) => { const r = arr(z.prices).find(x => x.v != null); if (!r || seen.has(r.c)) return; seen.add(r.c);
+      const pts = arr(r.p), prev = pts.length > 1 ? +pts[pts.length - 2][1] : null;
+      out.push({ch, key, i, sub: z.n, r, chg: prev ? (r.v / prev - 1) * 100 : null, prevD: prev ? pts[pts.length - 2][0] : ""}); }); }
+  return out;
+}
+function renderTicker(){
+  const el = $("tick"), tr = $("tickTrack"), items = S.cd ? tickItems() : [];
+  document.body.classList.toggle("rz2003-has-tick", !!items.length); el.hidden = !items.length; if (!items.length) { tr.innerHTML = ""; return; }
+  const chg = v => { if (v == null || isNaN(v)) return '<span class="c">—</span>'; const r = Math.round(v * 10) / 10;
+    return r ? '<span class="c ' + (r > 0 ? "up" : "dn") + '">' + (r > 0 ? "▲" : "▼") + Math.abs(r).toFixed(1) + "%</span>" : '<span class="c">持平</span>'; };
+  const row = hide => { let last = ""; return items.map(t => (t.ch.k !== last ? '<span class="ch" style="--c:' + t.ch.c + '">' + esc(t.ch.n.replace("产业链", "")) + "</span>" : "") + ((last = t.ch.k), "") +
+    '<a class="t" href="#/n/' + t.key + "/" + t.i + '"' + (hide ? ' tabindex="-1"' : "") + ' title="' + esc(t.r.n + "（" + (t.r.d || "") + "）" + (t.prevD ? "，涨跌较 " + t.prevD : "")) + '">' +
+    "<b>" + esc(t.sub) + '</b><span class="v">' + fmtV(t.r.v) + "</span><small>" + esc(t.r.u || "") + "</small>" + chg(t.chg) + "</a>").join(""); };
+  tr.innerHTML = '<div class="grp">' + row(false) + '</div><div class="grp" aria-hidden="true">' + row(true) + "</div>";
+  requestAnimationFrame(() => { const w = tr.firstElementChild.getBoundingClientRect().width; tr.style.setProperty("--tick-dur", Math.max(30, Math.round(w / 45)) + "s"); });
+}
 const cdOf = key => (S.cd && S.cd.nodes[key]) || null;
 const cdSubs = key => { const d = cdOf(key); return d ? arr(d.subs).filter(z => arr(z.prices).length || arr(z.series).length) : []; };
 const cdCount = (key, f) => cdSubs(key).reduce((a, z) => a + arr(z[f]).length, 0);
