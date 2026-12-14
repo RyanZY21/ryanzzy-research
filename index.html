@@ -402,6 +402,15 @@ body[data-page=p] .rz2003-main{max-width:none;padding-bottom:2rem}
 .rz2003-spark{display:block;width:104px;height:28px;margin-left:auto}
 .rz2003-spark polyline{fill:none;stroke:var(--c,var(--ink-2));stroke-width:1.5;stroke-linejoin:round;stroke-linecap:round}
 .rz2003-spark circle{fill:var(--c,var(--ink-2))}
+.rz2003-sgh{display:flex;align-items:baseline;gap:.45rem;margin:1.6rem 0 0;padding-top:1rem;border-top:1px solid var(--grid);font:650 .98rem/1.3 var(--f-body);color:var(--ink)}
+.rz2003-sgh small{font:500 .78rem var(--f-num);color:var(--ink-3)}
+.rz2003-rank{display:grid;grid-template-columns:auto minmax(6rem,1fr) auto;gap:.32rem .75rem;align-items:center;max-width:46rem;margin-top:.8rem}
+.rz2003-rank p{grid-column:1/-1;margin:0 0 .15rem;font-size:.78rem;color:var(--ink-3)}
+.rz2003-rank div{display:contents}
+.rz2003-rank span{font-size:.84rem;color:var(--ink-2);text-align:right;white-space:nowrap}
+.rz2003-rank i{display:block;height:.72rem}
+.rz2003-rank b{display:block;height:100%;background:var(--c,var(--blue));border-radius:0 3px 3px 0}
+.rz2003-rank em{font:600 .84rem var(--f-num);font-style:normal;color:var(--ink);text-align:right}
 .rz2003-scs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,19rem),1fr));gap:1rem 1.2rem;margin-top:1.1rem}
 .rz2003-sc{position:relative;margin:0;padding:.75rem .8rem .3rem;border:1px solid var(--grid);border-radius:6px;cursor:zoom-in;transition:border-color .15s,box-shadow .15s}
 [data-zoom]{cursor:zoom-in}
@@ -1428,7 +1437,24 @@ function subNav(key){
 function subSections(key, color){
   return cdSubs(key).map((z, i) => { const ps = arr(z.prices), ss = arr(z.series);
     return '<section class="rz2003-cd" id="cd-' + i + '" style="--c:' + color + '" data-ryantey2003="sub"><div class="hd"><h2>' + esc(z.n) + "</h2><span>" + [ps.length && ps.length + " 个价格", ss.length && ss.length + " 组数据"].filter(Boolean).join(" · ") + "</span></div>" +
-      (ps.length ? priceTable(ps) : "") + (ss.length ? '<div class="rz2003-scs">' + ss.map(seriesSvg).join("") + "</div>" : "") + "</section>"; }).join("");
+      (ps.length ? priceTable(ps) : "") + (ss.length ? seriesGroups(ss) : "") + "</section>"; }).join("");
+}
+// ryantey2003 · a sub with many charts is split under headings (产量与开工, 库存, 成本与利润, 进出口…; the builder sorts them);
+// trade by country leads with a ranking of the latest month
+function seriesGroups(ss){
+  const grid = list => '<div class="rz2003-scs">' + list.map(seriesSvg).join("") + "</div>";
+  if (ss.length <= 8 || new Set(ss.map(r => r.m || "其他")).size < 2) return grid(ss);
+  const gs = []; ss.forEach(r => { const m = r.m || "其他"; let g = gs.find(x => x.m === m); if (!g) gs.push(g = {m, list: []}); g.list.push(r); });
+  return gs.map(g => '<h3 class="rz2003-sgh" data-ryantey2003="group">' + esc(g.m) + " <small>" + g.list.length + "</small></h3>" + (/分国别/.test(g.m) ? rankHtml(g.list) : "") + grid(g.list)).join("");
+}
+function rankHtml(list){
+  const rows = list.map(r => { const p = arr(r.p).filter(q => q[1] != null && !isNaN(+q[1])), l = p[p.length - 1]; return l && {n: String(r.n).split(" · ").pop(), d: l[0], v: +l[1], u: r.u || ""}; }).filter(Boolean);
+  if (rows.length < 3) return "";
+  const cnt = {}; rows.forEach(r => cnt[r.d] = (cnt[r.d] || 0) + 1);
+  const d = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a] || (a < b ? 1 : -1))[0];
+  const use = rows.filter(r => r.d === d).sort((a, b) => (a.n === "其他") - (b.n === "其他") || b.v - a.v), hi = Math.max(...use.map(r => r.v), 0) || 1;
+  return '<div class="rz2003-rank" data-ryantey2003="rank"><p>' + esc(d) + " · 按国家（地区）· " + esc(use[0].u) + "</p>" +
+    use.map(r => "<div><span>" + esc(r.n) + '</span><i><b style="width:' + Math.max(.5, Math.max(0, r.v) / hi * 100).toFixed(1) + '%"></b></i><em>' + fmtV(r.v) + "</em></div>").join("") + "</div>";
 }
 /* ---------- process flows (ryantey2003): equipment icons on a lane, material dots flowing through the pipes ---------- */
 // one stage = 150 x 128 user units; icons sit on the ground line y=112, pipes run at y=82, feeds drop in from the top

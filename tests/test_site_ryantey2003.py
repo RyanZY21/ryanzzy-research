@@ -55,6 +55,11 @@ CD = {"generator": RT2003 + "-chain-data", "updated": "2026-12-10", "source": "S
             {"n": "光伏玻璃（测试）", "cap": "测试路线一", "st": [{"k": "heap", "n": "石英砂", "o": "ore"}, {"k": "melt", "n": "熔窑", "a": "约 1,500 °C", "f": "纯碱", "o": "melt"},
                                                          {"k": "glass", "n": "光伏玻璃", "l": "银浆 →", "to": "pv:aux|银浆"}]},
             {"n": "胶膜（测试）", "st": [{"k": "bag", "n": "EVA 粒子", "o": "powder"}, {"k": "roll", "n": "胶膜", "l": "组件 →", "to": "pv:module"}]}]}},
+    # a sub with 9+ charts in several groups: headings, and a by-country group led by a ranking of the latest month
+    "pv:trade": {"subs": [{"n": "出口", "prices": [], "series":
+        [{"id": "g%d" % i, "n": "组件出口量（测试%d）" % i, "u": "GW", "f": "月", "k": "bar", "m": "进出口", "p": [["2026-10", 20 + i]]} for i in range(2)] +
+        [{"id": "c%d" % i, "n": "组件出口 · " + c, "u": "GW", "f": "月", "k": "bar", "m": "组件出口（分国别）", "p": [["2026-09", 1], ["2026-10", v]]}
+         for i, (c, v) in enumerate([("其他", 9.5), ("荷兰", 2.07), ("沙特阿拉伯", 3.87), ("巴西", 1.09), ("印度", 0.37), ("西班牙", 0.53), ("德国", 0.16)])]}]},
     "ess:system": {"subs": [], "proc": {"src": "储能拆解平台", "levels": [{"v": "5.016 MWh", "n": "储能系统", "m": "含 12 个电池簇"}, {"v": "418 kWh", "n": "电池簇", "m": ""}]}}},
     "flow_note": "温度是该工序的典型区间（测试）"}
 # every icon the private repo's flow data may use (its tools/build_chain_data_ryantey2003.py FLOW_ICONS); the page must draw each one
@@ -472,6 +477,26 @@ class SiteTest(unittest.TestCase):
         self.assertIn("典型区间", p.inner_text(".rz2003-fx figcaption"))
         self.assertTrue(p.is_visible('.rz2003-subnav [data-jump="cd-proc"]'))
         self.assertEqual(p.errors, [])
+
+    def test_series_groups_and_country_ranking(self):
+        p = self.page(); p.goto(self.srv.url)
+        self.unlock(p)
+        p.goto(self.srv.url + "#/n/pv:trade"); p.wait_for_timeout(500)
+        heads = [" ".join(t.split()) for t in p.locator(".rz2003-sgh").all_inner_texts()]
+        self.assertEqual(heads, ["进出口 2", "组件出口（分国别） 7"])
+        self.assertEqual(p.locator(".rz2003-scs").count(), 2)
+        rank = p.locator(".rz2003-rank")
+        self.assertEqual(rank.count(), 1)
+        self.assertIn("2026-10", rank.locator("p").inner_text())
+        names = rank.locator("span").all_inner_texts()
+        self.assertEqual(names[:3], ["沙特阿拉伯", "荷兰", "巴西"])  # largest first
+        self.assertEqual(names[-1], "其他")  # the remainder goes last, whatever its size
+        self.assertEqual(rank.locator("em").first.inner_text(), "3.87")
+        w = [float(b.get_attribute("style").split(":")[1].rstrip("%")) for b in rank.locator("b").all()]
+        self.assertEqual(w[-1], 100.0)  # bars share one scale
+        # a sub with few charts stays one grid, no headings
+        p.goto(self.srv.url + "#/n/pv:aux"); p.wait_for_timeout(500)
+        self.assertEqual(p.locator(".rz2003-sgh").count(), 0)
 
     def test_chain_data(self):
         p = self.page(); p.goto(self.srv.url)
