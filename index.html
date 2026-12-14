@@ -23,7 +23,10 @@
   --accent:light-dark(#A8302C,#E3685F);--accent-ink:light-dark(#8F2724,#F08A82);--accent-soft:light-dark(#F7E9E8,#3A2120);--mark:light-dark(#D4000F,#FF5A63);
   --blue:light-dark(#1E5FB3,#7CA8EC);--blue-soft:light-dark(#E7EEF8,#1B2738);--amber:light-dark(#B7791F,#E0A84A);--amber-soft:light-dark(#FBF1E1,#33281A);
   --up:light-dark(#A8302C,#F08A82);--down:light-dark(#1F7A4D,#6CCB98);--warn:light-dark(#7E5300,#E6BC5C);--warn-soft:light-dark(#FFF4D9,#2E2610);--warn-line:light-dark(#E8C67A,#6B5520);
-  --pv:light-dark(#A8302C,#E3685F);--ess:light-dark(#1E5FB3,#7CA8EC);--t-note:light-dark(#2C2C2C,#C9CED6);
+  --pv:light-dark(#A8302C,#E3685F);--ess:light-dark(#1E5FB3,#7CA8EC);
+  /* text on a filled colour (buttons, selected chips, tags): white on the deep light-mode fills, near-black on the lighter dark-mode fills */
+  --on-c:light-dark(#FFFFFF,#14171C);
+  --r1:light-dark(#B7791F,#E0A84A);--r2:light-dark(#2F7D6B,#5CC0A6);--r3:light-dark(#7A4FA0,#B392E0);--r4:light-dark(#5E6C80,#9AA8BC);--t-note:light-dark(#2C2C2C,#C9CED6);
   /* map ramp: one red hue, more entries = further from the background (light: light → dark; dark: dark → bright) */
   --m1:light-dark(#E6A39B,#4A2724);--m2:light-dark(#D57B72,#7A332D);--m3:light-dark(#C1544C,#A9463F);--m4:light-dark(#9E342E,#D2665C);--m5:light-dark(#6F1712,#F09A90);
   --m0:light-dark(#E3E6EA,#2A2F37);--mr:light-dark(#F6E8E6,#2E1F1E);--mr-line:light-dark(#E3BDB8,#5A3531);
@@ -46,7 +49,7 @@ a{color:var(--blue)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 .rz2003-btn{display:inline-flex;align-items:center;gap:.4rem;min-height:44px;padding:.45rem 1.05rem;border-radius:6px;border:1px solid var(--line);background:var(--surface);cursor:pointer;font-size:.95rem;text-decoration:none;color:var(--ink)}
 .rz2003-btn:hover{background:var(--surface-2)}
-.rz2003-btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+.rz2003-btn.pri{background:var(--accent);border-color:var(--accent);color:var(--on-c)}
 .rz2003-btn.pri:hover{background:var(--accent-ink)}
 /* ryantey2003 · brand lockup: serif small-caps wordmark RYANZZY, a Si/Li element badge on its shoulder (PV red, ESS blue),
    serif slogan underneath. Every size is in em off .rz2003-logo, so one font-size scales the whole lockup and it never clips. */
@@ -103,11 +106,11 @@ a{color:var(--blue)}
 .rz2003-lock .remember{display:flex;align-items:center;gap:.55rem;margin:1.15rem 0 0;font-size:.92rem;color:var(--ink-2);cursor:pointer}
 .rz2003-lock .remember input{width:1.1rem;height:1.1rem;margin:0;accent-color:var(--accent)}
 .rz2003-lock .remember small{color:var(--ink-3);font-size:.82rem}
-.rz2003-go{display:flex;align-items:center;justify-content:center;gap:.55rem;width:100%;height:3.3rem;margin-top:1.6rem;border:0;border-radius:10px;background:var(--accent);color:#fff;font-size:1.04rem;font-weight:600;letter-spacing:.04em;cursor:pointer;transition:background .15s,transform .15s}
+.rz2003-go{display:flex;align-items:center;justify-content:center;gap:.55rem;width:100%;height:3.3rem;margin-top:1.6rem;border:0;border-radius:10px;background:var(--accent);color:var(--on-c);font-size:1.04rem;font-weight:600;letter-spacing:.04em;cursor:pointer;transition:background .15s,transform .15s}
 .rz2003-go:hover{background:var(--accent-ink)}
 .rz2003-go:active{transform:translateY(1px)}
 .rz2003-go[disabled]{cursor:progress;background:var(--accent-ink)}
-.rz2003-go .spin{display:none;width:1.05rem;height:1.05rem;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:rz2003-spin .8s linear infinite}
+.rz2003-go .spin{display:none;width:1.05rem;height:1.05rem;border:2px solid color-mix(in srgb,var(--on-c) 35%,transparent);border-top-color:var(--on-c);border-radius:50%;animation:rz2003-spin .8s linear infinite}
 .rz2003-go[disabled] .spin{display:block}
 .rz2003-go[disabled] .arr{display:none}
 @keyframes rz2003-spin{to{transform:rotate(360deg)}}
@@ -215,9 +218,9 @@ body[data-page=home] #topSearch{display:none}
 .rz2003-sec h2{margin:0;font-size:1.45rem}
 .rz2003-sec span{color:var(--ink-3);font-size:.9rem}
 .rz2003-sec .more{margin-left:auto;color:var(--accent);text-decoration:none;font-size:.95rem}
-.rz2003-ask{position:fixed;right:clamp(1rem,2vw,2rem);bottom:clamp(1rem,2vw,2rem);z-index:30;display:inline-flex;align-items:center;gap:.45rem;padding:.85rem 1.55rem;border-radius:999px;background:var(--accent);color:#fff;text-decoration:none;font-weight:700;font-size:1.02rem;box-shadow:0 10px 26px rgba(168,48,44,.32)}
+.rz2003-ask{position:fixed;right:clamp(1rem,2vw,2rem);bottom:clamp(1rem,2vw,2rem);z-index:30;display:inline-flex;align-items:center;gap:.45rem;padding:.85rem 1.55rem;border-radius:999px;background:var(--accent);color:var(--on-c);text-decoration:none;font-weight:700;font-size:1.02rem;box-shadow:0 10px 26px rgba(168,48,44,.32)}
 .rz2003-ask:hover{background:var(--accent-ink)}
-.rz2003-ask svg{width:1.05rem;height:1.05rem;stroke:var(--surface)}
+.rz2003-ask svg{width:1.05rem;height:1.05rem;stroke:var(--on-c)}
 </style>
 <style>
 /* home panel: hero + map, headline numbers, value-chain flow */
@@ -227,7 +230,7 @@ body[data-page=home] #topSearch{display:none}
 .rz2003-lede{margin:0 0 1.7rem;max-width:34em;font-size:1.16rem;line-height:1.9;color:var(--ink-2)}
 .rz2003-hs{display:flex;max-width:40rem}
 .rz2003-hs input{flex:1;height:3.4rem;padding:0 1.1rem;font-size:max(16px,1.02rem);border:1px solid var(--line-2);border-right:0;border-radius:3px 0 0 3px;background:var(--surface)}
-.rz2003-hs button{flex:none;padding:0 1.45rem;border:0;border-radius:0 3px 3px 0;background:var(--accent);color:#fff;font-size:1.02rem;font-weight:500;cursor:pointer;white-space:nowrap}
+.rz2003-hs button{flex:none;padding:0 1.45rem;border:0;border-radius:0 3px 3px 0;background:var(--accent);color:var(--on-c);font-size:1.02rem;font-weight:500;cursor:pointer;white-space:nowrap}
 .rz2003-hs button:hover{background:var(--accent-ink)}
 .rz2003-hs input{height:2.75rem;font-size:max(16px,.95rem);padding:0 1rem}
 .rz2003-hs button{padding:0 1.15rem;font-size:.92rem}
@@ -427,7 +430,7 @@ body[data-page=p] .rz2003-main{max-width:none;padding-bottom:2rem}
 .rz2003-io b{color:var(--c,var(--accent))}
 .rz2003-steps{display:flex;flex-wrap:wrap;gap:.45rem;margin:0 0 1.1rem;padding:0;list-style:none;counter-reset:st}
 .rz2003-steps li{counter-increment:st;display:flex;align-items:center;gap:.45rem;padding:.35rem .75rem .35rem .4rem;border:1px solid var(--line);border-radius:999px;font-size:.86rem;background:var(--bg)}
-.rz2003-steps li::before{content:counter(st);display:grid;place-items:center;width:1.35rem;height:1.35rem;border-radius:50%;background:var(--c,var(--accent));color:#fff;font:600 .72rem/1 var(--f-num)}
+.rz2003-steps li::before{content:counter(st);display:grid;place-items:center;width:1.35rem;height:1.35rem;border-radius:50%;background:var(--c,var(--accent));color:var(--on-c);font:600 .72rem/1 var(--f-num)}
 .rz2003-steps.lv li::before{content:"L" counter(st, decimal);width:auto;padding:0 .35rem;border-radius:3px}
 .rz2003-steps.lv b{font:600 .9rem/1 var(--f-num)}
 .rz2003-steps.lv small{color:var(--ink-3);font:500 .78rem/1 var(--f-num)}
@@ -512,7 +515,7 @@ svg .xd{fill:var(--surface);stroke:var(--ink);stroke-width:2;pointer-events:none
 .rz2003-head .count{font-family:var(--f-num);color:var(--ink-3);font-size:1rem}
 .rz2003-chips{display:flex;flex-wrap:wrap;gap:.4rem;margin:0 0 1.1rem}
 .rz2003-chip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:.15rem .75rem;font-size:.82rem;cursor:pointer;min-height:30px;text-decoration:none;color:var(--ink);display:inline-flex;align-items:center;gap:.35rem}
-.rz2003-chip[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.rz2003-chip[aria-pressed=true]{background:var(--ink);color:var(--on-c);border-color:var(--ink)}
 .rz2003-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,24rem),1fr));gap:.8rem}
 .rz2003-card{display:block;text-decoration:none;color:inherit;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:.95rem 1.1rem 1rem;transition:border-color .15s}
 .rz2003-card:hover{border-color:var(--accent)}
@@ -596,14 +599,14 @@ svg .xd{fill:var(--surface);stroke:var(--ink);stroke-width:2;pointer-events:none
 .rz2003-fx .fx-hd small{display:block;font-size:.78rem;color:var(--ink-3)}
 .rz2003-fx .fx-ctl{display:flex;align-items:center;gap:.45rem;flex-wrap:wrap}
 .rz2003-fx .fx-ctl .rz2003-btn{min-height:30px;padding:.15rem .8rem;font-size:.8rem}
-.rz2003-fx [data-fx="play"]{background:var(--c);border-color:var(--c);color:#fff;border-radius:999px}
+.rz2003-fx [data-fx="play"]{background:var(--c);border-color:var(--c);color:var(--on-c);border-radius:999px}
 .rz2003-fx .rates{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
 .rz2003-fx .rates button{min-height:30px;min-width:2.6rem;padding:0 .5rem;border:0;border-left:1px solid var(--line);background:var(--surface);font:600 .78rem/1 var(--f-num);color:var(--ink-2);cursor:pointer}
 .rz2003-fx .rates button:first-child{border-left:0}
-.rz2003-fx .rates button[aria-pressed="true"]{background:var(--c);color:#fff}
+.rz2003-fx .rates button[aria-pressed="true"]{background:var(--c);color:var(--on-c)}
 .rz2003-fx .fx-tabs{display:flex;flex-wrap:wrap;gap:.35rem;margin:.8rem 0 0}
 .rz2003-fx .fx-tabs button{padding:.3rem .8rem;border:1px solid var(--line);border-radius:5px;background:var(--surface);font-size:.82rem;font-weight:600;color:var(--ink-2);cursor:pointer}
-.rz2003-fx .fx-tabs button[aria-selected="true"]{background:var(--rc);border-color:var(--rc);color:#fff}
+.rz2003-fx .fx-tabs button[aria-selected="true"]{background:var(--rc);border-color:var(--rc);color:var(--on-c)}
 .rz2003-fx .fx-scroll{overflow-x:auto;margin:.7rem -.3rem 0;padding:0 .3rem .4rem}
 .rz2003-fx .fx-lane{--rc:var(--c);min-width:calc(var(--n) * 118px);max-width:calc(var(--n) * 200px);padding:.7rem .6rem .8rem;border-radius:10px;background:color-mix(in srgb,var(--rc) 5%,var(--surface));color:var(--rc)}
 .rz2003-fx .fx-lane[hidden]{display:none}
@@ -637,6 +640,7 @@ svg .xd{fill:var(--surface);stroke:var(--ink);stroke-width:2;pointer-events:none
 .rz2003-fx .bolt{stroke:#E8B21E;stroke-width:2}
 .rz2003-fx .flame{stroke:#E8742E;stroke-width:2}
 .rz2003-fx .spark{stroke:#E8B21E;stroke-width:2}
+.rz2003-fx .beam{fill:none;stroke:#E8423A;stroke-width:2.6;stroke-linecap:round}
 .rz2003-fx .wires{stroke:var(--ink-3);stroke-width:1.2}
 .rz2003-fx .blade{stroke:var(--ink-2);stroke-width:3}
 .rz2003-fx .sheet{stroke:var(--ink-3);stroke-width:2.4}
@@ -708,7 +712,7 @@ body.rz2003-has-tick{--rz2003-tick-h:2.2rem}
 .rz2003-tick .c{font:600 .92em var(--f-num);color:var(--tk-u)}
 .rz2003-tick .c.up{color:var(--tk-up)}
 .rz2003-tick .c.dn{color:var(--tk-dn)}
-.rz2003-tick .ch{flex:none;margin:0 .2rem 0 .8rem;padding:0 .55rem;border-radius:3px;background:var(--c);color:#fff;font-size:.82em;font-weight:700;letter-spacing:.12em;line-height:1.7}
+.rz2003-tick .ch{flex:none;margin:0 .2rem 0 .8rem;padding:0 .55rem;border-radius:3px;background:var(--c);color:var(--on-c);font-size:.82em;font-weight:700;letter-spacing:.12em;line-height:1.7}
 @keyframes rz2003-tick{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 @media (prefers-reduced-motion:reduce){.rz2003-tick{overflow-x:auto}.rz2003-tick-track{animation:none}.rz2003-tick .grp[aria-hidden]{display:none}}
 </style>
@@ -872,6 +876,7 @@ const CHAINS = [
     {k:"bos", n:"逆变器与系统", up:"逆变器 · 支架", down:"电站", re:/逆变器|inverter|支架|跟踪支架|汇流箱|BOS|微逆|组串式/i},
     {k:"equip", n:"设备", up:"整线 · 技改", down:"各环节产能", re:/设备|整线|技改/i},
     {k:"install", n:"装机与项目", up:"开发商 · 招标", down:"并网发电", re:/装机|项目库|电站|PPA|RUPTL|PLN|开发商|招标|需求|installation/i},
+    {k:"power", n:"电力", up:"并网发电", down:"电网 · 用户", re:/电价|现货|绿电|绿证|机制电价|136 ?号文|消纳|弃光|利用率|峰谷|发电量|用电量|电力市场|power market/i},
     {k:"trade", n:"贸易与政策", up:"关税 · 本地含量", down:"海外市场", re:/出口|进口|贸易|关税|232|双反|AD\/CVD|301|ALMM|DCR|TKDN|本地含量|本土含量|政策|消费税|能效|NZIA|CBAM|原产地/i}]},
   {k:"ess", n:"储能产业链", sub:"锂", c:"var(--ess)", lead:"从锂资源到储能电站：锂盐、四大主材、电芯、系统集成的价格与供需，再到 AIDC 与电力，以及招标、需求与市场机制。", sectors:["ess","pvess","other",""], nodes:[
     {k:"lithium", n:"锂资源与锂盐", up:"锂辉石 · 盐湖", down:"正极材料", re:/碳酸锂|氢氧化锂|锂矿|锂辉石|锂云母|盐湖|锂资源|锂盐|lithium/i},
@@ -1435,6 +1440,7 @@ const FX_ICONS = {
   rods: () => '<g class="o-si solid"><rect x="48" y="64" width="13" height="48" rx="3"/><rect x="68" y="56" width="13" height="56" rx="3"/><rect x="88" y="66" width="13" height="46" rx="3"/></g><path class="ln" d="M40 112h70"/>',
   granule: () => '<g class="o-si dots">' + [[58,108],[66,108],[74,108],[82,108],[90,108],[62,101],[70,101],[78,101],[86,101],[66,94],[74,94],[82,94],[70,87],[78,87],[74,80]].map(([x, y]) => '<circle cx="' + x + '" cy="' + y + '" r="3.6"/>').join("") + "</g>",
   wafer: () => '<g class="o-wafer solid">' + [0, 1, 2, 3].map(i => '<path d="M' + (46 + i * 4) + " " + (104 - i * 9) + 'l34-8 28 8-34 8Z"/>').join("") + "</g>",
+  laser: () => '<rect class="bx" x="60" y="28" width="30" height="24" rx="3"/><path class="ln" d="M66 40h18M75 52v6"/><path class="beam flick" d="M75 58v34"/><rect class="o-wafer solid" x="40" y="94" width="70" height="8" rx="1"/><path class="spark flick" d="M75 93l-7-5M75 93l7-5M75 93h-9M75 93h9"/><path class="ln" d="M28 112h94"/>',
   pvcell: () => '<rect class="o-cell solid" x="50" y="62" width="50" height="50" rx="2"/><path class="fing" d="M50 75h50M50 87h50M50 99h50M63 62v50M75 62v50M87 62v50"/>',
   panel: () => '<path class="o-panel solid" d="M30 98l18-40h72l-18 40Z"/><path class="fing" d="M36 85h72M42 72h72M54 58l-18 40M72 58l-18 40M90 58l-18 40"/><path class="ln" d="M66 98l-6 14M96 98l6 14M50 112h60"/>',
   glass: () => '<path class="o-glass solid op" d="M34 106l20-46h64l-20 46Z"/><path class="ln" d="M60 72l-8 18M74 72l-5 12"/><path class="ln" d="M30 112h90"/>',
@@ -1502,7 +1508,7 @@ function fxLane(r, ri, color){
     '<svg viewBox="0 0 ' + n * FX_W + " " + FX_H + '" role="img" aria-label="' + esc(r.n + "：" + st.map(s => s.n).join(" → ")) + '">' + pipes + icons + "</svg>" +
     '<div class="lbl">' + labels + "</div></div>";
 }
-const FX_ROUTE_COLORS = ["", "#B7791F", "#2F7D6B", "#7A4FA0", "#5E6C80"];
+const FX_ROUTE_COLORS = ["", "var(--r1)", "var(--r2)", "var(--r3)", "var(--r4)"];
 function flowHtml(key, color){
   const d = cdOf(key), fl = d && d.flow, rs = fl ? arr(fl.routes) : []; if (!rs.length) return "";
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;

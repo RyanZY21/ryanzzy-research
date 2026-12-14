@@ -59,7 +59,7 @@ CD = {"generator": RT2003 + "-chain-data", "updated": "2026-12-10", "source": "S
     "flow_note": "温度是该工序的典型区间（测试）"}
 # every icon the private repo's flow data may use (its tools/build_chain_data_ryantey2003.py FLOW_ICONS); the page must draw each one
 FLOW_ICONS = ["arc", "bag", "bandsaw", "bath", "bell", "cell", "chamber", "chips", "chunk", "coater", "column", "container", "crusher", "drum", "dryer",
-              "fbr", "frame", "glass", "granule", "grid", "heap", "inverter", "kiln", "ladle", "melt", "mixer", "panel", "pond", "press", "print", "puller",
+              "fbr", "frame", "glass", "granule", "grid", "heap", "inverter", "kiln", "ladle", "laser", "melt", "mixer", "panel", "pond", "press", "print", "puller",
               "pvcell", "rack", "reactor", "rods", "roll", "rolls", "stack", "tube", "tunnel", "wafer", "weld", "winder", "wiresaw"]
 FIN = {"generator": RT2003 + "-fin-pv", "as_of": "2026-08-18", "period_note": "FY2025 + 2026Q1", "source": "测试财报来源", "unit": "亿元",
        "periods": ["2024A", "2025A", "2026Q1"], "stages": [{"n": "组件/一体化", "node": "pv:module"}, {"n": "逆变器", "node": None}],
@@ -280,7 +280,7 @@ class SiteTest(unittest.TestCase):
         self.assertTrue(p.is_visible('#nav a[href="#/n/pv:cell"]'))
         self.assertEqual(p.get_attribute('#nav a[aria-current="page"]', "href"), "#/n/pv:cell")
         self.assertIn("in", p.get_attribute('#nav .rz2003-chain[data-chain="pv"]', "class"))
-        self.assertEqual(p.locator('#nav .rz2003-chain[data-chain="pv"] .kids a.kid:not(.sub):not(.pg)').count(), 10)  # ten segments (plus the whole-chain page line)
+        self.assertEqual(p.locator('#nav .rz2003-chain[data-chain="pv"] .kids a.kid:not(.sub):not(.pg)').count(), 11)  # eleven segments, 电力 included (plus the whole-chain page line)
         nav = p.inner_text("#nav")
         self.assertTrue(nav.find("储能产业链") < nav.find("财报分析") < nav.find("资料类型") < nav.find("未归入环节"), nav)  # 财报 after the chains, 未归入 at the bottom
         p.goto(self.srv.url + "#/n/pv:aux/1"); p.wait_for_timeout(600)  # a segment opens to its sub-industries; a sub link jumps to its section
@@ -478,7 +478,7 @@ class SiteTest(unittest.TestCase):
         self.unlock(p)
         p.goto(self.srv.url + "#/c/pv"); p.wait_for_timeout(500)
         segs = p.locator(".rz2003-segs .seg")
-        self.assertEqual(segs.count(), 10)  # 工业硅 … 贸易与政策
+        self.assertEqual(segs.count(), 11)  # 工业硅 … 电力、贸易与政策
         self.assertEqual(segs.first.locator("b").first.inner_text(), "工业硅")
         aux = p.locator('.rz2003-segs .seg[href="#/n/pv:aux"]').inner_text()
         for t in ("光伏玻璃 · 银浆", "3.2mm 镀膜玻璃", "17", "2 个价格 · 2 组数据"):
