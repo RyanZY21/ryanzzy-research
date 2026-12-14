@@ -411,6 +411,12 @@ body[data-page=p] .rz2003-main{max-width:none;padding-bottom:2rem}
 .rz2003-rank i{display:block;height:.72rem}
 .rz2003-rank b{display:block;height:100%;background:var(--c,var(--blue));border-radius:0 3px 3px 0}
 .rz2003-rank em{font:600 .84rem var(--f-num);font-style:normal;color:var(--ink);text-align:right}
+.rz2003-more{margin-top:1rem}
+.rz2003-more summary{display:inline-flex;align-items:center;gap:.35rem;cursor:pointer;font-size:.84rem;color:var(--ink-2);padding:.35rem .8rem;border:1px solid var(--line);border-radius:999px;list-style:none}
+.rz2003-more summary::-webkit-details-marker{display:none}
+.rz2003-more summary::before{content:"▸";font-size:.75rem}
+.rz2003-more[open] summary::before{content:"▾"}
+.rz2003-more summary:hover{background:var(--hover)}
 .rz2003-scs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,19rem),1fr));gap:1rem 1.2rem;margin-top:1.1rem}
 .rz2003-sc{position:relative;margin:0;padding:.75rem .8rem .3rem;border:1px solid var(--grid);border-radius:6px;cursor:zoom-in;transition:border-color .15s,box-shadow .15s}
 [data-zoom]{cursor:zoom-in}
@@ -1441,19 +1447,21 @@ function subSections(key, color){
 }
 // ryantey2003 · a sub with many charts is split under headings (产量与开工, 库存, 成本与利润, 进出口…; the builder sorts them);
 // trade by country leads with a ranking of the latest month
+const SG_SHOW = 12;  // charts shown per group before "展开其余"
 function seriesGroups(ss){
-  const grid = list => '<div class="rz2003-scs">' + list.map(seriesSvg).join("") + "</div>";
+  const grid = list => '<div class="rz2003-scs">' + list.slice(0, SG_SHOW).map(seriesSvg).join("") + "</div>" +
+    (list.length > SG_SHOW ? '<details class="rz2003-more" data-ryantey2003="more"><summary>展开其余 ' + (list.length - SG_SHOW) + ' 张图</summary><div class="rz2003-scs">' + list.slice(SG_SHOW).map(seriesSvg).join("") + "</div></details>" : "");
   if (ss.length <= 8 || new Set(ss.map(r => r.m || "其他")).size < 2) return grid(ss);
   const gs = []; ss.forEach(r => { const m = r.m || "其他"; let g = gs.find(x => x.m === m); if (!g) gs.push(g = {m, list: []}); g.list.push(r); });
-  return gs.map(g => '<h3 class="rz2003-sgh" data-ryantey2003="group">' + esc(g.m) + " <small>" + g.list.length + "</small></h3>" + (/分国别/.test(g.m) ? rankHtml(g.list) : "") + grid(g.list)).join("");
+  return gs.map(g => '<h3 class="rz2003-sgh" data-ryantey2003="group">' + esc(g.m) + " <small>" + g.list.length + "</small></h3>" + (/分国别|分地区/.test(g.m) ? rankHtml(g.list, /分地区/.test(g.m) ? "按地区" : "按国家（地区）") : "") + grid(g.list)).join("");
 }
-function rankHtml(list){
+function rankHtml(list, by){
   const rows = list.map(r => { const p = arr(r.p).filter(q => q[1] != null && !isNaN(+q[1])), l = p[p.length - 1]; return l && {n: String(r.n).split(" · ").pop(), d: l[0], v: +l[1], u: r.u || ""}; }).filter(Boolean);
   if (rows.length < 3) return "";
   const cnt = {}; rows.forEach(r => cnt[r.d] = (cnt[r.d] || 0) + 1);
   const d = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a] || (a < b ? 1 : -1))[0];
   const use = rows.filter(r => r.d === d).sort((a, b) => (a.n === "其他") - (b.n === "其他") || b.v - a.v), hi = Math.max(...use.map(r => r.v), 0) || 1;
-  return '<div class="rz2003-rank" data-ryantey2003="rank"><p>' + esc(d) + " · 按国家（地区）· " + esc(use[0].u) + "</p>" +
+  return '<div class="rz2003-rank" data-ryantey2003="rank"><p>' + esc(d) + " · " + esc(by || "按国家（地区）") + " · " + esc(use[0].u) + "</p>" +
     use.map(r => "<div><span>" + esc(r.n) + '</span><i><b style="width:' + Math.max(.5, Math.max(0, r.v) / hi * 100).toFixed(1) + '%"></b></i><em>' + fmtV(r.v) + "</em></div>").join("") + "</div>";
 }
 /* ---------- process flows (ryantey2003): equipment icons on a lane, material dots flowing through the pipes ---------- */

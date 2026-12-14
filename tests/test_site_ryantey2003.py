@@ -59,7 +59,8 @@ CD = {"generator": RT2003 + "-chain-data", "updated": "2026-12-10", "source": "S
     "pv:trade": {"subs": [{"n": "出口", "prices": [], "series":
         [{"id": "g%d" % i, "n": "组件出口量（测试%d）" % i, "u": "GW", "f": "月", "k": "bar", "m": "进出口", "p": [["2026-10", 20 + i]]} for i in range(2)] +
         [{"id": "c%d" % i, "n": "组件出口 · " + c, "u": "GW", "f": "月", "k": "bar", "m": "组件出口（分国别）", "p": [["2026-09", 1], ["2026-10", v]]}
-         for i, (c, v) in enumerate([("其他", 9.5), ("荷兰", 2.07), ("沙特阿拉伯", 3.87), ("巴西", 1.09), ("印度", 0.37), ("西班牙", 0.53), ("德国", 0.16)])]}]},
+         for i, (c, v) in enumerate([("其他", 9.5), ("荷兰", 2.07), ("沙特阿拉伯", 3.87), ("巴西", 1.09), ("印度", 0.37), ("西班牙", 0.53), ("德国", 0.16)] +
+                                    [("小国%d" % j, 0.01 * (j + 1)) for j in range(8)])]}]},
     "ess:system": {"subs": [], "proc": {"src": "储能拆解平台", "levels": [{"v": "5.016 MWh", "n": "储能系统", "m": "含 12 个电池簇"}, {"v": "418 kWh", "n": "电池簇", "m": ""}]}}},
     "flow_note": "温度是该工序的典型区间（测试）"}
 # every icon the private repo's flow data may use (its tools/build_chain_data_ryantey2003.py FLOW_ICONS); the page must draw each one
@@ -483,8 +484,14 @@ class SiteTest(unittest.TestCase):
         self.unlock(p)
         p.goto(self.srv.url + "#/n/pv:trade"); p.wait_for_timeout(500)
         heads = [" ".join(t.split()) for t in p.locator(".rz2003-sgh").all_inner_texts()]
-        self.assertEqual(heads, ["进出口 2", "组件出口（分国别） 7"])
-        self.assertEqual(p.locator(".rz2003-scs").count(), 2)
+        self.assertEqual(heads, ["进出口 2", "组件出口（分国别） 15"])
+        # a group shows 12 charts; the rest wait behind 展开其余
+        self.assertEqual(p.locator(".rz2003-scs").count(), 3)
+        more = p.locator(".rz2003-more")
+        self.assertEqual(more.locator("summary").inner_text().strip(), "展开其余 3 张图")
+        self.assertFalse(more.locator(".rz2003-sc").first.is_visible())
+        more.locator("summary").click(); p.wait_for_timeout(200)
+        self.assertTrue(more.locator(".rz2003-sc").first.is_visible())
         rank = p.locator(".rz2003-rank")
         self.assertEqual(rank.count(), 1)
         self.assertIn("2026-10", rank.locator("p").inner_text())
