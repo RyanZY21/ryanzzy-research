@@ -1439,16 +1439,23 @@ function chgHtml(v){
   return r ? '<span class="rz2003-chg ' + (r > 0 ? "up" : "dn") + '">' + (r > 0 ? "▲ " : "▼ ") + Math.abs(r).toFixed(1) + "%</span>" : '<span class="rz2003-chg">持平</span>';
 }
 const shortD = d => /^\d{4}-\d{2}-\d{2}$/.test(d) ? d.slice(5) : /^\d{4}-\d{2}$/.test(d) ? d.slice(2) : d;
+// ryantey2003 · prices go back to 2025-01; the row's little line shows the last half year, a click shows all of it
+function lastMonths(p, m){
+  const a = arr(p); if (!a.length) return a;
+  const d = new Date(String(a[a.length - 1][0]).slice(0, 10)); if (isNaN(d)) return a.slice(-130);
+  d.setMonth(d.getMonth() - m); const iso = d.toISOString().slice(0, 10);
+  return a.filter(q => String(q[0]) >= iso);
+}
 function sparkSvg(p){
   const v = arr(p).map(z => +z[1]).filter(x => !isNaN(x)); if (v.length < 2) return "";
   const W = 104, H = 28, lo = Math.min(...v), hi = Math.max(...v), sp = hi - lo || 1, X = i => 3 + i / (v.length - 1) * (W - 6), Y = x => H - 4 - (x - lo) / sp * (H - 8);
   return '<svg class="rz2003-spark" viewBox="0 0 ' + W + " " + H + '" aria-hidden="true"><polyline points="' + v.map((x, i) => X(i).toFixed(1) + "," + Y(x).toFixed(1)).join(" ") + '"/><circle cx="' + X(v.length - 1).toFixed(1) + '" cy="' + Y(v[v.length - 1]).toFixed(1) + '" r="2.4"/></svg>';
 }
 function priceTable(list){
-  return '<div class="rz2003-tw rz2003-pt" data-ryantey2003="prices"><table><thead><tr><th>价格</th><th class="txt">规格</th><th>最新</th><th>单位</th><th>近 1 月</th><th>近 3 月</th><th>6 月以来走势</th><th>日期</th></tr></thead><tbody>' +
+  return '<div class="rz2003-tw rz2003-pt" data-ryantey2003="prices"><table><thead><tr><th>价格</th><th class="txt">规格</th><th>最新</th><th>单位</th><th>近 1 月</th><th>近 3 月</th><th>近半年走势</th><th>日期</th></tr></thead><tbody>' +
     list.map((r, i) => '<tr' + (i >= PT_SHOW ? ' class="x"' : "") + (arr(r.p).length > 1 ? zoomable({t: r.n, u: r.u, sub: ["SMM 价格", r.s].filter(Boolean).join(" · "), rows: arr(r.p).map(q => [q[0], +q[1]]),
       svg: () => seriesChart({n: r.n, u: r.u, k: "line", p: r.p}, 920, 380, true)}) : "") + '><td class="txt" title="' + esc(r.c || "") + '">' + esc(r.n) + '</td><td class="txt sp">' + esc(r.s || "") + "</td><td><b>" + (r.v == null ? "—" : fmtV(r.v)) + "</b></td><td class=\"u\">" + esc(r.u || "") + "</td><td>" + chgHtml(r.m1) + "</td><td>" + chgHtml(r.m3) +
-      '</td><td class="sk">' + sparkSvg(r.p) + "</td><td>" + esc(shortD(r.d || "")) + "</td></tr>").join("") + "</tbody></table></div>" +
+      '</td><td class="sk">' + sparkSvg(lastMonths(r.p, 6)) + "</td><td>" + esc(shortD(r.d || "")) + "</td></tr>").join("") + "</tbody></table></div>" +
     (list.length > PT_SHOW ? '<button type="button" class="rz2003-chip rz2003-pmore" data-pmore data-ryantey2003="more-prices">展开其余 ' + (list.length - PT_SHOW) + " 个价格</button>" : "");
 }
 const PT_SHOW = 20;  // price rows shown before "展开其余"
