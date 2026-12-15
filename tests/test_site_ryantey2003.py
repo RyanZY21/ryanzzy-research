@@ -645,6 +645,7 @@ class SiteTest(unittest.TestCase):
         self.assertIn("1 / 3", view)  # loss-making companies in 2025
         self.assertEqual(p.locator(".rz2003-fbar").count(), 3)  # PV: two segments; storage: one
         self.assertEqual([t.split()[0] for t in p.locator(".rz2003-fch").all_inner_texts()], ["光伏", "储能"])
+        self.assertEqual(p.evaluate("getComputedStyle(document.querySelector('.rz2003-fbar i.neg')).backgroundColor"), "rgb(168, 48, 44)")  # losses stay red under the blue design
         self.assertIn("储能", p.inner_text('#nav .rz2003-fold[data-fold="fin"] .rz2003-navlab >> nth=1'))
         self.assertIn("测试财报来源", view)
         p.click('.rz2003-tw a[href="#/f/%E7%BB%84%E4%BB%B6%2F%E4%B8%80%E4%BD%93%E5%8C%96"]'); p.wait_for_timeout(500)
