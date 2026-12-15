@@ -1486,7 +1486,7 @@ function seriesSvg(z){
   const pts = arr(z.p).filter(q => q[1] != null && !isNaN(+q[1])); if (!pts.length) return "";
   const last = pts[pts.length - 1], sub = (z.f ? z.f + "度 · " : "") + "SMM";
   return '<figure class="rz2003-sc" data-ryantey2003="series"' + zoomable({t: z.n, u: z.u, sub, rows: pts.map(q => [q[0], +q[1]]), svg: () => seriesChart(z, 920, 380, true)}) +
-    '><figcaption><b>' + esc(z.n) + '</b><span><em>' + fmtV(+last[1]) + "</em> " + esc(z.u || "") + " · " + esc(last[0]) + (z.f ? " · " + esc(z.f) + "度" : "") + "</span></figcaption>" + seriesChart(z, 400, 180, false) + "</figure>";
+    '><figcaption><b>' + esc(z.n) + '</b><span><em>' + fmtV(+last[1]) + "</em> " + esc(z.u || "") + " · " + esc(last[0]) + (z.f ? " · " + esc(z.f) + "度" : "") + "</span></figcaption>" + seriesChart(z.f === "日" || z.f === "周" ? Object.assign({}, z, {p: lastMonths(z.p, z.f === "日" ? 6 : 12)}) : z, 400, 180, false) + "</figure>";
 }
 // the newest price of a node (its first priced sub), for the chain's segment cards
 function headPrice(key){ for (const z of cdSubs(key)) for (const r of arr(z.prices)) if (r.v != null) return r; return null; }
