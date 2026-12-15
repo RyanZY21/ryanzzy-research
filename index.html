@@ -19,11 +19,11 @@
   /* ryantey2003 · light / blue: every colour is a pair (light, blue); the blue set rides on color-scheme:dark. html[data-theme] (the ☀ / blue button, saved as rz2003-theme; "dark" = blue) forces one, otherwise the system decides */
   --bg:light-dark(#F6F7F9,#0B1424);--surface:light-dark(#FFFFFF,#101C30);--surface-2:light-dark(#ECEEF1,#16253D);--line:light-dark(#DCE0E5,#22334F);--grid:light-dark(#E8EBEE,#1A2A44);
   --line-2:light-dark(#C9CED5,#2D4267);--cur:light-dark(#E8EAED,#1B2D4C);--hover:light-dark(#FAFBFC,#13213A);--hover-a:light-dark(rgba(29,33,39,.06),rgba(164,196,255,.08));
-  --ink:light-dark(#1D2127,#E9EEF6);--ink-2:light-dark(#4A5260,#B4C2D7);--ink-3:light-dark(#6D7786,#8597B2);--ink-4:light-dark(#B5BCC6,#4A5D7C);
+  --ink:light-dark(#1D2127,#E9EEF6);--ink-2:light-dark(#4A5260,#B4C2D7);--ink-3:light-dark(#626B79,#8597B2);--ink-4:light-dark(#B5BCC6,#4A5D7C);
   --accent:light-dark(#1F4FA3,#8DB6FF);--accent-ink:light-dark(#173E86,#B3CDFF);--accent-soft:light-dark(#E6EDF8,#1C3157);--mark:light-dark(#D4000F,#E4C27A);
   --blue:light-dark(#1E5FB3,#8DB6FF);--blue-soft:light-dark(#E7EEF8,#1A2E51);--amber:light-dark(#B7791F,#E3B866);--amber-soft:light-dark(#FBF1E1,#2E2A1E);
   --up:light-dark(#A8302C,#F08C84);--down:light-dark(#1F7A4D,#5FC99A);--warn:light-dark(#7E5300,#E8C46E);--warn-soft:light-dark(#FFF4D9,#2A2619);--warn-line:light-dark(#E8C67A,#6A5A2A);
-  --pv:light-dark(#A8741A,#E3B866);--ess:light-dark(#1E5FB3,#8DB6FF);
+  --pv:light-dark(#956616,#E3B866);--ess:light-dark(#1E5FB3,#8DB6FF);
   /* text on a filled colour (buttons, selected chips, tags): white on the deep light-mode fills, deep navy on the brighter blue-mode fills */
   --on-c:light-dark(#FFFFFF,#0B1424);
   --r1:light-dark(#B7791F,#E3B866);--r2:light-dark(#2F7D6B,#6CC5AE);--r3:light-dark(#7A4FA0,#B7A3EE);--r4:light-dark(#5E6C80,#A3B4CE);--t-note:light-dark(#2C2C2C,#CBD6E6);
@@ -32,7 +32,7 @@
   --m0:light-dark(#E3E6EA,#16243B);--mr:light-dark(#E8EEF7,#152640);--mr-line:light-dark(#BCCDE6,#2D4A75);
   /* price tape: a white one and a navy one */
   --tk-bg:light-dark(#FFFFFF,#08111F);--tk-line:light-dark(#DCE0E5,#050B15);--tk-sep:light-dark(rgba(29,33,39,.08),rgba(164,196,255,.10));--tk-name:light-dark(#4A5260,#9FB2CC);
-  --tk-v:light-dark(#1D2127,#F4F7FB);--tk-u:light-dark(#8A929D,#7488A6);--tk-up:light-dark(#C8352C,#F08C84);--tk-dn:light-dark(#1F7A4D,#5FC99A);
+  --tk-v:light-dark(#1D2127,#F4F7FB);--tk-u:light-dark(#6B7380,#7488A6);--tk-up:light-dark(#C8352C,#F08C84);--tk-dn:light-dark(#1F7A4D,#5FC99A);
   --f-body:"MiSans","Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
   --f-num:"IBM Plex Sans Condensed","MiSans","Noto Sans SC",system-ui,sans-serif;
   --f-serif:"Noto Serif SC","Noto Serif CJK SC","Source Han Serif SC","Songti SC","STSong",serif;
@@ -213,12 +213,12 @@ body[data-page=home] #topSearch{display:none}
 }
 .rz2003-menu svg{width:1.35rem;height:1.35rem;stroke:currentColor}
 .rz2003-scrim{position:fixed;inset:0;z-index:35;background:rgba(20,22,26,.32)}
-.rz2003-main{max-width:var(--rz2003-max);padding:1.6rem var(--rz2003-gut) 6rem}
+.rz2003-main{max-width:var(--rz2003-max);padding:1.6rem var(--rz2003-gut) 6rem;background:var(--surface)}
 .rz2003-sec{margin:2.4rem 0 1rem;display:flex;align-items:baseline;gap:.7rem;flex-wrap:wrap}
 .rz2003-sec h2{margin:0;font-size:1.45rem}
 .rz2003-sec span{color:var(--ink-3);font-size:.9rem}
 .rz2003-sec .more{margin-left:auto;color:var(--accent);text-decoration:none;font-size:.95rem}
-.rz2003-ask{position:fixed;right:clamp(1rem,2vw,2rem);bottom:clamp(1rem,2vw,2rem);z-index:30;display:inline-flex;align-items:center;gap:.45rem;padding:.85rem 1.55rem;border-radius:999px;background:var(--accent);color:var(--on-c);text-decoration:none;font-weight:700;font-size:1.02rem;box-shadow:0 10px 26px rgba(31,79,163,.32)}
+.rz2003-ask{position:fixed;right:clamp(1rem,2vw,2rem);bottom:clamp(1rem,2vw,2rem);z-index:30;display:inline-flex;align-items:center;gap:.45rem;padding:.85rem 1.55rem;border-radius:999px;background:var(--accent);color:var(--on-c);text-decoration:none;font-weight:700;font-size:1.02rem;box-shadow:0 8px 22px rgba(6,14,28,.22)}
 .rz2003-ask:hover{background:var(--accent-ink)}
 .rz2003-ask svg{width:1.05rem;height:1.05rem;stroke:var(--on-c)}
 </style>
@@ -323,13 +323,13 @@ body[data-page=home] #topSearch{display:none}
 .rz2003-fchart rect.q{fill:#8FB0DA}
 .rz2003-fchart text{font:500 11px var(--f-num);fill:var(--ink-3)}
 .rz2003-fchart text.v{fill:var(--ink);font-weight:600}
-.rz2003-fcard{display:flex;align-items:baseline;gap:.4rem 1rem;flex-wrap:wrap;margin:1.2rem 0;padding:1rem 1.2rem;border:1px solid var(--line);border-left:3px solid var(--blue);border-radius:8px;text-decoration:none;color:var(--ink)}
+.rz2003-fcard{display:flex;align-items:baseline;gap:.4rem 1rem;flex-wrap:wrap;margin:1.2rem 0;padding:1rem 1.2rem;border:1px solid var(--line);border-left:3px solid var(--blue);border-radius:0;text-decoration:none;color:var(--ink)}
 .rz2003-fcard b{font-size:1.02rem}
 .rz2003-fcard span{font-size:.9rem;color:var(--ink-3)}
 .rz2003-fcard:hover{background:var(--surface-2)}
 .rz2003-fsrc{font-size:.8rem;color:var(--ink-3);margin:.8rem 0 0}
 /* ryantey2003 · chain knowledge: core figures distilled from the entries (encrypted page "chain-knowledge") */
-.rz2003-know{margin:1.2rem 0 2.4rem;padding:1.35rem clamp(1rem,2vw,1.7rem) 1.1rem;border:1px solid var(--line);border-top:3px solid var(--c,var(--accent));border-radius:8px;background:var(--surface)}
+.rz2003-know{margin:1.2rem 0 2.4rem;padding:1.2rem 0 1.1rem;border:0;border-top:3px solid var(--c,var(--accent));border-radius:0;background:transparent}
 .rz2003-know .kh{display:flex;align-items:baseline;justify-content:space-between;gap:.4rem 1rem;flex-wrap:wrap;margin-bottom:1.1rem}
 .rz2003-know .kh h2{margin:0;font:700 1.25rem/1.3 var(--f-body)}
 .rz2003-know .kh span{font-size:.82rem;color:var(--ink-3)}
@@ -389,7 +389,7 @@ body[data-page=p] .rz2003-main{max-width:none;padding-bottom:2rem}
 .rz2003-glance small{font-size:.76rem;color:var(--ink-3);margin-top:-.1rem}
 .rz2003-glance .rz2003-chg{margin-top:.25rem}
 .rz2003-glance i{font-style:normal;font-size:.72rem;color:var(--ink-3)}
-.rz2003-cd,.rz2003-proc,.rz2003-segs{scroll-margin-top:calc(6.5rem + var(--rz2003-tick-h,0px));margin:0 0 2.2rem;padding:1.2rem clamp(1rem,2vw,1.6rem) 1.1rem;border:1px solid var(--line);border-top:3px solid var(--c,var(--accent));border-radius:8px;background:var(--surface)}
+.rz2003-cd,.rz2003-proc,.rz2003-segs{scroll-margin-top:calc(6.5rem + var(--rz2003-tick-h,0px));margin:0 0 2.6rem;padding:1.1rem 0 1.1rem;border:0;border-top:3px solid var(--c,var(--accent));border-radius:0;background:transparent}
 .rz2003-cd .hd,.rz2003-proc .kh,.rz2003-segs .kh{display:flex;align-items:baseline;justify-content:space-between;gap:.3rem 1rem;flex-wrap:wrap;margin-bottom:.9rem}
 .rz2003-cd h2,.rz2003-proc h2,.rz2003-segs h2{margin:0;font:700 1.2rem/1.3 var(--f-body)}
 .rz2003-cd .hd span,.rz2003-proc .kh span,.rz2003-segs .kh span{font-size:.8rem;color:var(--ink-3)}
@@ -838,7 +838,7 @@ body.rz2003-has-tick{--rz2003-tick-h:2.2rem}
 .rz2003-ask{transition:opacity .15s,transform .15s,background .15s}
 body.rz2003-ai-open .rz2003-ask{opacity:0;visibility:hidden;pointer-events:none;transform:scale(.9)}
 .rz2003-ai .hd{display:flex;align-items:center;gap:.6rem;padding:.7rem .55rem .65rem .9rem;border-bottom:1px solid var(--line)}
-.rz2003-ai .hd .av{flex:none;display:grid;place-items:center;width:2rem;height:2rem;border-radius:10px;background:linear-gradient(135deg,var(--accent),var(--ess));color:var(--on-c)}
+.rz2003-ai .hd .av{flex:none;display:grid;place-items:center;width:2rem;height:2rem;border-radius:10px;background:var(--accent);color:var(--on-c)}
 .rz2003-ai .hd .av svg{width:1rem;height:1rem}
 .rz2003-ai .hd > div{flex:1 1 auto;min-width:0}
 .rz2003-ai .hd h2{margin:0;font:650 .98rem/1.25 var(--f-body);letter-spacing:.01em}
@@ -891,6 +891,23 @@ body.rz2003-ai-open .rz2003-ask{opacity:0;visibility:hidden;pointer-events:none;
 .rz2003-ai .row small{font-size:.7rem;color:var(--ink-3)}
 @media (max-width:640px){.rz2003-ai,.rz2003-ai.max{right:0;bottom:0;width:100vw;height:100dvh;border-radius:0;border:0}.rz2003-ai #aiMax{display:none}}
 @media (prefers-reduced-motion:reduce){.rz2003-ai,.rz2003-ai.open{transition:none}}
+/* ryantey2003 · smm-impeccable audit (2026-12-15): functional text never below 11px, captions and source lines at least 12px;
+   tables and process lanes inside a section are separated by hairlines, not drawn as a box inside a box */
+.rz2003-nav h4{font-size:clamp(11.5px,.76rem,12.5px)}
+.rz2003-nav a em{font-size:clamp(11.5px,.76rem,12.5px)}
+.rz2003-nav a small,.rz2003-sgh small{font-size:max(11.5px,.78rem)}
+.rz2003-tick small{font-size:max(11px,.86em)}
+.rz2003-tick .ch{font-size:max(11px,.82em)}
+.rz2003-subnav small,.rz2003-subnav > span{font-size:max(11.5px,.78rem)}
+.rz2003-glance .sn,.rz2003-glance i,.rz2003-glance small{font-size:max(11.5px,.76rem)}
+.rz2003-fx .lbl .go{font-size:max(11.5px,.76rem)}
+.rz2003-fx .cap{font-size:max(12px,.78rem)}
+.rz2003-mats small,.rz2003-mats dl{font-size:max(12px,.8rem)}
+.rz2003-fx figcaption,.rz2003-fbars .cap,.rz2003-rank p,.rz2003-cdsrc,.rz2003-fsrc,.rz2003-know .kh span,.rz2003-cd .hd span,.rz2003-proc .kh span,.rz2003-segs .kh span{font-size:max(12px,.8rem)}
+.rz2003-ai .row small{font-size:max(12px,.72rem)}
+input::placeholder,textarea::placeholder{color:var(--ink-3);opacity:1}
+.rz2003-cd .rz2003-tw{border:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);border-radius:0}
+.rz2003-proc .rz2003-fx{padding:1rem 0 .9rem;border:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);border-radius:0;background:transparent}
 </style>
 <div class="rz2003-ai" id="aiPanel" role="dialog" aria-modal="false" aria-labelledby="aiT" data-ryantey2003="ask-ai">
   <div class="hd"><span class="av" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M11 3l1.9 5.4L18.3 10l-5.4 1.9L11 17.3l-1.9-5.4L3.7 10l5.4-1.6Z"/><path d="M18.4 14.6l.8 2.1 2.1.8-2.1.8-.8 2.1-.8-2.1-2.1-.8 2.1-.8Z"/></svg></span>
@@ -1330,7 +1347,11 @@ function finCard(node){
 /* ---------- chain knowledge ----------
    ryantey2003 · core figures and views distilled from the entries (shares, output, prices, company moves), kept by hand in the
    private repo (site-pages/chain-knowledge_ryantey2003.json) and encrypted like a page. {nodes: {"pv:cell": {head, mix:[], facts:[]}}} */
-const KN_C = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17"], KN_OTHER = "#9AA3AF";  // validated categorical order, never cycled
+// ryantey2003 · a label on a coloured bar segment is white only where white reads at 4.5:1; otherwise ink
+function needsDark(hex){ const m = /^#?([0-9a-f]{6})$/i.exec(String(hex || "")); if (!m) return false;
+  const c = [0, 2, 4].map(i => parseInt(m[1].slice(i, i + 2), 16) / 255).map(v => v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4));
+  const L = .2126 * c[0] + .7152 * c[1] + .0722 * c[2]; return 1.05 / (L + .05) < 4.5; }
+const KN_C = ["#1f6fd1", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17"], KN_OTHER = "#9AA3AF";  // validated categorical order, never cycled
 async function loadKnow(){ try { const k = JSON.parse(await openPage("chain-knowledge")); S.know = k && k.nodes ? k : null; } catch (e) { S.know = null; } }
 const knowOf = key => (S.know && S.know.nodes[key]) || null;
 function fromHtml(f){
@@ -1348,7 +1369,7 @@ function mixHtml(m){
   const fmt = v => (Math.round(v * 10) / 10).toLocaleString("en-US") + (pct ? "%" : m.unit ? " " + m.unit : "");
   let ci = 0;
   for (const z of parts) { z.c = z.o ? KN_OTHER : KN_C[ci++]; z.share = z.v / tot; z.lab = z.share >= 0.09; }
-  const seg = parts.map(z => '<span style="flex:' + z.v + " 1 0;background:" + z.c + '"' + (z.c === "#f2a600" ? ' class="dk"' : "") + ' title="' + esc(z.n + "：" + fmt(z.v)) + '">' + (z.lab ? esc(fmt(z.v)) : "") + "</span>").join("");
+  const seg = parts.map(z => '<span style="flex:' + z.v + " 1 0;background:" + z.c + '"' + (needsDark(z.c) ? ' class="dk"' : "") + ' title="' + esc(z.n + "：" + fmt(z.v)) + '">' + (z.lab ? esc(fmt(z.v)) : "") + "</span>").join("");
   const lg = parts.map(z => '<span><i style="background:' + z.c + '"></i>' + esc(z.n) + (z.lab ? "" : " " + esc(fmt(z.v))) + "</span>").join("");
   return '<div class="rz2003-mix" data-ryantey2003="mix"><h3>' + esc(m.title) + '</h3><div class="rz2003-seg" role="img" aria-label="' + esc(m.title + "：" + parts.map(z => z.n + " " + fmt(z.v)).join("，")) + '">' + seg + '</div><div class="lg">' + lg + "</div>" + fromHtml(m) + "</div>";
 }
