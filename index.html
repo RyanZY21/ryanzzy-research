@@ -78,8 +78,7 @@ a{color:var(--blue)}
 .rz2003-lock-brand .rz2003-logo{font-size:clamp(1.7rem,2.3vw,2.4rem);color:#fff}
 .rz2003-lock-brand .rz2003-slogan{color:#AEB5C0}
 .rz2003-lock-copy{max-width:34rem}
-.rz2003-lock-eyebrow{font:600 .78rem/1.4 var(--f-num);letter-spacing:.22em;color:#E6A39B;text-transform:uppercase}
-.rz2003-lock-copy h1{margin:.9rem 0 1rem;font:900 clamp(2.5rem,4.2vw,4.4rem)/1.08 var(--f-serif);letter-spacing:.02em}
+.rz2003-lock-copy h1{margin:0 0 1rem;font:900 clamp(2.5rem,4.2vw,4.4rem)/1.08 var(--f-serif);letter-spacing:.02em}
 .rz2003-lock-copy p{margin:0;font-size:1.08rem;line-height:1.75;color:#C3CAD4}
 .rz2003-lock-feats{list-style:none;margin:2.4rem 0 0;padding:0;display:grid;gap:1.15rem;max-width:30rem}
 .rz2003-lock-feats li{display:grid;grid-template-columns:2.4rem 1fr;gap:.2rem .9rem;padding-top:1.15rem;border-top:1px solid rgba(255,255,255,.12)}
@@ -225,8 +224,7 @@ body[data-page=home] #topSearch{display:none}
 <style>
 /* home panel: hero + map, headline numbers, value-chain flow */
 .rz2003-hero{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);gap:clamp(1.5rem,3.2vw,4rem);align-items:start;padding:clamp(1.2rem,3vw,3.4rem) 0 2.4rem}
-.rz2003-eyebrow{color:var(--accent);font-weight:700;font-size:.9rem;letter-spacing:.32em}
-.rz2003-hero h1{margin:.75rem 0 1.1rem;font:900 clamp(2.1rem,1.2rem + 2.4vw,3.5rem)/1.15 var(--f-serif);letter-spacing:.03em}
+.rz2003-hero h1{margin:0 0 1.1rem;font:900 clamp(2.1rem,1.2rem + 2.4vw,3.5rem)/1.15 var(--f-serif);letter-spacing:.03em}
 .rz2003-lede{margin:0 0 1.7rem;max-width:34em;font-size:1.16rem;line-height:1.9;color:var(--ink-2)}
 .rz2003-hs{display:flex;max-width:40rem}
 .rz2003-hs input{flex:1;height:3.4rem;padding:0 1.1rem;font-size:max(16px,1.02rem);border:1px solid var(--line-2);border-right:0;border-radius:3px 0 0 3px;background:var(--surface)}
@@ -776,7 +774,6 @@ body.rz2003-has-tick{--rz2003-tick-h:2.2rem}
 <section class="rz2003-lock-brand" aria-label="网站介绍">
   <div class="rz2003-logo" data-ryantey2003="brand"><span class="rz2003-word"><span class="rz2003-wm">R<small>yanzz</small>y</span><span class="rz2003-tile" aria-hidden="true" data-ryantey2003="elements"><span class="si">Si</span><span class="li">Li</span></span></span><span class="rz2003-slogan">光储 · 硅/锂研究</span></div>
   <div class="rz2003-lock-copy">
-    <div class="rz2003-lock-eyebrow">PV · ESS · Research</div>
     <h1>光储·硅/锂研究</h1>
     <p>光伏与储能的价格、政策、企业动向和产业链要点，按环节和国家整理，每个工作日更新。</p>
     <ol class="rz2003-lock-feats">
@@ -1741,7 +1738,7 @@ function home(){
   const pv = S.items.filter(x => x.sector === "pv" || x.sector === "pvess").length, ess = S.items.filter(x => x.sector === "ess" || x.sector === "pvess").length;
   const recent7 = lastWeek().length;
   let h = '<section class="rz2003-hero" data-ryantey2003="hero"><div>' +
-    '<div class="rz2003-eyebrow">价格 · 政策 · 企业 · 产业链</div><h1>光储·硅/锂研究</h1>' +
+    '<h1>光储·硅/锂研究</h1>' +
     '<p class="rz2003-lede">' + (G ? G + "个国家与地区的" : "") + N + "份光储资料：价格怎么走、政策怎么变、谁在做什么。</p>" +
     '<form class="rz2003-hs" id="heroSearch" role="search"><input id="hq" type="search" placeholder="输入公司、产品、地区或政策" aria-label="搜索资料" autocomplete="off"><button type="submit">搜索资料 →</button></form>' +
     (often.length ? '<div class="rz2003-often"><span>常查：</span>' + often.map(t => '<a href="#/q/' + encodeURIComponent(t) + '">' + esc(t) + "</a>").join("") + "</div>" : "") +
