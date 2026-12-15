@@ -68,11 +68,13 @@ FLOW_ICONS = ["arc", "bag", "bandsaw", "bath", "bell", "cell", "chamber", "chips
               "fbr", "frame", "glass", "granule", "grid", "heap", "inverter", "kiln", "ladle", "laser", "melt", "mixer", "panel", "pond", "press", "print", "puller",
               "pvcell", "rack", "reactor", "rods", "roll", "rolls", "stack", "tube", "tunnel", "wafer", "weld", "winder", "wiresaw"]
 FIN = {"generator": RT2003 + "-fin-pv", "as_of": "2026-08-18", "period_note": "FY2025 + 2026Q1", "source": "测试财报来源", "unit": "亿元",
-       "periods": ["2024A", "2025A", "2026Q1"], "stages": [{"n": "组件/一体化", "node": "pv:module"}, {"n": "逆变器", "node": None}],
+       "periods": ["2024A", "2025A", "2026Q1"], "stages": [{"n": "组件/一体化", "node": "pv:module"}, {"n": "逆变器", "node": None}, {"n": "电芯", "node": "ess:cell"}],
        "companies": [{"t": "999001", "n": "测试组件A", "s": "组件/一体化", "tier": "核心光伏", "x": "SH",
                       "d": {"rev": [500.0, 420.0, 90.0], "gp": [40.0, 6.0, -1.0], "gm": [8.0, 1.4, -1.1], "np": [-30.0, -42.5, -9.0], "ocf": [-20.0, 15.0, -8.0], "dar": [55.0, 60.0, 62.0]}},
-                     {"t": "999002", "n": "测试逆变器B", "s": "逆变器", "tier": "核心光伏", "x": "SZ",
-                      "d": {"rev": [300.0, 320.0, 70.0], "gp": [90.0, 96.0, 20.0], "gm": [30.0, 30.0, 28.6], "np": [40.0, 45.0, 10.0]}}]}
+                     {"t": "999002", "n": "测试逆变器B", "s": "逆变器", "tier": "核心光伏", "x": "SZ", "also": ["电芯"],
+                      "d": {"rev": [300.0, 320.0, 70.0], "gp": [90.0, 96.0, 20.0], "gm": [30.0, 30.0, 28.6], "np": [40.0, 45.0, 10.0]}},
+                     {"t": "999003", "n": "测试电芯C", "s": "电芯", "tier": "核心储能", "x": "SZ",
+                      "d": {"rev": [800.0, 900.0, 200.0], "gp": [200.0, 230.0, 50.0], "gm": [25.0, 25.6, 25.0], "np": [100.0, 120.0, 30.0]}}]}
 
 
 def b64(x):
@@ -539,6 +541,12 @@ class SiteTest(unittest.TestCase):
         down = p.locator("#cd-1 .rz2003-chg.dn").first
         self.assertEqual(down.inner_text(), "▼ 14.7%")  # arrow and number, not colour alone
         self.assertEqual(p.locator("#cd-0 .rz2003-chg").first.inner_text(), "持平")
+        p.click("#cd-0 .rz2003-pt tbody tr >> nth=0"); p.wait_for_timeout(300)  # a price row opens its whole history
+        self.assertTrue(p.is_visible("#zoom"))
+        self.assertIn("3.2mm 镀膜玻璃", p.inner_text("#zoomT"))
+        self.assertEqual(p.locator("#zoom .tb tbody tr").count(), 3)
+        p.keyboard.press("Escape"); p.wait_for_timeout(200)
+        self.assertFalse(p.is_visible("#zoom"))
         self.assertEqual(p.locator("#cd-0 .rz2003-sc").count(), 2)
         self.assertEqual(p.locator("#cd-0 .rz2003-sc").first.locator("rect.b").count(), 2)  # a flow: bars
         self.assertEqual(p.locator("#cd-0 .rz2003-sc").nth(1).locator("path.l").count(), 1)  # a level: a line
@@ -634,8 +642,10 @@ class SiteTest(unittest.TestCase):
         self.assertTrue(nav.find("光伏产业链") < nav.find("储能产业链") < nav.find("财报分析"), nav)
         p.click('#nav a[href="#/f"]'); p.wait_for_timeout(500)
         view = p.inner_text("#view")
-        self.assertIn("1 / 2", view)  # loss-making companies in 2025
-        self.assertEqual(p.locator(".rz2003-fbar").count(), 2)
+        self.assertIn("1 / 3", view)  # loss-making companies in 2025
+        self.assertEqual(p.locator(".rz2003-fbar").count(), 3)  # PV: two segments; storage: one
+        self.assertEqual([t.split()[0] for t in p.locator(".rz2003-fch").all_inner_texts()], ["光伏", "储能"])
+        self.assertIn("储能", p.inner_text('#nav .rz2003-fold[data-fold="fin"] .rz2003-navlab >> nth=1'))
         self.assertIn("测试财报来源", view)
         p.click('.rz2003-tw a[href="#/f/%E7%BB%84%E4%BB%B6%2F%E4%B8%80%E4%BD%93%E5%8C%96"]'); p.wait_for_timeout(500)
         self.assertIn("测试组件A", p.inner_text(".rz2003-tw"))
@@ -649,6 +659,12 @@ class SiteTest(unittest.TestCase):
         self.assertEqual(p.inner_text("#crumb").replace("\n", ""), "首页/财报分析/组件/一体化/测试组件A")
         p.goto(self.srv.url + "#/n/pv:module"); p.wait_for_timeout(400)
         self.assertIn("组件/一体化 1 家", p.inner_text(".rz2003-fcard"))
+        # a PV company with a storage business shows under the storage segment too
+        p.goto(self.srv.url + "#/f/" + "%E7%94%B5%E8%8A%AF"); p.wait_for_timeout(400)
+        seg = p.inner_text(".rz2003-tw")
+        self.assertIn("测试电芯C", seg); self.assertIn("测试逆变器B", seg); self.assertIn("主列逆变器", seg)
+        p.goto(self.srv.url + "#/c/ess"); p.wait_for_timeout(400)
+        self.assertIn("2 家 A 股储能上市公司", p.inner_text(".rz2003-fcard"))
         self.assertEqual(p.errors, [])
 
     def test_lock_screen_controls(self):

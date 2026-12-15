@@ -412,6 +412,11 @@ body[data-page=p] .rz2003-main{max-width:none;padding-bottom:2rem}
 .rz2003-rank b{display:block;height:100%;background:var(--c,var(--blue));border-radius:0 3px 3px 0}
 .rz2003-rank em{font:600 .84rem var(--f-num);font-style:normal;color:var(--ink);text-align:right}
 .rz2003-pt tr.x{display:none}
+/* ryantey2003 · a price row opens its whole history (chart + table) like the charts do */
+.rz2003-pt tr[data-zoom]{cursor:pointer}
+.rz2003-pt tr[data-zoom]::after{content:none}
+.rz2003-pt tr[data-zoom]:hover,.rz2003-pt tr[data-zoom]:focus-visible{box-shadow:none;outline:none;background:var(--hover-a)}
+.rz2003-pt tr[data-zoom]:hover td.sk::after,.rz2003-pt tr[data-zoom]:focus-visible td.sk::after{content:"历史 ↗";margin-left:.35rem;font-size:.72rem;color:var(--accent);white-space:nowrap}
 .rz2003-pt.all tr.x{display:table-row}
 .rz2003-pmore{margin-top:.6rem}
 .rz2003-more{margin-top:1rem}
@@ -874,7 +879,9 @@ body.rz2003-ai-open .rz2003-ask{opacity:0;visibility:hidden;pointer-events:none;
 .rz2003-ai form.q{padding:.55rem max(.75rem,calc((100% - 47rem) / 2)) .65rem;border-top:1px solid var(--line)}
 .rz2003-ai .box{display:flex;align-items:flex-end;gap:.35rem;padding:.3rem .3rem .3rem .8rem;border:1px solid var(--line);border-radius:14px;background:var(--bg);transition:border-color .12s,box-shadow .12s}
 .rz2003-ai .box:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
-.rz2003-ai form.q textarea{flex:1 1 auto;min-height:2.1rem;max-height:9rem;resize:none;border:0;background:transparent;padding:.4rem 0;font:inherit;font-size:max(16px,.92rem);line-height:1.5;color:var(--ink);outline:none}
+.rz2003-ai form.q textarea{flex:1 1 auto;min-height:2.1rem;max-height:9rem;resize:none;border:0;background:transparent;padding:.42rem 0;font:400 .88rem/1.5 var(--f-body);letter-spacing:0;color:var(--ink);outline:none}
+.rz2003-ai form.q textarea::placeholder{color:var(--ink-3);opacity:1;font-weight:400}
+@media (pointer:coarse){.rz2003-ai form.q textarea{font-size:16px}}
 .rz2003-ai .send{flex:none;display:grid;place-items:center;width:2.2rem;height:2.2rem;min-width:34px;min-height:34px;border:0;border-radius:11px;background:var(--accent);color:var(--on-c);cursor:pointer;transition:opacity .12s,background .12s}
 .rz2003-ai .send:hover{background:var(--accent-ink)}
 .rz2003-ai .send svg{width:1.05rem;height:1.05rem;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
@@ -1190,7 +1197,8 @@ function navHtml(){
   let h = link("#/", "资料库首页") + link("#/r", "最近更新") + '<a href="#" data-ai="1"><em>' + String(++i).padStart(2, "0") + "</em><span>问资料库（AI）</span></a>";
   const chainPages = ch => Object.entries(PAGES).filter(([, pg]) => pg.chain === ch.k && !pg.node).map(([k, pg]) => kid("#/p/" + k, pg.n, "pg")).join("");
   h += "<h4>产业链</h4>" + CHAINS.map(ch => fold(ch.k, link("#/c/" + ch.k, ch.n), chainPages(ch) + ch.nodes.map(nd => nodeKid(ch, nd)).join(""), "rz2003-chain")).join("") +
-    (S.fin ? fold("fin", link("#/f", "财报分析"), S.fin.stages.map(z => kid("#/f/" + encodeURIComponent(z.n), z.n)).join(""), "rz2003-chain") : "");
+    (S.fin ? fold("fin", link("#/f", "财报分析"), (() => { const chs = FIN_CH.filter(([k]) => finChainStages(k).length);
+      return chs.map(([k, label]) => (chs.length > 1 ? '<span class="rz2003-navlab">' + esc(label) + "</span>" : "") + finChainStages(k).map(z => kid("#/f/" + encodeURIComponent(z.n), z.n)).join("")).join(""); })(), "rz2003-chain") : "");
   h += "<h4>国家与地区</h4>" + link("#/g", "国家与地区") + (cn ? link("#/g/CHN", "中国") : "") + link("#/g/@overseas", "海外市场") + link("#/g/@none", "未标地区");
   h += "<h4>资料类型</h4>" + TYPE_ORDER.filter(k => tcount(k)).map(k => link("#/t/" + k, TYPES[k].n)).join("") + (other ? link("#/n/other", "未归入环节") : "");
   return h;
@@ -1232,7 +1240,6 @@ function mapTip(ev){
    ryantey2003 · A-share PV listed companies' statements from Ryan's "A股光伏财务情报平台", compacted by
    tools/build_fin_ryantey2003.py in the private repo and encrypted like a page ("fin-pv"). Amounts in 亿元, ratios in %. */
 async function loadFin(){ try { const f = JSON.parse(await openPage("fin-pv")); S.fin = f && arr(f.companies).length ? f : null; } catch (e) { S.fin = null; } }
-const FIN_CHAIN = "pv";
 const finIdx = label => S.fin.periods.indexOf(label);
 const finV = (c, k, label) => { const r = c.d[k]; return r ? r[finIdx(label)] ?? null : null; };
 const finLast = () => S.fin.periods.filter(p => p.endsWith("A")).pop();
@@ -1241,7 +1248,12 @@ const finQ = () => S.fin.periods[S.fin.periods.length - 1].endsWith("A") ? "" : 
 function fAmt(v){ if (v == null) return "—"; const a = Math.abs(v), d = a >= 100 ? 0 : a >= 10 ? 1 : 2; return v.toLocaleString("en-US", {minimumFractionDigits: d, maximumFractionDigits: d}); }
 const fPct = v => v == null ? "—" : v.toFixed(1) + "%";
 const fYoy = (a, b) => a == null || b == null || !b ? null : (a - b) / Math.abs(b) * 100;
-const finCos = stage => S.fin.companies.filter(c => !stage || c.s === stage);
+// ryantey2003 · a company sits in one segment (s); a few PV companies also show under a storage segment (also)
+const finCos = stage => S.fin.companies.filter(c => !stage || c.s === stage || arr(c.also).includes(stage));
+const FIN_CH = [["pv", "光伏"], ["ess", "储能"]];
+const finChainOf = z => String((z && z.node) || "pv").split(":")[0] || "pv";
+const finChainStages = k => S.fin ? S.fin.stages.filter(z => finChainOf(z) === k) : [];
+const finChainCos = k => { const seen = new Set(); return finChainStages(k).flatMap(z => finCos(z.n)).filter(c => !seen.has(c.t) && seen.add(c.t)); };
 const sum = (cos, k, label) => { let t = 0, n = 0; for (const c of cos) { const v = finV(c, k, label); if (v != null) { t += v; n++; } } return n ? t : null; };
 const td = (v, txt, cls) => '<td' + (cls || (v != null && v < 0) ? ' class="' + (cls || "neg") + '"' : "") + ">" + txt + "</td>";
 const finStages = node => S.fin ? S.fin.stages.filter(z => !node || z.node === node) : [];
@@ -1255,15 +1267,20 @@ function finBars(rows, title, cap){
 function finView(){
   const L = finLast(), P = finPrev(), Q = finQ(), all = finCos();
   const loss = all.filter(c => (finV(c, "np", L) ?? 0) < 0).length, rev = sum(all, "rev", L), np = sum(all, "np", L), npq = Q ? sum(all, "np", Q) : null;
-  let h = '<div class="rz2003-head"><h1>财报分析</h1><span class="count">' + all.length + ' 家</span></div><p class="rz2003-note">A 股光伏上市公司（核心光伏 + 相关暴露），按产业链环节分组，看收入、利润、毛利、现金流和负债。点环节看公司，点公司看历年报表。</p>';
+  const chains = FIN_CH.filter(([k]) => finChainStages(k).length);
+  let h = '<div class="rz2003-head"><h1>财报分析</h1><span class="count">' + all.length + ' 家</span></div><p class="rz2003-note">A 股' + chains.map(z => z[1]).join("、") + "上市公司（核心 + 相关暴露），按产业链环节分组，看收入、利润、毛利、现金流和负债。点环节看公司，点公司看历年报表。</p>";
   h += '<section class="rz2003-fkpis" aria-label="' + esc(L) + ' 合计">' + [[fAmt(rev), L.slice(0, 4) + " 年合计营收（亿元）"], [fAmt(np), L.slice(0, 4) + " 年合计归母净利（亿元）"], [loss + " / " + all.length, L.slice(0, 4) + " 年亏损公司"], ...(Q ? [[fAmt(npq), Q + " 合计归母净利（亿元）"]] : [])]
     .map(([v, l]) => "<div><b>" + v + "</b><span>" + esc(l) + "</span></div>").join("") + "</section>";
-  const rows = S.fin.stages.map(z => { const cs = finCos(z.n); return {z, cs, n: z.n, v: sum(cs, "np", L), href: "#/f/" + encodeURIComponent(z.n)}; });
-  h += finBars(rows.slice().sort((a, b) => (b.v ?? 0) - (a.v ?? 0)), L.slice(0, 4) + " 年各环节归母净利润合计（亿元）", "红色为亏损。各环节是该环节上市公司的合计，含相关暴露公司（如多元集团的光伏板块按全公司报表计）。");
-  h += '<div class="rz2003-tw"><table><thead><tr><th>环节</th><th>公司</th><th>' + L + " 营收</th><th>营收同比</th><th>" + L + " 归母净利</th><th>毛利率</th><th>亏损家数</th>" + (Q ? "<th>" + Q + " 归母净利</th>" : "") + "</tr></thead><tbody>" +
-    rows.map(({z, cs}) => { const r = sum(cs, "rev", L), rp = sum(cs, "rev", P), n = sum(cs, "np", L), gp = sum(cs, "gp", L), y = fYoy(r, rp), nq = Q ? sum(cs, "np", Q) : null;
-      return '<tr><td><a href="#/f/' + encodeURIComponent(z.n) + '">' + esc(z.n) + "</a></td>" + td(null, cs.length) + td(r, fAmt(r)) + td(y, y == null ? "—" : (y > 0 ? "+" : "") + y.toFixed(1) + "%") + td(n, fAmt(n)) +
-        td(null, r ? fPct(gp / r * 100) : "—") + td(null, cs.filter(c => (finV(c, "np", L) ?? 0) < 0).length) + (Q ? td(nq, fAmt(nq)) : "") + "</tr>"; }).join("") + "</tbody></table></div>";
+  for (const [k, label] of chains) {
+    const rows = finChainStages(k).map(z => { const cs = finCos(z.n); return {z, cs, n: z.n, v: sum(cs, "np", L), href: "#/f/" + encodeURIComponent(z.n)}; });
+    if (chains.length > 1) h += '<h2 class="rz2003-fch" data-ryantey2003="fin-chain">' + esc(label) + " <small>" + rows.length + " 个环节 · " + finChainCos(k).length + " 家</small></h2>";
+    h += finBars(rows.slice().sort((a, b) => (b.v ?? 0) - (a.v ?? 0)), L.slice(0, 4) + " 年" + (chains.length > 1 ? label : "") + "各环节归母净利润合计（亿元）",
+      k === "ess" ? "红色为亏损。储能系统/PCS 含同时列在光伏的阳光电源、上能电气等（全公司报表）。" : "红色为亏损。各环节是该环节上市公司的合计，含相关暴露公司（如多元集团的光伏板块按全公司报表计）。");
+    h += '<div class="rz2003-tw"><table><thead><tr><th>环节</th><th>公司</th><th>' + L + " 营收</th><th>营收同比</th><th>" + L + " 归母净利</th><th>毛利率</th><th>亏损家数</th>" + (Q ? "<th>" + Q + " 归母净利</th>" : "") + "</tr></thead><tbody>" +
+      rows.map(({z, cs}) => { const r = sum(cs, "rev", L), rp = sum(cs, "rev", P), n = sum(cs, "np", L), gp = sum(cs, "gp", L), y = fYoy(r, rp), nq = Q ? sum(cs, "np", Q) : null;
+        return '<tr><td><a href="#/f/' + encodeURIComponent(z.n) + '">' + esc(z.n) + "</a></td>" + td(null, cs.length) + td(r, fAmt(r)) + td(y, y == null ? "—" : (y > 0 ? "+" : "") + y.toFixed(1) + "%") + td(n, fAmt(n)) +
+          td(null, r ? fPct(gp / r * 100) : "—") + td(null, cs.filter(c => (finV(c, "np", L) ?? 0) < 0).length) + (Q ? td(nq, fAmt(nq)) : "") + "</tr>"; }).join("") + "</tbody></table></div>";
+  }
   return h + finSrc();
 }
 function finStageView(stage){
@@ -1273,7 +1290,7 @@ function finStageView(stage){
   h += finBars(cs.map(c => ({n: c.n, v: finV(c, "np", L), href: "#/f/c/" + c.t})), L.slice(0, 4) + " 年归母净利润（亿元）", "");
   h += '<div class="rz2003-tw"><table><thead><tr><th>公司</th><th>代码</th><th>' + L + " 营收</th><th>同比</th><th>归母净利</th><th>毛利率</th><th>经营现金流</th><th>资产负债率</th>" + (Q ? "<th>" + Q + " 归母净利</th>" : "") + "</tr></thead><tbody>" +
     cs.map(c => { const r = finV(c, "rev", L), y = fYoy(r, finV(c, "rev", P)), n = finV(c, "np", L), o = finV(c, "ocf", L), nq = Q ? finV(c, "np", Q) : null;
-      return '<tr><td><a href="#/f/c/' + c.t + '">' + esc(c.n) + "</a>" + (c.tier === "相关暴露" ? ' <small style="color:var(--ink-3)">相关</small>' : "") + "</td>" + td(null, c.t) + td(r, fAmt(r)) + td(y, y == null ? "—" : (y > 0 ? "+" : "") + y.toFixed(1) + "%") +
+      return '<tr><td><a href="#/f/c/' + c.t + '">' + esc(c.n) + "</a>" + (c.tier === "相关暴露" ? ' <small style="color:var(--ink-3)">相关</small>' : "") + (c.s !== stage ? ' <small style="color:var(--ink-3)">主列' + esc(c.s) + "</small>" : "") + "</td>" + td(null, c.t) + td(r, fAmt(r)) + td(y, y == null ? "—" : (y > 0 ? "+" : "") + y.toFixed(1) + "%") +
         td(n, fAmt(n)) + td(null, fPct(finV(c, "gm", L))) + td(o, fAmt(o)) + td(null, fPct(finV(c, "dar", L))) + (Q ? td(nq, fAmt(nq)) : "") + "</tr>"; }).join("") + "</tbody></table></div>";
   return h + finSrc();
 }
@@ -1298,7 +1315,7 @@ const FIN_ROWS = [["利润表"], ["rev", "营业收入"], ["gm", "毛利率", "p
 function finCompanyView(t){
   const c = S.fin.companies.find(x => x.t === t); if (!c) return null;
   const ps = S.fin.periods.slice(-6);
-  let h = '<div class="rz2003-head"><h1>' + esc(c.n) + '</h1><span class="count">' + esc(c.t + "." + c.x) + '</span></div><p class="rz2003-note"><a href="#/f/' + encodeURIComponent(c.s) + '">' + esc(c.s) + "</a> · " + esc(c.tier) + "。合并报表口径；" + esc(finQ() ? finQ() + " 为" + ({Q1: "一季度", H1: "上半年", Q3: "前三季度"}[finQ().slice(4)] || "年初至今") + "累计；2026 年各期都是年初累计。" : "") + "</p>";
+  let h = '<div class="rz2003-head"><h1>' + esc(c.n) + '</h1><span class="count">' + esc(c.t + "." + c.x) + '</span></div><p class="rz2003-note"><a href="#/f/' + encodeURIComponent(c.s) + '">' + esc(c.s) + "</a>" + arr(c.also).map(z => ' · 也列在 <a href="#/f/' + encodeURIComponent(z) + '">' + esc(z) + "</a>").join("") + " · " + esc(c.tier) + "。合并报表口径；" + esc(finQ() ? finQ() + " 为" + ({Q1: "一季度", H1: "上半年", Q3: "前三季度"}[finQ().slice(4)] || "年初至今") + "累计；2026 年各期都是年初累计。" : "") + "</p>";
   h += '<div class="rz2003-fcharts">' + finChart(c, "rev", "营业收入（亿元）") + finChart(c, "np", "归母净利润（亿元）") + "</div>";
   h += '<div class="rz2003-tw"><table><thead><tr><th>项目</th>' + ps.map(p => "<th>" + esc(p) + "</th>").join("") + "</tr></thead><tbody>" +
     FIN_ROWS.map(r => r.length === 1 ? '<tr class="grp"><td colspan="' + (ps.length + 1) + '">' + esc(r[0]) + "</td></tr>" : !c.d[r[0]] ? "" :
@@ -1429,7 +1446,8 @@ function sparkSvg(p){
 }
 function priceTable(list){
   return '<div class="rz2003-tw rz2003-pt" data-ryantey2003="prices"><table><thead><tr><th>价格</th><th class="txt">规格</th><th>最新</th><th>单位</th><th>近 1 月</th><th>近 3 月</th><th>6 月以来走势</th><th>日期</th></tr></thead><tbody>' +
-    list.map((r, i) => '<tr' + (i >= PT_SHOW ? ' class="x"' : "") + '><td class="txt" title="' + esc(r.c || "") + '">' + esc(r.n) + '</td><td class="txt sp">' + esc(r.s || "") + "</td><td><b>" + (r.v == null ? "—" : fmtV(r.v)) + "</b></td><td class=\"u\">" + esc(r.u || "") + "</td><td>" + chgHtml(r.m1) + "</td><td>" + chgHtml(r.m3) +
+    list.map((r, i) => '<tr' + (i >= PT_SHOW ? ' class="x"' : "") + (arr(r.p).length > 1 ? zoomable({t: r.n, u: r.u, sub: ["SMM 价格", r.s].filter(Boolean).join(" · "), rows: arr(r.p).map(q => [q[0], +q[1]]),
+      svg: () => seriesChart({n: r.n, u: r.u, k: "line", p: r.p}, 920, 380, true)}) : "") + '><td class="txt" title="' + esc(r.c || "") + '">' + esc(r.n) + '</td><td class="txt sp">' + esc(r.s || "") + "</td><td><b>" + (r.v == null ? "—" : fmtV(r.v)) + "</b></td><td class=\"u\">" + esc(r.u || "") + "</td><td>" + chgHtml(r.m1) + "</td><td>" + chgHtml(r.m3) +
       '</td><td class="sk">' + sparkSvg(r.p) + "</td><td>" + esc(shortD(r.d || "")) + "</td></tr>").join("") + "</tbody></table></div>" +
     (list.length > PT_SHOW ? '<button type="button" class="rz2003-chip rz2003-pmore" data-pmore data-ryantey2003="more-prices">展开其余 ' + (list.length - PT_SHOW) + " 个价格</button>" : "");
 }
@@ -1773,7 +1791,7 @@ function route(){
   else if (kind === "c" && CHAINS.some(z => z.k === arg)) { const ch = CHAINS.find(z => z.k === arg), list = inChain(ch.k);
     h = '<div class="rz2003-head"><h1>' + esc(ch.n) + '</h1><span class="count">' + list.length + ' 份</span></div><p class="rz2003-note">' + esc(ch.lead) + "</p>" +
       segGrid(ch) + Object.entries(PAGES).filter(([, pg]) => pg.chain === ch.k).map(([key, pg]) => '<a class="rz2003-pagecard" href="#/p/' + key + '"><b>' + esc(pg.n) + " →</b><span>" + esc(pg.lead) + "</span></a>").join("") +
-      (S.fin && ch.k === FIN_CHAIN ? '<a class="rz2003-fcard" href="#/f"><b>财报分析 →</b><span>' + S.fin.companies.length + " 家 A 股光伏上市公司，按环节看收入、利润、现金流和负债</span></a>" : "") +
+      (S.fin && finChainStages(ch.k).length ? '<a class="rz2003-fcard" href="#/f"><b>财报分析 →</b><span>' + finChainCos(ch.k).length + " 家 A 股" + (ch.k === "ess" ? "储能" : "光伏") + "上市公司，按环节看收入、利润、现金流和负债</span></a>" : "") +
       chainKnow(ch) + relatedHtml(list, filterType);
     crumb = [[ch.n]]; nav = "#/c/" + ch.k; }
   else if (kind === "p" && PAGES[arg]) { const pg = PAGES[arg], ch = CHAINS.find(z => z.k === pg.chain);
@@ -1782,8 +1800,8 @@ function route(){
     const pn = pg.node ? nodeOf(pg.node).nd : null;
     crumb = ch ? [[ch.n, "#/c/" + ch.k], ...(pn ? [[pn.n, "#/n/" + pg.node]] : []), [pg.n]] : [[pg.n]]; nav = pg.node ? "#/n/" + pg.node : "#/p/" + arg; page = "p"; }
   else if (kind === "f" && S.fin) {
-    const ch = CHAINS.find(z => z.k === FIN_CHAIN), m = arg.match(/^c\/(\d{6})$/), co = m ? finCompanyView(m[1]) : null, c = m ? S.fin.companies.find(x => x.t === m[1]) : null;
-    if (!arg) { h = finView(); crumb = [[ch.n, "#/c/" + ch.k], ["财报分析"]]; }
+    const m = arg.match(/^c\/(\d{6})$/), co = m ? finCompanyView(m[1]) : null, c = m ? S.fin.companies.find(x => x.t === m[1]) : null;
+    if (!arg) { h = finView(); crumb = [["财报分析"]]; }
     else if (co) { h = co; crumb = [["财报分析", "#/f"], [c.s, "#/f/" + encodeURIComponent(c.s)], [c.n]]; }
     else if (S.fin.stages.some(z => z.n === arg)) { h = finStageView(arg); crumb = [["财报分析", "#/f"], [arg]]; }
     else h = '<div class="rz2003-empty">找不到这家公司或环节。<br><br><a href="#/f">回到财报分析</a></div>';
@@ -2032,7 +2050,7 @@ function chainNode(inp){
 function finCompanies(inp){
   if (!S.fin) return {note: "没有财报数据"};
   const q = String(inp.query || "").trim();
-  const list = S.fin.companies.filter(c => !q || c.n.includes(q) || c.t === q || c.s === q).slice(0, 12);
+  const list = S.fin.companies.filter(c => !q || c.n.includes(q) || c.t === q || c.s === q || arr(c.also).includes(q)).slice(0, 12);
   return {periods: S.fin.periods, unit: "亿元，比率为 %", stages: S.fin.stages.map(z => z.n),
     companies: list.map(c => ({name: c.n, ticker: c.t, stage: c.s, data: Object.fromEntries(Object.entries(c.d || {}).map(([k, v]) => [k, arr(v).slice(-6)]))}))};
 }
