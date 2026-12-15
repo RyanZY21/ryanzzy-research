@@ -316,6 +316,9 @@ class SiteTest(unittest.TestCase):
         calls = p.evaluate("window.__calls")
         self.assertEqual(len(calls), 2)
         self.assertEqual(calls[0]["model"], "claude-opus-5-5")
+        self.assertEqual(calls[0]["output_config"], {"effort": "low"})  # quick by default; 设置 › 回答速度 raises it
+        self.assertEqual(calls[0]["cache_control"], {"type": "ephemeral"})
+        self.assertEqual(set(calls[0]["tools"][2]["input_schema"]["properties"]), {"node", "sub", "query"})
         self.assertEqual([t["name"] for t in calls[0]["tools"]], ["search_library", "read_entry", "chain_node", "fin_companies"])
         result = calls[1]["messages"][2]["content"][0]
         self.assertEqual(result["type"], "tool_result")
@@ -325,6 +328,18 @@ class SiteTest(unittest.TestCase):
         self.assertEqual(ans.locator('a[href="#/e/t-cellnote"]').count(), 1)
         self.assertIn("查资料库：储能电芯", ans.inner_text())
         self.assertNotIn("sk-ant-test-key", open(os.path.join(ROOT, "index.html"), encoding="utf-8").read())  # the key is never in the page
+        # a small window in the corner; ⤢ grows it and is remembered; closing brings the round button back
+        small = p.locator("#aiPanel").bounding_box()
+        self.assertLess(small["width"], 500); self.assertFalse(p.is_visible("#ask"))
+        p.click("#aiMax"); p.wait_for_timeout(400)
+        self.assertGreater(p.locator("#aiPanel").bounding_box()["width"], small["width"] + 200)
+        self.assertEqual(p.evaluate("localStorage.getItem('rz2003-ai-max')"), "1")
+        p.click("#aiClose"); p.wait_for_timeout(300)
+        self.assertFalse(p.is_visible("#aiPanel")); self.assertTrue(p.is_visible("#ask"))
+        p.click("#ask"); p.wait_for_timeout(300)
+        self.assertIn("max", p.get_attribute("#aiPanel", "class"))
+        p.click("#aiSet"); p.select_option("#aiEffort", "medium"); p.click("#aiKeySave"); p.wait_for_timeout(100)
+        self.assertEqual(p.evaluate("localStorage.getItem('rz2003-ai-effort')"), "medium")
         p.click("#aiSet"); p.click("#aiKeyDel"); p.wait_for_timeout(100)
         self.assertIsNone(p.evaluate("localStorage.getItem('rz2003-ai-key')"))
         self.assertEqual(p.errors, [])
@@ -338,6 +353,7 @@ class SiteTest(unittest.TestCase):
         self.unlock(p)
         self.assertIsNone(p.evaluate("document.documentElement.dataset.theme || null"))
         self.assertLess(lum("body"), .2); self.assertLess(lum("#tick"), .2); self.assertLess(lum(".rz2003-mapbox"), .2)
+        self.assertEqual(p.evaluate("getComputedStyle(document.body).backgroundColor"), "rgb(16, 28, 48)")  # the second mode is midnight blue (--surface)
         self.assertEqual(p.get_attribute("#themeBtn", "aria-pressed"), "true")
         p.click("#themeBtn"); p.wait_for_timeout(100)
         self.assertEqual(p.evaluate("document.documentElement.dataset.theme"), "light")

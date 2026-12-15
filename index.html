@@ -16,23 +16,23 @@
    AES-GCM encrypted file; this page only decrypts it in the reader's own browser.
    Layout: left directory + top bar + home panel (hero, world map, headline numbers, value-chain flow). */
 :root{color-scheme:light dark;
-  /* ryantey2003 · light / dark: every colour is a pair; html[data-theme] (the ☀/☾ button, saved as rz2003-theme) forces one, otherwise the system decides */
-  --bg:light-dark(#F6F7F9,#111317);--surface:light-dark(#FFFFFF,#181B20);--surface-2:light-dark(#ECEEF1,#20242B);--line:light-dark(#DCE0E5,#2D323B);--grid:light-dark(#E8EBEE,#252A31);
-  --line-2:light-dark(#C9CED5,#3B424D);--cur:light-dark(#E8EAED,#262B33);--hover:light-dark(#FAFBFC,#1D2127);--hover-a:light-dark(rgba(29,33,39,.06),rgba(255,255,255,.07));
-  --ink:light-dark(#1D2127,#E7E9EC);--ink-2:light-dark(#4A5260,#B4BBC5);--ink-3:light-dark(#6D7786,#8C95A3);--ink-4:light-dark(#B5BCC6,#4A515C);
-  --accent:light-dark(#A8302C,#E3685F);--accent-ink:light-dark(#8F2724,#F08A82);--accent-soft:light-dark(#F7E9E8,#3A2120);--mark:light-dark(#D4000F,#FF5A63);
-  --blue:light-dark(#1E5FB3,#7CA8EC);--blue-soft:light-dark(#E7EEF8,#1B2738);--amber:light-dark(#B7791F,#E0A84A);--amber-soft:light-dark(#FBF1E1,#33281A);
-  --up:light-dark(#A8302C,#F08A82);--down:light-dark(#1F7A4D,#6CCB98);--warn:light-dark(#7E5300,#E6BC5C);--warn-soft:light-dark(#FFF4D9,#2E2610);--warn-line:light-dark(#E8C67A,#6B5520);
-  --pv:light-dark(#A8302C,#E3685F);--ess:light-dark(#1E5FB3,#7CA8EC);
-  /* text on a filled colour (buttons, selected chips, tags): white on the deep light-mode fills, near-black on the lighter dark-mode fills */
-  --on-c:light-dark(#FFFFFF,#14171C);
-  --r1:light-dark(#B7791F,#E0A84A);--r2:light-dark(#2F7D6B,#5CC0A6);--r3:light-dark(#7A4FA0,#B392E0);--r4:light-dark(#5E6C80,#9AA8BC);--t-note:light-dark(#2C2C2C,#C9CED6);
-  /* map ramp: one red hue, more entries = further from the background (light: light → dark; dark: dark → bright) */
-  --m1:light-dark(#E6A39B,#4A2724);--m2:light-dark(#D57B72,#7A332D);--m3:light-dark(#C1544C,#A9463F);--m4:light-dark(#9E342E,#D2665C);--m5:light-dark(#6F1712,#F09A90);
-  --m0:light-dark(#E3E6EA,#2A2F37);--mr:light-dark(#F6E8E6,#2E1F1E);--mr-line:light-dark(#E3BDB8,#5A3531);
-  /* price tape: a white one and a black one */
-  --tk-bg:light-dark(#FFFFFF,#15181D);--tk-line:light-dark(#DCE0E5,#000);--tk-sep:light-dark(rgba(29,33,39,.08),rgba(255,255,255,.07));--tk-name:light-dark(#4A5260,#AEB5C0);
-  --tk-v:light-dark(#1D2127,#FFFFFF);--tk-u:light-dark(#8A929D,#7E8794);--tk-up:light-dark(#C8352C,#FF6B5E);--tk-dn:light-dark(#1F7A4D,#3FC27D);
+  /* ryantey2003 · light / blue: every colour is a pair (light, blue); the blue set rides on color-scheme:dark. html[data-theme] (the ☀ / blue button, saved as rz2003-theme; "dark" = blue) forces one, otherwise the system decides */
+  --bg:light-dark(#F6F7F9,#0B1424);--surface:light-dark(#FFFFFF,#101C30);--surface-2:light-dark(#ECEEF1,#16253D);--line:light-dark(#DCE0E5,#22334F);--grid:light-dark(#E8EBEE,#1A2A44);
+  --line-2:light-dark(#C9CED5,#2D4267);--cur:light-dark(#E8EAED,#1B2D4C);--hover:light-dark(#FAFBFC,#13213A);--hover-a:light-dark(rgba(29,33,39,.06),rgba(164,196,255,.08));
+  --ink:light-dark(#1D2127,#E9EEF6);--ink-2:light-dark(#4A5260,#B4C2D7);--ink-3:light-dark(#6D7786,#8597B2);--ink-4:light-dark(#B5BCC6,#4A5D7C);
+  --accent:light-dark(#1F4FA3,#8DB6FF);--accent-ink:light-dark(#173E86,#B3CDFF);--accent-soft:light-dark(#E6EDF8,#1C3157);--mark:light-dark(#D4000F,#E4C27A);
+  --blue:light-dark(#1E5FB3,#8DB6FF);--blue-soft:light-dark(#E7EEF8,#1A2E51);--amber:light-dark(#B7791F,#E3B866);--amber-soft:light-dark(#FBF1E1,#2E2A1E);
+  --up:light-dark(#A8302C,#F08C84);--down:light-dark(#1F7A4D,#5FC99A);--warn:light-dark(#7E5300,#E8C46E);--warn-soft:light-dark(#FFF4D9,#2A2619);--warn-line:light-dark(#E8C67A,#6A5A2A);
+  --pv:light-dark(#A8741A,#E3B866);--ess:light-dark(#1E5FB3,#8DB6FF);
+  /* text on a filled colour (buttons, selected chips, tags): white on the deep light-mode fills, deep navy on the brighter blue-mode fills */
+  --on-c:light-dark(#FFFFFF,#0B1424);
+  --r1:light-dark(#B7791F,#E3B866);--r2:light-dark(#2F7D6B,#6CC5AE);--r3:light-dark(#7A4FA0,#B7A3EE);--r4:light-dark(#5E6C80,#A3B4CE);--t-note:light-dark(#2C2C2C,#CBD6E6);
+  /* map ramp: more entries = further from the background (light: light → deep blue; blue mode: dark → bright blue) */
+  --m1:light-dark(#C9D8EE,#18304F);--m2:light-dark(#9DB8E0,#22446F);--m3:light-dark(#6E94CC,#2F5D93);--m4:light-dark(#3F6DB0,#4D7FBD);--m5:light-dark(#1D467F,#8DB6FF);
+  --m0:light-dark(#E3E6EA,#16243B);--mr:light-dark(#E8EEF7,#152640);--mr-line:light-dark(#BCCDE6,#2D4A75);
+  /* price tape: a white one and a navy one */
+  --tk-bg:light-dark(#FFFFFF,#08111F);--tk-line:light-dark(#DCE0E5,#050B15);--tk-sep:light-dark(rgba(29,33,39,.08),rgba(164,196,255,.10));--tk-name:light-dark(#4A5260,#9FB2CC);
+  --tk-v:light-dark(#1D2127,#F4F7FB);--tk-u:light-dark(#8A929D,#7488A6);--tk-up:light-dark(#C8352C,#F08C84);--tk-dn:light-dark(#1F7A4D,#5FC99A);
   --f-body:"MiSans","Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
   --f-num:"IBM Plex Sans Condensed","MiSans","Noto Sans SC",system-ui,sans-serif;
   --f-serif:"Noto Serif SC","Noto Serif CJK SC","Source Han Serif SC","Songti SC","STSong",serif;
@@ -68,8 +68,8 @@ a{color:var(--blue)}
 /* lock screen */
 .rz2003-lock{min-height:100vh;min-height:100dvh;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(26rem,1fr);background:var(--surface)}
 /* left: brand panel (static copy only — nothing from the encrypted library shows before unlocking) */
-.rz2003-lock-brand{position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;gap:2.5rem;padding:clamp(28px,4vw,72px);background:#14171C;color:#fff}
-.rz2003-lock-brand::before{content:"";position:absolute;inset:0;z-index:-2;background:radial-gradient(70% 60% at 88% 105%,rgba(168,48,44,.55),transparent 70%),radial-gradient(50% 45% at -5% -10%,rgba(30,95,179,.28),transparent 70%)}
+.rz2003-lock-brand{position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;gap:2.5rem;padding:clamp(28px,4vw,72px);background:#0B1424;color:#fff}
+.rz2003-lock-brand::before{content:"";position:absolute;inset:0;z-index:-2;background:radial-gradient(70% 60% at 88% 105%,rgba(60,110,210,.5),transparent 70%),radial-gradient(50% 45% at -5% -10%,rgba(30,95,179,.28),transparent 70%)}
 .rz2003-lock-art{position:absolute;left:-4%;right:-18%;bottom:6%;z-index:-1;pointer-events:none;opacity:0;transition:opacity .8s ease}
 .rz2003-lock-art.on{opacity:1}
 .rz2003-lock-art svg{display:block;width:100%;height:auto}
@@ -218,7 +218,7 @@ body[data-page=home] #topSearch{display:none}
 .rz2003-sec h2{margin:0;font-size:1.45rem}
 .rz2003-sec span{color:var(--ink-3);font-size:.9rem}
 .rz2003-sec .more{margin-left:auto;color:var(--accent);text-decoration:none;font-size:.95rem}
-.rz2003-ask{position:fixed;right:clamp(1rem,2vw,2rem);bottom:clamp(1rem,2vw,2rem);z-index:30;display:inline-flex;align-items:center;gap:.45rem;padding:.85rem 1.55rem;border-radius:999px;background:var(--accent);color:var(--on-c);text-decoration:none;font-weight:700;font-size:1.02rem;box-shadow:0 10px 26px rgba(168,48,44,.32)}
+.rz2003-ask{position:fixed;right:clamp(1rem,2vw,2rem);bottom:clamp(1rem,2vw,2rem);z-index:30;display:inline-flex;align-items:center;gap:.45rem;padding:.85rem 1.55rem;border-radius:999px;background:var(--accent);color:var(--on-c);text-decoration:none;font-weight:700;font-size:1.02rem;box-shadow:0 10px 26px rgba(31,79,163,.32)}
 .rz2003-ask:hover{background:var(--accent-ink)}
 .rz2003-ask svg{width:1.05rem;height:1.05rem;stroke:var(--on-c)}
 </style>
@@ -411,6 +411,9 @@ body[data-page=p] .rz2003-main{max-width:none;padding-bottom:2rem}
 .rz2003-rank i{display:block;height:.72rem}
 .rz2003-rank b{display:block;height:100%;background:var(--c,var(--blue));border-radius:0 3px 3px 0}
 .rz2003-rank em{font:600 .84rem var(--f-num);font-style:normal;color:var(--ink);text-align:right}
+.rz2003-pt tr.x{display:none}
+.rz2003-pt.all tr.x{display:table-row}
+.rz2003-pmore{margin-top:.6rem}
 .rz2003-more{margin-top:1rem}
 .rz2003-more summary{display:inline-flex;align-items:center;gap:.35rem;cursor:pointer;font-size:.84rem;color:var(--ink-2);padding:.35rem .8rem;border:1px solid var(--line);border-radius:999px;list-style:none}
 .rz2003-more summary::-webkit-details-marker{display:none}
@@ -823,43 +826,72 @@ body.rz2003-has-tick{--rz2003-tick-h:2.2rem}
 <a class="rz2003-ask" id="ask" href="#" title="问资料库：Claude 查资料、产业链数据和财报" data-ryantey2003="ask"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>问资料库</a>
 <!-- ryantey2003 · 问资料库 on the website: Claude via the reader's own API key (kept in this browser only), tools over the decrypted library -->
 <style>
-.rz2003-ai{position:fixed;top:0;right:0;bottom:0;z-index:55;display:none;flex-direction:column;width:min(34rem,100vw);background:var(--surface);border-left:1px solid var(--line);box-shadow:-18px 0 48px rgba(0,0,0,.14)}
-.rz2003-ai.open{display:flex}
-.rz2003-ai .hd{display:flex;align-items:center;gap:.5rem;padding:.85rem 1rem .75rem;border-bottom:1px solid var(--line)}
+/* ryantey2003 · 问资料库: a small window over the bottom-right corner; ⤢ grows it (remembered per device as rz2003-ai-max) */
+.rz2003-ai{position:fixed;right:clamp(.75rem,1.6vw,1.5rem);bottom:clamp(.75rem,1.6vw,1.5rem);z-index:55;display:flex;flex-direction:column;width:min(26rem,calc(100vw - 1.5rem));height:min(38rem,calc(100dvh - 5rem));background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:0 28px 70px -18px rgba(6,14,28,.45),0 4px 14px rgba(6,14,28,.12);overflow:hidden;opacity:0;visibility:hidden;transform:translateY(14px) scale(.97);transform-origin:100% 100%;transition:opacity .18s ease,transform .2s cubic-bezier(.2,.8,.2,1),width .24s cubic-bezier(.2,.8,.2,1),height .24s cubic-bezier(.2,.8,.2,1),visibility 0s linear .2s}
+.rz2003-ai.open{opacity:1;visibility:visible;transform:none;transition:opacity .18s ease,transform .2s cubic-bezier(.2,.8,.2,1),width .24s cubic-bezier(.2,.8,.2,1),height .24s cubic-bezier(.2,.8,.2,1)}
+.rz2003-ai.max{width:min(62rem,calc(100vw - 3rem));height:calc(100dvh - 3rem)}
+.rz2003-ask{transition:opacity .15s,transform .15s,background .15s}
+body.rz2003-ai-open .rz2003-ask{opacity:0;visibility:hidden;pointer-events:none;transform:scale(.9)}
+.rz2003-ai .hd{display:flex;align-items:center;gap:.6rem;padding:.7rem .55rem .65rem .9rem;border-bottom:1px solid var(--line)}
+.rz2003-ai .hd .av{flex:none;display:grid;place-items:center;width:2rem;height:2rem;border-radius:10px;background:linear-gradient(135deg,var(--accent),var(--ess));color:var(--on-c)}
+.rz2003-ai .hd .av svg{width:1rem;height:1rem}
 .rz2003-ai .hd > div{flex:1 1 auto;min-width:0}
-.rz2003-ai .hd h2{margin:0;font:700 1.05rem/1.3 var(--f-body)}
-.rz2003-ai .hd small{display:block;font-size:.74rem;color:var(--ink-3)}
-.rz2003-ai .hd button{min-height:30px;padding:.18rem .6rem;font-size:.8rem}
-.rz2003-ai .log{flex:1 1 auto;overflow-y:auto;padding:1rem 1.1rem;display:flex;flex-direction:column;gap:.9rem}
-.rz2003-ai .tip{font-size:.84rem;line-height:1.6;color:var(--ink-2);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:.75rem .9rem}
-.rz2003-ai .tip b{color:var(--ink)}
-.rz2003-ai .tip a{color:var(--blue)}
-.rz2003-ai .ex{display:flex;flex-wrap:wrap;gap:.35rem;margin-top:.55rem}
-.rz2003-ai .ex button{min-height:28px;padding:.15rem .65rem;border:1px solid var(--line);border-radius:999px;background:var(--surface);font-size:.8rem;cursor:pointer;color:var(--ink)}
-.rz2003-ai .ex button:hover{border-color:var(--accent);color:var(--accent)}
+.rz2003-ai .hd h2{margin:0;font:650 .98rem/1.25 var(--f-body);letter-spacing:.01em}
+.rz2003-ai .hd small{display:block;font-size:.72rem;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rz2003-ai .ib{flex:none;display:inline-grid;place-items:center;width:2rem;height:2rem;min-width:32px;min-height:32px;padding:0;border:0;border-radius:9px;background:transparent;color:var(--ink-3);cursor:pointer;transition:background .12s,color .12s}
+.rz2003-ai .ib:hover,.rz2003-ai .ib:focus-visible{background:var(--hover-a);color:var(--ink);outline:none}
+.rz2003-ai .ib svg{width:1.05rem;height:1.05rem;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.rz2003-ai .log{flex:1 1 auto;overflow-y:auto;overscroll-behavior:contain;padding:1rem max(1rem,calc((100% - 46rem) / 2));display:flex;flex-direction:column;gap:1rem}
+.rz2003-ai .tip{font-size:.86rem;line-height:1.65;color:var(--ink-2)}
+.rz2003-ai .tip > b{display:block;margin-bottom:.25rem;color:var(--ink);font-size:.95rem}
+.rz2003-ai .tip a{color:var(--accent)}
+.rz2003-ai .ex{display:flex;flex-direction:column;gap:.4rem;margin-top:.8rem}
+.rz2003-ai .ex button{text-align:left;padding:.55rem .75rem;border:1px solid var(--line);border-radius:10px;background:var(--bg);font:inherit;font-size:.84rem;line-height:1.45;color:var(--ink);cursor:pointer;transition:border-color .12s,background .12s}
+.rz2003-ai .ex button:hover{border-color:var(--accent);background:var(--accent-soft)}
 .rz2003-ai .key{display:flex;flex-direction:column;gap:.5rem}
-.rz2003-ai .key input,.rz2003-ai .key select{width:100%;height:2.3rem;padding:0 .6rem;border:1px solid var(--line);border-radius:5px;background:var(--surface);font:inherit;font-size:max(16px,.88rem)}
-.rz2003-ai .key .acts{display:flex;gap:.4rem;flex-wrap:wrap}
-.rz2003-ai .m{font-size:.9rem;line-height:1.7;overflow-wrap:anywhere}
-.rz2003-ai .m.u{align-self:flex-end;max-width:85%;padding:.5rem .8rem;border-radius:8px 8px 2px 8px;background:var(--accent-soft);white-space:pre-wrap}
-.rz2003-ai .m.a p{margin:0 0 .55rem}
-.rz2003-ai .m.a ul{margin:0 0 .55rem;padding-left:1.2rem}
-.rz2003-ai .m.a a{color:var(--blue);text-decoration:none;border-bottom:1px solid currentColor}
-.rz2003-ai .m.err{color:var(--accent)}
-.rz2003-ai .act{font-size:.76rem;color:var(--ink-3);display:flex;flex-direction:column;gap:.1rem;margin-bottom:.3rem}
+.rz2003-ai .key label{display:flex;flex-direction:column;gap:.25rem;font-size:.76rem;color:var(--ink-3)}
+.rz2003-ai .key input,.rz2003-ai .key select{width:100%;height:2.4rem;padding:0 .65rem;border:1px solid var(--line);border-radius:9px;background:var(--bg);font:inherit;font-size:max(16px,.88rem);color:var(--ink)}
+.rz2003-ai .key .acts{display:flex;gap:.4rem;flex-wrap:wrap;margin-top:.2rem}
+.rz2003-ai .m{font-size:.92rem;line-height:1.75;overflow-wrap:anywhere}
+.rz2003-ai .m.u{align-self:flex-end;max-width:85%;padding:.55rem .85rem;border-radius:16px 16px 4px 16px;background:var(--accent);color:var(--on-c);white-space:pre-wrap;line-height:1.6}
+.rz2003-ai .m.a{color:var(--ink)}
+.rz2003-ai .m.a p{margin:0 0 .6rem}
+.rz2003-ai .m.a ul{margin:0 0 .6rem;padding-left:1.15rem}
+.rz2003-ai .m.a li{margin:.15rem 0}
+.rz2003-ai .m.a b{font-weight:650}
+.rz2003-ai .m.a a{color:var(--accent);text-decoration:none;border-bottom:1px solid color-mix(in srgb,var(--accent) 45%,transparent)}
+.rz2003-ai .m.err{color:var(--up)}
+.rz2003-ai .act{display:flex;flex-wrap:wrap;gap:.3rem;margin-bottom:.5rem}
 .rz2003-ai .act:empty{display:none}
-.rz2003-ai form.q{display:flex;flex-direction:column;gap:.45rem;padding:.75rem 1rem .9rem;border-top:1px solid var(--line)}
-.rz2003-ai form.q textarea{width:100%;min-height:4rem;max-height:12rem;resize:vertical;font:inherit;font-size:max(16px,.9rem);line-height:1.5;padding:.5rem .65rem;border:1px solid var(--line);border-radius:6px;background:var(--bg)}
-.rz2003-ai form.q textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
-.rz2003-ai .row{display:flex;align-items:center;gap:.5rem}
-.rz2003-ai .row small{margin-right:auto;font-size:.74rem;color:var(--ink-3)}
+.rz2003-ai .act span{display:inline-flex;align-items:center;gap:.35rem;padding:.15rem .55rem;border-radius:999px;background:var(--surface-2);font-size:.74rem;color:var(--ink-3)}
+.rz2003-ai .act span::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--accent)}
+.rz2003-ai .m.busy .act span:last-child::before{animation:rz2003-pulse 1s ease-in-out infinite}
+.rz2003-ai .dots{display:inline-flex;gap:4px;padding:.45rem 0}
+.rz2003-ai .dots i{width:6px;height:6px;border-radius:50%;background:var(--ink-3);animation:rz2003-pulse 1.1s ease-in-out infinite}
+.rz2003-ai .dots i:nth-child(2){animation-delay:.15s}
+.rz2003-ai .dots i:nth-child(3){animation-delay:.3s}
+@keyframes rz2003-pulse{0%,100%{opacity:.25;transform:scale(.85)}50%{opacity:1;transform:scale(1)}}
+.rz2003-ai form.q{padding:.55rem max(.75rem,calc((100% - 47rem) / 2)) .65rem;border-top:1px solid var(--line)}
+.rz2003-ai .box{display:flex;align-items:flex-end;gap:.35rem;padding:.3rem .3rem .3rem .8rem;border:1px solid var(--line);border-radius:14px;background:var(--bg);transition:border-color .12s,box-shadow .12s}
+.rz2003-ai .box:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.rz2003-ai form.q textarea{flex:1 1 auto;min-height:2.1rem;max-height:9rem;resize:none;border:0;background:transparent;padding:.4rem 0;font:inherit;font-size:max(16px,.92rem);line-height:1.5;color:var(--ink);outline:none}
+.rz2003-ai .send{flex:none;display:grid;place-items:center;width:2.2rem;height:2.2rem;min-width:34px;min-height:34px;border:0;border-radius:11px;background:var(--accent);color:var(--on-c);cursor:pointer;transition:opacity .12s,background .12s}
+.rz2003-ai .send:hover{background:var(--accent-ink)}
+.rz2003-ai .send svg{width:1.05rem;height:1.05rem;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.rz2003-ai .send.stop svg{fill:currentColor;stroke:none}
+.rz2003-ai .send[hidden]{display:none}
+.rz2003-ai .row{display:flex;align-items:center;gap:.5rem;margin-top:.35rem;padding:0 .2rem}
+.rz2003-ai .row small{font-size:.7rem;color:var(--ink-3)}
+@media (max-width:640px){.rz2003-ai,.rz2003-ai.max{right:0;bottom:0;width:100vw;height:100dvh;border-radius:0;border:0}.rz2003-ai #aiMax{display:none}}
+@media (prefers-reduced-motion:reduce){.rz2003-ai,.rz2003-ai.open{transition:none}}
 </style>
 <div class="rz2003-ai" id="aiPanel" role="dialog" aria-modal="false" aria-labelledby="aiT" data-ryantey2003="ask-ai">
-  <div class="hd"><div><h2 id="aiT">问资料库</h2><small id="aiSub">Claude 先查资料库、产业链数据和财报，再回答</small></div>
-    <button type="button" class="rz2003-btn" id="aiNew">新对话</button><button type="button" class="rz2003-btn" id="aiSet">设置</button><button type="button" class="rz2003-btn" id="aiClose">关闭</button></div>
+  <div class="hd"><span class="av" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M11 3l1.9 5.4L18.3 10l-5.4 1.9L11 17.3l-1.9-5.4L3.7 10l5.4-1.6Z"/><path d="M18.4 14.6l.8 2.1 2.1.8-2.1.8-.8 2.1-.8-2.1-2.1-.8 2.1-.8Z"/></svg></span>
+    <div><h2 id="aiT">问资料库</h2><small id="aiSub">先查资料库、产业链数据和财报，再回答</small></div>
+    <button type="button" class="ib" id="aiNew" title="新对话" aria-label="新对话"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button type="button" class="ib" id="aiSet" title="设置" aria-label="设置"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button><button type="button" class="ib" id="aiMax" title="放大" aria-label="放大" aria-pressed="false"></button><button type="button" class="ib" id="aiClose" title="关闭" aria-label="关闭"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
   <div class="log" id="aiLog" aria-live="polite"></div>
-  <form class="q" id="aiForm"><textarea id="aiQ" placeholder="例如：314Ah 储能电芯最近一个月价格怎么走？资料库里谁讲过大电芯？" aria-label="你的问题"></textarea>
-    <div class="row"><small id="aiInfo">Enter 发送 · Shift+Enter 换行</small><button type="button" class="rz2003-btn" id="aiStop" hidden>停止</button><button type="submit" class="rz2003-btn pri" id="aiSend">发送</button></div></form>
+  <form class="q" id="aiForm"><div class="box"><textarea id="aiQ" rows="1" placeholder="问价格、产业链或财报…" aria-label="你的问题"></textarea><button type="button" class="send stop" id="aiStop" hidden title="停止" aria-label="停止"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="2"/></svg></button><button type="submit" class="send" id="aiSend" title="发送" aria-label="发送"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></div>
+    <div class="row"><small id="aiInfo">Enter 发送 · Shift+Enter 换行</small></div></form>
 </div>
 </div>
 
@@ -1397,9 +1429,12 @@ function sparkSvg(p){
 }
 function priceTable(list){
   return '<div class="rz2003-tw rz2003-pt" data-ryantey2003="prices"><table><thead><tr><th>价格</th><th class="txt">规格</th><th>最新</th><th>单位</th><th>近 1 月</th><th>近 3 月</th><th>6 月以来走势</th><th>日期</th></tr></thead><tbody>' +
-    list.map(r => '<tr><td class="txt" title="' + esc(r.c || "") + '">' + esc(r.n) + '</td><td class="txt sp">' + esc(r.s || "") + "</td><td><b>" + (r.v == null ? "—" : fmtV(r.v)) + "</b></td><td class=\"u\">" + esc(r.u || "") + "</td><td>" + chgHtml(r.m1) + "</td><td>" + chgHtml(r.m3) +
-      '</td><td class="sk">' + sparkSvg(r.p) + "</td><td>" + esc(shortD(r.d || "")) + "</td></tr>").join("") + "</tbody></table></div>";
+    list.map((r, i) => '<tr' + (i >= PT_SHOW ? ' class="x"' : "") + '><td class="txt" title="' + esc(r.c || "") + '">' + esc(r.n) + '</td><td class="txt sp">' + esc(r.s || "") + "</td><td><b>" + (r.v == null ? "—" : fmtV(r.v)) + "</b></td><td class=\"u\">" + esc(r.u || "") + "</td><td>" + chgHtml(r.m1) + "</td><td>" + chgHtml(r.m3) +
+      '</td><td class="sk">' + sparkSvg(r.p) + "</td><td>" + esc(shortD(r.d || "")) + "</td></tr>").join("") + "</tbody></table></div>" +
+    (list.length > PT_SHOW ? '<button type="button" class="rz2003-chip rz2003-pmore" data-pmore data-ryantey2003="more-prices">展开其余 ' + (list.length - PT_SHOW) + " 个价格</button>" : "");
 }
+const PT_SHOW = 20;  // price rows shown before "展开其余"
+document.addEventListener("click", ev => { const b = ev.target.closest("[data-pmore]"); if (!b) return; const t = b.previousElementSibling; if (t) t.classList.add("all"); b.remove(); });
 // one indicator as a small chart: bars for flows, a line for levels (prices, rates, stocks); every point has a hover title
 function seriesChart(z, W, H, big){
   const pts = arr(z.p).filter(q => q[1] != null && !isNaN(+q[1])), n = pts.length; if (!n) return "";
@@ -1831,8 +1866,8 @@ try { if (localStorage.getItem(SIDE_HIDDEN_KEY) === "1") document.body.classList
 const THEME_KEY = "rz2003-theme", darkMQ = matchMedia("(prefers-color-scheme: dark)");
 const themeNow = () => document.documentElement.dataset.theme || (darkMQ.matches ? "dark" : "light");
 const THEME_ICON = {dark: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg>',
-                    light: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.6A8.6 8.6 0 0 1 9.4 3.5a8.6 8.6 0 1 0 11.1 11.1Z"/></svg>'};
-function themeBtn(){ const d = themeNow() === "dark", b = $("themeBtn"); b.innerHTML = THEME_ICON[d ? "dark" : "light"]; b.setAttribute("aria-pressed", String(d)); b.title = d ? "换成浅色" : "换成深色"; b.setAttribute("aria-label", "深色模式"); }
+                    light: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" style="fill:#1E5FB3;stroke:#1E5FB3"/><path d="M12 4a8 8 0 0 1 0 16Z" style="fill:#8DB6FF;stroke:none"/></svg>'};
+function themeBtn(){ const d = themeNow() === "dark", b = $("themeBtn"); b.innerHTML = THEME_ICON[d ? "dark" : "light"]; b.setAttribute("aria-pressed", String(d)); b.title = d ? "换成浅色" : "换成蓝色"; b.setAttribute("aria-label", "蓝色模式"); }
 $("themeBtn").addEventListener("click", () => { const t = themeNow() === "dark" ? "light" : "dark"; document.documentElement.dataset.theme = t; try { localStorage.setItem(THEME_KEY, t); } catch (e) {} themeBtn(); });
 darkMQ.addEventListener("change", themeBtn); themeBtn();
 $("menuBtn").addEventListener("click", () => wide() ? sideHidden(false, true) : menu(!document.body.classList.contains("rz2003-menu-open")));
@@ -1949,9 +1984,12 @@ loadMap().then(m => {
 
 /* ryantey2003 · the reader's own Anthropic API key lives only in this browser (localStorage rz2003-ai-key); it is never in the site's files.
    The SDK (assets/anthropic-sdk_ryantey2003.mjs, vendored) loads the first time the panel sends a question. */
-const KEY = "rz2003-ai-key", MODEL_KEY = "rz2003-ai-model", $a = id => document.getElementById(id);
+const KEY = "rz2003-ai-key", MODEL_KEY = "rz2003-ai-model", EFFORT_KEY = "rz2003-ai-effort", MAX_KEY = "rz2003-ai-max", $a = id => document.getElementById(id);
 const MODELS = [["claude-opus-5-5", "Claude Opus 5.5（默认，最强）"], ["claude-sonnet-5-5", "Claude Sonnet 5.5（更快、更省）"]];
+// answer speed = effort: low answers quickest (chat), medium and high think longer
+const EFFORTS = [["low", "快（默认）"], ["medium", "细一些"], ["high", "最细，较慢"]];
 const AI = {msgs: [], busy: null, sdk: null};
+const getEffort = () => { try { const e = localStorage.getItem(EFFORT_KEY); return EFFORTS.some(z => z[0] === e) ? e : "low"; } catch (e) { return "low"; } };
 const getKey = () => { try { return localStorage.getItem(KEY) || ""; } catch (e) { return ""; } };
 const getModel = () => { try { return localStorage.getItem(MODEL_KEY) || MODELS[0][0]; } catch (e) { return MODELS[0][0]; } };
 const TN = {meeting: "会议小结", report: "研究报告", note: "知识条目", policy: "政策", price: "价格数据", data: "数据集", work: "工作项目", output: "成果与工具"};
@@ -1976,16 +2014,20 @@ function readEntry(inp){
     chart: x.chart ? {title: x.chart.title, unit: x.chart.unit, labels: arr(x.chart.labels).slice(-60), values: arr(x.chart.values).slice(-60)} : null, body: cut(x.body, 7000)};
 }
 function chainNode(inp){
-  const key = String(inp.node || "");
+  const key = String(inp.node || ""), want = String(inp.sub || "").trim(), q = String(inp.query || "").trim().toLowerCase();
   const all = CHAINS.flatMap(ch => ch.nodes.map(nd => ({key: ch.k + ":" + nd.k, name: ch.n.replace("产业链", "") + " · " + nd.n})));
   if (!all.some(z => z.key === key)) return {nodes: all, note: "用 node 填上面的 key"};
-  const d = cdOf(key), k = knowOf(key);
-  return {node: key, name: nodeLabel(key),
-    subs: d ? arr(d.subs).map(z => ({sub: z.n,
-      prices: arr(z.prices).map(r => ({name: r.n, spec: r.s, unit: r.u, latest: r.v, date: r.d, chg_1m_pct: r.m1, chg_3m_pct: r.m3, recent: arr(r.p).slice(-15)})),
-      series: arr(z.series).map(sr => ({name: sr.n, unit: sr.u, freq: sr.f, recent: arr(sr.p).slice(-12)}))})) : [],
-    core_facts: k ? arr(k.facts).map(f => ({kind: f.k, text: f.t, asof: f.asof, source_id: f.src})) : [],
-    shares: k ? arr(k.mix).map(m => ({title: m.title, parts: m.parts, asof: m.asof})) : []};
+  const d = cdOf(key), k = knowOf(key), detail = !!(want || q);
+  const hit = x => !q || (String(x.n || "") + " " + String(x.s || "") + " " + String(x.m || "")).toLowerCase().includes(q);
+  // ryantey2003 · a segment can hold hundreds of series: an overview by default, trends only when asked for one sub or a keyword
+  const subs = d ? arr(d.subs).filter(z => !want || z.n === want).map(z => { const ps = arr(z.prices).filter(hit), ss = arr(z.series).filter(hit);
+    return {sub: z.n, price_count: ps.length, series_count: ss.length,
+      prices: ps.slice(0, detail ? 60 : 25).map(r => Object.assign({name: r.n, spec: r.s, unit: r.u, latest: r.v, date: r.d, chg_1m_pct: r.m1, chg_3m_pct: r.m3}, detail ? {recent: arr(r.p).slice(-10)} : {})),
+      series: ss.slice(0, detail ? 60 : 30).map(sr => { const pts = arr(sr.p); return Object.assign({name: sr.n, group: sr.m || "", unit: sr.u, freq: sr.f, latest: pts[pts.length - 1] || null}, detail ? {recent: pts.slice(-8)} : {}); })}; }) : [];
+  return {node: key, name: nodeLabel(key), subs_available: d ? arr(d.subs).map(z => z.n) : [],
+    note: detail ? "" : "概览：每个细分产业最多列 25 个价格、30 组指标的最新值。要走势或其余条目，再带 sub（细分产业名）或 query（关键词，如 碳酸锂、出口、新疆）查",
+    subs, core_facts: k && !q ? arr(k.facts).map(f => ({kind: f.k, text: f.t, asof: f.asof, source_id: f.src})) : [],
+    shares: k && !q ? arr(k.mix).map(m => ({title: m.title, parts: m.parts, asof: m.asof})) : []};
 }
 function finCompanies(inp){
   if (!S.fin) return {note: "没有财报数据"};
@@ -1998,8 +2040,8 @@ const TOOLS = [
   {name: "search_library", description: "在 Ryan 的 SMM 光伏储能资料库里按关键词找条目（会议小结、研究报告、价格、政策、知识条目等）。中文关键词用空格分开。返回 id、标题、类型、日期、摘要。",
     input_schema: {type: "object", properties: {query: {type: "string"}, type: {type: "string", enum: Object.keys(TN)}, sector: {type: "string", enum: ["pv", "ess", "pvess", "other"]}, limit: {type: "integer"}}, required: ["query"]}, run: searchLibrary},
   {name: "read_entry", description: "按 id 读一个资料库条目的全文（摘要、要点、数据、表格、走势、正文）。", input_schema: {type: "object", properties: {id: {type: "string"}}, required: ["id"]}, run: readEntry},
-  {name: "chain_node", description: "读一个产业链环节的数据：SMM 价格（最新、近 1 月 / 3 月涨跌、最近走势）、SMM 指标（产量、库存、开工、进出口、装机等最近 12 期）、核心数据要点。node 不对时返回全部环节的 key。",
-    input_schema: {type: "object", properties: {node: {type: "string", description: "如 pv:cell、pv:aux、ess:lithium、ess:cell"}}, required: ["node"]}, run: chainNode},
+  {name: "chain_node", description: "读一个产业链环节的 SMM 数据和核心数据要点。只带 node 返回概览（各细分产业的价格和指标最新值）；带 sub（细分产业名）或 query（关键词，如 碳酸锂、出口、新疆、成本）返回匹配条目和最近走势。node 不对时返回全部环节的 key。",
+    input_schema: {type: "object", properties: {node: {type: "string", description: "如 pv:cell、pv:aux、ess:lithium、ess:cell"}, sub: {type: "string", description: "细分产业名，概览里 subs_available 列出的"}, query: {type: "string", description: "按名称、规格或分组筛选的关键词"}}, required: ["node"]}, run: chainNode},
   {name: "fin_companies", description: "A 股光伏上市公司财报（营收 rev、归母净利 np、毛利率 gm、经营现金流 ocf、资产负债率 dar 等，最近 6 期）。query 填公司名、六位代码或环节名；空则列前 12 家。",
     input_schema: {type: "object", properties: {query: {type: "string"}}, required: ["query"]}, run: finCompanies}];
 const SYS = () => "你是 Ryan（SMM 光伏储能高级分析师）的研究助手，在他的光储研究网站里回答。今天是 " + day() + "。网站有 " + S.items.length + " 份资料、光伏和储能两条产业链的 SMM 价格与指标、A 股光伏财报。\n" +
@@ -2026,7 +2068,8 @@ function intro(){
 }
 function settings(){
   const log = $a("aiLog"), t = document.createElement("div"); t.className = "tip";
-  t.innerHTML = "<b>设置</b>" + '<div class="key" style="margin-top:.5rem"><select id="aiModel" aria-label="模型">' + MODELS.map(([v, n]) => '<option value="' + v + '"' + (v === getModel() ? " selected" : "") + ">" + n + "</option>").join("") + '</select>' +
+  t.innerHTML = "<b>设置</b>" + '<div class="key" style="margin-top:.5rem"><label>模型<select id="aiModel">' + MODELS.map(([v, n]) => '<option value="' + v + '"' + (v === getModel() ? " selected" : "") + ">" + n + "</option>").join("") + '</select></label>' +
+    '<label>回答速度<select id="aiEffort">' + EFFORTS.map(([v, n]) => '<option value="' + v + '"' + (v === getEffort() ? " selected" : "") + ">" + n + "</option>").join("") + "</select></label>" +
     '<input id="aiKey" type="password" autocomplete="off" placeholder="' + (getKey() ? "已保存钥匙；要换就贴新的" : "sk-ant-…") + '" aria-label="API 钥匙"><div class="acts"><button type="button" class="rz2003-btn pri" id="aiKeySave">保存</button><button type="button" class="rz2003-btn" id="aiKeyDel">删除这台电脑上的钥匙</button></div></div>';
   log.appendChild(t); log.scrollTop = 1e9;
 }
@@ -2035,21 +2078,24 @@ const valid = (tool, inp) => inp && typeof inp === "object" && !Array.isArray(in
 async function ask(q){
   if (AI.busy || !q.trim()) return;
   if (!getKey()) { intro(); return; }
-  bubble("u").textContent = q; $a("aiQ").value = "";
-  const box = bubble("a"), act = document.createElement("div"), out = document.createElement("div"); act.className = "act"; box.append(act, out);
-  const note = t => { const d = document.createElement("span"); d.textContent = t; act.appendChild(d); $a("aiLog").scrollTop = 1e9; };
+  bubble("u").textContent = q; $a("aiQ").value = ""; growQ();
+  const box = bubble("a"), act = document.createElement("div"), out = document.createElement("div"); act.className = "act"; box.append(act, out); box.classList.add("busy");
+  out.innerHTML = '<span class="dots" aria-label="思考中"><i></i><i></i><i></i></span>';
+  const log = $a("aiLog"), near = () => log.scrollHeight - log.scrollTop - log.clientHeight < 80, stick = () => { log.scrollTop = 1e9; };
+  const note = t => { const keep = near(), d = document.createElement("span"); d.textContent = t; act.appendChild(d); if (keep) stick(); };
+  let frame = 0;
+  const paint = () => { if (frame) return; frame = requestAnimationFrame(() => { frame = 0; const keep = near(); renderAnswer(out, shown); if (keep) stick(); }); };
   AI.msgs.push({role: "user", content: q});
-  const ctl = new AbortController(); AI.busy = ctl; $a("aiSend").disabled = true; $a("aiStop").hidden = false;
+  const ctl = new AbortController(); AI.busy = ctl; $a("aiSend").hidden = true; $a("aiStop").hidden = false; stick();
   let shown = "", Anthropic;
   try {
     Anthropic = await sdk();
     const client = new Anthropic({apiKey: getKey(), dangerouslyAllowBrowser: true});
-    note("思考中…");
     for (let turn = 0; turn < 10; turn++) {
-      const stream = client.beta.messages.stream({model: getModel(), max_tokens: 16000, output_config: {effort: "medium"},
+      const stream = client.beta.messages.stream({model: getModel(), max_tokens: 16000, output_config: {effort: getEffort()}, cache_control: {type: "ephemeral"},
         betas: ["server-side-fallback-2026-07-01"], fallbacks: "default", system: SYS(),
         tools: TOOLS.map(t => ({name: t.name, description: t.description, input_schema: t.input_schema, eager_input_streaming: true})), messages: AI.msgs}, {signal: ctl.signal});
-      for await (const ev of stream) if (ev.type === "content_block_delta" && ev.delta.type === "text_delta") { shown += ev.delta.text; renderAnswer(out, shown); $a("aiLog").scrollTop = 1e9; }
+      for await (const ev of stream) if (ev.type === "content_block_delta" && ev.delta.type === "text_delta") { shown += ev.delta.text; paint(); }
       const msg = await stream.finalMessage();
       AI.msgs.push({role: "assistant", content: msg.content});
       if (msg.stop_reason === "refusal") { shown += "\n（Claude 没有回答这个问题。）"; break; }
@@ -2066,7 +2112,8 @@ async function ask(q){
       AI.msgs.push({role: "user", content: results});
       if (shown && !shown.endsWith("\n")) shown += "\n";
     }
-    renderAnswer(out, shown || "（没有回答）");
+    if (frame) { cancelAnimationFrame(frame); frame = 0; }
+    const keep = near(); renderAnswer(out, shown || "（没有回答）"); if (keep) stick();
   } catch (e) {
     const E = Anthropic || {};
     box.classList.add("err");
@@ -2079,11 +2126,25 @@ async function ask(q){
     if (shown) { const keep = document.createElement("div"); box.insertBefore(keep, out); renderAnswer(keep, shown); }
     // drop the unanswered turn so the next question starts clean
     while (AI.msgs.length && !(AI.msgs[AI.msgs.length - 1].role === "assistant" && !AI.msgs[AI.msgs.length - 1].content.some(b => b.type === "tool_use"))) AI.msgs.pop();
-  } finally { act.firstChild && act.firstChild.textContent === "思考中…" && act.firstChild.remove(); AI.busy = null; $a("aiSend").disabled = false; $a("aiStop").hidden = true; }
+  } finally { if (frame) { cancelAnimationFrame(frame); frame = 0; } box.classList.remove("busy"); AI.busy = null; $a("aiSend").hidden = false; $a("aiStop").hidden = true; }
 }
-function openAI(){ $a("aiPanel").classList.add("open"); if (!$a("aiLog").childElementCount) intro(); setTimeout(() => ($a("aiKey") || $a("aiQ")).focus(), 30); }
+const MAX_ICON = {grow: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M10 20H4v-6M20 4l-6.5 6.5M4 20l6.5-6.5"/></svg>',
+                  shrink: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 14h6v6M20 10h-6V4M10 14l-6.5 6.5M14 10l6.5-6.5"/></svg>'};
+function setMax(on){ const b = $a("aiMax"); $a("aiPanel").classList.toggle("max", on); b.innerHTML = MAX_ICON[on ? "shrink" : "grow"];
+  b.title = on ? "缩小" : "放大"; b.setAttribute("aria-label", b.title); b.setAttribute("aria-pressed", String(on)); }
+function openAI(){
+  let m = false; try { m = localStorage.getItem(MAX_KEY) === "1"; } catch (e) {}
+  setMax(m); $a("aiPanel").classList.add("open"); document.body.classList.add("rz2003-ai-open");
+  if (!$a("aiLog").childElementCount) intro();
+  if (getKey()) sdk().catch(() => {});
+  setTimeout(() => ($a("aiKey") || $a("aiQ")).focus(), 30);
+}
+function closeAI(){ $a("aiPanel").classList.remove("open"); document.body.classList.remove("rz2003-ai-open"); }
 window.rz2003OpenAI = openAI;
-$a("aiClose").addEventListener("click", () => $a("aiPanel").classList.remove("open"));
+$a("aiClose").addEventListener("click", closeAI);
+$a("aiMax").addEventListener("click", () => { const on = !$a("aiPanel").classList.contains("max"); setMax(on); try { localStorage.setItem(MAX_KEY, on ? "1" : "0"); } catch (e) {} });
+const growQ = () => { const q = $a("aiQ"); q.style.height = "auto"; q.style.height = Math.min(q.scrollHeight, 144) + "px"; };
+$a("aiQ").addEventListener("input", growQ);
 $a("aiNew").addEventListener("click", () => { if (AI.busy) AI.busy.abort(); AI.msgs = []; intro(); });
 $a("aiSet").addEventListener("click", settings);
 $a("aiStop").addEventListener("click", () => { if (AI.busy) AI.busy.abort(); });
@@ -2092,11 +2153,11 @@ $a("aiQ").addEventListener("keydown", ev => { if (ev.key === "Enter" && !ev.shif
 $a("aiLog").addEventListener("click", ev => {
   const b = ev.target.closest("button[data-q]"); if (b) { ask(b.dataset.q); return; }
   if (ev.target.id === "aiKeySave") { const k = ($a("aiKey").value || "").trim(), m = $a("aiModel") ? $a("aiModel").value : getModel();
-    try { if (k) localStorage.setItem(KEY, k); localStorage.setItem(MODEL_KEY, m); } catch (e) {} intro(); return; }
+    try { if (k) localStorage.setItem(KEY, k); localStorage.setItem(MODEL_KEY, m); if ($a("aiEffort")) localStorage.setItem(EFFORT_KEY, $a("aiEffort").value); } catch (e) {} intro(); return; }
   if (ev.target.id === "aiKeyDel") { try { localStorage.removeItem(KEY); } catch (e) {} AI.msgs = []; intro(); }
 });
-$a("aiLog").addEventListener("click", ev => { const a = ev.target.closest("a[href^='#/e/']"); if (a && innerWidth < 900) $a("aiPanel").classList.remove("open"); });
-document.addEventListener("keydown", ev => { if (ev.key === "Escape" && $a("aiPanel").classList.contains("open") && (!$("zoom") || $("zoom").hidden)) $a("aiPanel").classList.remove("open"); });
+$a("aiLog").addEventListener("click", ev => { const a = ev.target.closest("a[href^='#/e/']"); if (a && (innerWidth < 900 || $a("aiPanel").classList.contains("max"))) closeAI(); });
+document.addEventListener("keydown", ev => { if (ev.key === "Escape" && $a("aiPanel").classList.contains("open") && (!$("zoom") || $("zoom").hidden)) closeAI(); });
 
 }
 </script>
