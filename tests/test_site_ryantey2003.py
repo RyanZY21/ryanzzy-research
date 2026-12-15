@@ -120,6 +120,34 @@ def guest_slot(password, raw, name, last_day):
     return {"id": password[:4], "salt": b64(salt), "iv": b64(iv), "w": b64(AESGCM(kek).encrypt(iv, body, None))}
 
 
+
+def read_xlsx(path):
+    """ryantey2003 · a downloaded .xlsx as {sheet name: rows}; numbers come back as floats, text as str, plus _core (docProps/core.xml)."""
+    import re, zipfile
+    import xml.etree.ElementTree as ET
+    ns = {"m": "http://schemas.openxmlformats.org/spreadsheetml/2006/main"}
+    z = zipfile.ZipFile(path)
+    wb = ET.fromstring(z.read("xl/workbook.xml"))
+    out = {"_core": z.read("docProps/core.xml").decode("utf-8")}
+    for i, sh in enumerate(wb.find("m:sheets", ns)):
+        root = ET.fromstring(z.read("xl/worksheets/sheet%d.xml" % (i + 1)))
+        rows = []
+        for r in root.find("m:sheetData", ns):
+            row = []
+            for c in r:
+                col = re.match(r"[A-Z]+", c.get("r")).group(0)
+                k = 0
+                for ch in col:
+                    k = k * 26 + ord(ch) - 64
+                while len(row) < k - 1:
+                    row.append(None)
+                t = c.find("m:is/m:t", ns)
+                v = c.find("m:v", ns)
+                row.append(t.text if t is not None else float(v.text) if v is not None else None)
+            rows.append(row)
+        out[sh.get("name")] = rows
+    return out
+
 class QuietHandler(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *args):
         pass
@@ -634,6 +662,46 @@ class SiteTest(unittest.TestCase):
             self.assertGreater(main["width"], view - 2, w)  # no empty band on a wide screen
             self.assertEqual(p.evaluate("document.documentElement.scrollWidth"), w)
             p.close()
+
+    def test_excel_export(self):
+        # every page with data downloads a real .xlsx: numbers stay numbers, dates stay dates, the file carries the watermark
+        p = self.page(); p.goto(self.srv.url)
+        self.unlock(p)
+        def grab(sel):
+            with p.expect_download(timeout=30000) as d:
+                p.click(sel)
+            self.assertTrue(d.value.suggested_filename.endswith("_ryantey2003.xlsx"), d.value.suggested_filename)
+            return read_xlsx(d.value.path())
+        p.goto(self.srv.url + "#/n/pv:aux"); p.wait_for_timeout(500)
+        book = grab(".rz2003-head .rz2003-xlb")
+        self.assertIn("ryantey2003", book["_core"])
+        self.assertEqual(book["价格"][0][:4], ["细分产业", "价格", "规格", "最新"])
+        glass = next(r for r in book["价格"][1:] if r[1] == "3.2mm 镀膜玻璃")
+        self.assertEqual(glass[3], 17)  # a number, not text
+        self.assertEqual(book["价格历史"][0][0], "日期")
+        self.assertTrue(isinstance(book["价格历史"][1][0], float))  # dates are Excel dates
+        self.assertIn("说明", book)
+        sub = grab("#cd-0 .hd .rz2003-xl")
+        self.assertTrue(all(r[0] == "光伏玻璃" for r in sub["价格"][1:]))
+        p.click("#cd-0 .rz2003-pt tbody tr >> nth=0"); p.wait_for_timeout(300)
+        zoom = grab("#zoom .rz2003-xlb")
+        first = [k for k in zoom if not k.startswith("_") and k != "说明"][0]
+        self.assertEqual(zoom[first][0][0], "期间")
+        self.assertTrue(zoom[first][0][1].startswith("数值"))
+        self.assertEqual(len(zoom[first]), 4)  # header + the three periods the dialog lists
+        p.keyboard.press("Escape")
+        p.goto(self.srv.url + "#/f"); p.wait_for_timeout(500)
+        fin = grab(".rz2003-head .rz2003-xlb")
+        self.assertEqual(sorted(k for k in fin if k.endswith("公司")), ["储能公司", "光伏公司"])
+        self.assertIn("999001", [r[1] for r in fin["光伏公司"]])  # codes stay text, leading zeros and all
+        table = grab(".rz2003-xbar .rz2003-xl >> nth=0")  # any plain table: what it shows
+        name = [k for k in table if not k.startswith("_") and k != "说明"][0]
+        self.assertEqual(table[name][0][0], "环节")
+        p.goto(self.srv.url + "#/f/c/999001"); p.wait_for_timeout(500)
+        self.assertEqual(p.locator(".rz2003-xbar").count(), 0)  # the header button already exports this table, every period
+        co = grab(".rz2003-head .rz2003-xlb")
+        self.assertEqual(co["测试组件A"][0][0], "项目")
+        self.assertEqual(p.errors, [])
 
     def test_financial_statements(self):
         p = self.page(); p.goto(self.srv.url)

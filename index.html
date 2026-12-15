@@ -905,6 +905,18 @@ body.rz2003-ai-open .rz2003-ask{opacity:0;visibility:hidden;pointer-events:none;
 input::placeholder,textarea::placeholder{color:var(--ink-3);opacity:1}
 .rz2003-cd .rz2003-tw{border:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);border-radius:0}
 .rz2003-proc .rz2003-fx{padding:1rem 0 .9rem;border:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);border-radius:0;background:transparent}
+/* ryantey2003 · Excel export: a quiet button in page headers, a text link above tables and in section headers */
+.rz2003-xlb svg,.rz2003-xl svg{width:1.05em;height:1.05em;flex:none}
+.rz2003-head .rz2003-xlb{margin-left:auto}
+.rz2003-acts{display:flex;flex-wrap:wrap;gap:.5rem;margin:0 0 1.2rem}
+.rz2003-xbar{display:flex;justify-content:flex-end;margin:.6rem 0 -.2rem}
+.rz2003-xl{display:inline-flex;align-items:center;gap:.28rem;min-height:28px;padding:.1rem .15rem;border:0;background:none;color:var(--accent);font:inherit;font-size:max(12px,.8rem);line-height:1.2;cursor:pointer;border-radius:3px;white-space:nowrap}
+.rz2003-xl:hover span{text-decoration:underline;text-underline-offset:3px}
+.rz2003-xl:focus-visible,.rz2003-xlb:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.rz2003-cd .hd span .rz2003-xl{margin-left:.7rem;vertical-align:baseline}
+.rz2003-xl[disabled],.rz2003-xlb[disabled]{opacity:.65;cursor:progress}
+#view .rz2003-xl > span,#view .rz2003-xlb > span,#zoom .rz2003-xlb > span{color:inherit;font-size:inherit;font-weight:inherit}
+@media print{.rz2003-xl,.rz2003-xlb,.rz2003-xbar{display:none}}
 </style>
 <div class="rz2003-ai" id="aiPanel" role="dialog" aria-modal="false" aria-labelledby="aiT" data-ryantey2003="ask-ai">
   <div class="hd"><span class="av" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M11 3l1.9 5.4L18.3 10l-5.4 1.9L11 17.3l-1.9-5.4L3.7 10l5.4-1.6Z"/><path d="M18.4 14.6l.8 2.1 2.1.8-2.1.8-.8 2.1-.8-2.1-2.1-.8 2.1-.8Z"/></svg></span>
@@ -1282,7 +1294,7 @@ function finView(){
   const L = finLast(), P = finPrev(), Q = finQ(), all = finCos();
   const loss = all.filter(c => (finV(c, "np", L) ?? 0) < 0).length, rev = sum(all, "rev", L), np = sum(all, "np", L), npq = Q ? sum(all, "np", Q) : null;
   const chains = FIN_CH.filter(([k]) => finChainStages(k).length);
-  let h = '<div class="rz2003-head"><h1>财报分析</h1><span class="count">' + all.length + ' 家</span></div><p class="rz2003-note">A 股' + chains.map(z => z[1]).join("、") + "上市公司（核心 + 相关暴露），按产业链环节分组，看收入、利润、毛利、现金流和负债。点环节看公司，点公司看历年报表。</p>";
+  let h = '<div class="rz2003-head"><h1>财报分析</h1><span class="count">' + all.length + ' 家</span>' + xlBtn(xlFinAll, "导出全部财报") + '</div><p class="rz2003-note">A 股' + chains.map(z => z[1]).join("、") + "上市公司（核心 + 相关暴露），按产业链环节分组，看收入、利润、毛利、现金流和负债。点环节看公司，点公司看历年报表。</p>";
   h += '<section class="rz2003-fkpis" aria-label="' + esc(L) + ' 合计">' + [[fAmt(rev), L.slice(0, 4) + " 年合计营收（亿元）"], [fAmt(np), L.slice(0, 4) + " 年合计归母净利（亿元）"], [loss + " / " + all.length, L.slice(0, 4) + " 年亏损公司"], ...(Q ? [[fAmt(npq), Q + " 合计归母净利（亿元）"]] : [])]
     .map(([v, l]) => "<div><b>" + v + "</b><span>" + esc(l) + "</span></div>").join("") + "</section>";
   for (const [k, label] of chains) {
@@ -1300,7 +1312,7 @@ function finView(){
 function finStageView(stage){
   const L = finLast(), P = finPrev(), Q = finQ(), cs = finCos(stage).slice().sort((a, b) => (finV(b, "rev", L) ?? -1e9) - (finV(a, "rev", L) ?? -1e9));
   const z = S.fin.stages.find(x => x.n === stage), nd = z && z.node ? nodeOf(z.node).nd : null;
-  let h = '<div class="rz2003-head"><h1>' + esc(stage) + '</h1><span class="count">' + cs.length + ' 家</span></div><p class="rz2003-note">按 ' + esc(L) + " 营收从大到小。" + (nd ? '产业链资料见 <a href="#/n/' + z.node + '">' + esc(nd.n) + "</a>。" : "") + "</p>";
+  let h = '<div class="rz2003-head"><h1>' + esc(stage) + '</h1><span class="count">' + cs.length + ' 家</span>' + xlBtn(() => xlFinStage(stage)) + '</div><p class="rz2003-note">按 ' + esc(L) + " 营收从大到小。" + (nd ? '产业链资料见 <a href="#/n/' + z.node + '">' + esc(nd.n) + "</a>。" : "") + "</p>";
   h += finBars(cs.map(c => ({n: c.n, v: finV(c, "np", L), href: "#/f/c/" + c.t})), L.slice(0, 4) + " 年归母净利润（亿元）", "");
   h += '<div class="rz2003-tw"><table><thead><tr><th>公司</th><th>代码</th><th>' + L + " 营收</th><th>同比</th><th>归母净利</th><th>毛利率</th><th>经营现金流</th><th>资产负债率</th>" + (Q ? "<th>" + Q + " 归母净利</th>" : "") + "</tr></thead><tbody>" +
     cs.map(c => { const r = finV(c, "rev", L), y = fYoy(r, finV(c, "rev", P)), n = finV(c, "np", L), o = finV(c, "ocf", L), nq = Q ? finV(c, "np", Q) : null;
@@ -1329,9 +1341,9 @@ const FIN_ROWS = [["利润表"], ["rev", "营业收入"], ["gm", "毛利率", "p
 function finCompanyView(t){
   const c = S.fin.companies.find(x => x.t === t); if (!c) return null;
   const ps = S.fin.periods.slice(-6);
-  let h = '<div class="rz2003-head"><h1>' + esc(c.n) + '</h1><span class="count">' + esc(c.t + "." + c.x) + '</span></div><p class="rz2003-note"><a href="#/f/' + encodeURIComponent(c.s) + '">' + esc(c.s) + "</a>" + arr(c.also).map(z => ' · 也列在 <a href="#/f/' + encodeURIComponent(z) + '">' + esc(z) + "</a>").join("") + " · " + esc(c.tier) + "。合并报表口径；" + esc(finQ() ? finQ() + " 为" + ({Q1: "一季度", H1: "上半年", Q3: "前三季度"}[finQ().slice(4)] || "年初至今") + "累计；2026 年各期都是年初累计。" : "") + "</p>";
+  let h = '<div class="rz2003-head"><h1>' + esc(c.n) + '</h1><span class="count">' + esc(c.t + "." + c.x) + '</span>' + xlBtn(() => xlFinCompany(t)) + '</div><p class="rz2003-note"><a href="#/f/' + encodeURIComponent(c.s) + '">' + esc(c.s) + "</a>" + arr(c.also).map(z => ' · 也列在 <a href="#/f/' + encodeURIComponent(z) + '">' + esc(z) + "</a>").join("") + " · " + esc(c.tier) + "。合并报表口径；" + esc(finQ() ? finQ() + " 为" + ({Q1: "一季度", H1: "上半年", Q3: "前三季度"}[finQ().slice(4)] || "年初至今") + "累计；2026 年各期都是年初累计。" : "") + "</p>";
   h += '<div class="rz2003-fcharts">' + finChart(c, "rev", "营业收入（亿元）") + finChart(c, "np", "归母净利润（亿元）") + "</div>";
-  h += '<div class="rz2003-tw"><table><thead><tr><th>项目</th>' + ps.map(p => "<th>" + esc(p) + "</th>").join("") + "</tr></thead><tbody>" +
+  h += '<div class="rz2003-tw" data-noxl><table><thead><tr><th>项目</th>' + ps.map(p => "<th>" + esc(p) + "</th>").join("") + "</tr></thead><tbody>" +
     FIN_ROWS.map(r => r.length === 1 ? '<tr class="grp"><td colspan="' + (ps.length + 1) + '">' + esc(r[0]) + "</td></tr>" : !c.d[r[0]] ? "" :
       "<tr><td>" + esc(r[1]) + "</td>" + ps.map(p => { const v = finV(c, r[0], p); return td(r[2] === "x" || r[0] === "dar" ? null : v, r[2] === "pct" ? fPct(v) : r[2] === "x" ? (v == null ? "—" : v.toFixed(2)) : fAmt(v)); }).join("") + "</tr>").join("") + "</tbody></table></div>";
   return h + finSrc();
@@ -1407,7 +1419,7 @@ function openZoom(i){
   const tr = rows.map((r, k) => { const prev = k ? rows[k - 1][1] : null, ch = prev ? (r[1] - prev) / Math.abs(prev) * 100 : null;
     return "<tr><td>" + esc(r[0]) + "</td><td>" + fmtV(r[1]) + "</td><td>" + (ch == null || !isFinite(ch) ? "—" : chgHtml(ch)) + "</td></tr>"; }).reverse().join("");
   box.innerHTML = '<div class="box"><div class="hd"><div><h3 id="zoomT">' + esc(z.t) + "</h3><span>" + esc([z.sub, z.u ? "单位：" + z.u : "", rows.length + " 期"].filter(Boolean).join(" · ")) + '</span></div>' +
-    '<button type="button" class="rz2003-btn" data-zcopy>复制数据</button><button type="button" class="rz2003-btn" data-zclose>关闭</button></div>' +
+    xlBtn(() => xlZoom(z)) + '<button type="button" class="rz2003-btn" data-zcopy>复制数据</button><button type="button" class="rz2003-btn" data-zclose>关闭</button></div>' +
     '<div class="ch">' + z.svg() + '</div><div class="rz2003-tw tb"><table><thead><tr><th>期间</th><th>数值' + unit + "</th><th>较上期</th></tr></thead><tbody>" + tr + "</tbody></table></div></div>";
   const src = document.querySelector('[data-zoom="' + i + '"]'), zc = src ? getComputedStyle(src).getPropertyValue("--c").trim() : "";
   if (zc) box.style.setProperty("--zc", zc); else box.style.removeProperty("--zc");
@@ -1420,6 +1432,237 @@ async function copyZoom(btn){
   try { await navigator.clipboard.writeText(tsv); btn.textContent = "已复制"; } catch (e) { btn.textContent = "复制失败"; }
   setTimeout(() => { btn.textContent = "复制数据"; }, 1600);
 }
+
+/* ---------- Excel export ---------- */
+/* ryantey2003 · Excel export: builds a real .xlsx (zip + SpreadsheetML) in the browser, no library.
+   XL2003.build({title, src, sheets: [{name, rows: [[cell…]…], freeze: {r: 1, c: 0}}]}) → Promise<Blob>
+   cell: number · "2026-12-15" (a date) · "2026-12" (a month) · text · {v: 0.026, f: "pct"} · null (empty). Row 1 of every sheet is the header. */
+const XL2003 = (() => {
+  const enc = new TextEncoder(), RT = "ryantey2003";
+  const CRC = new Uint32Array(256).map((_, n) => { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; return c >>> 0; });
+  const crc32 = b => { let c = 0xFFFFFFFF; for (let i = 0; i < b.length; i++) c = CRC[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
+  async function deflate(b){
+    if (typeof CompressionStream === "undefined") return null;
+    try { return new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new CompressionStream("deflate-raw"))).arrayBuffer()); } catch (e) { return null; }
+  }
+  async function zip(files){
+    const parts = [], central = []; let off = 0;
+    const d = new Date(), tm = (d.getHours() << 11 | d.getMinutes() << 5 | d.getSeconds() >> 1) & 0xFFFF, dy = ((d.getFullYear() - 1980) << 9 | (d.getMonth() + 1) << 5 | d.getDate()) & 0xFFFF;
+    for (const [name, text] of files) {
+      const raw = enc.encode(text), nm = enc.encode(name), crc = crc32(raw), z = await deflate(raw), m = z && z.length < raw.length ? 8 : 0, data = m ? z : raw;
+      const h = new DataView(new ArrayBuffer(30));
+      [[0, 0x04034b50, 4], [4, 20, 2], [6, 0x0800, 2], [8, m, 2], [10, tm, 2], [12, dy, 2], [14, crc, 4], [18, data.length, 4], [22, raw.length, 4], [26, nm.length, 2]].forEach(([o, v, s]) => s === 4 ? h.setUint32(o, v, true) : h.setUint16(o, v, true));
+      const c = new DataView(new ArrayBuffer(46));
+      [[0, 0x02014b50, 4], [4, 20, 2], [6, 20, 2], [8, 0x0800, 2], [10, m, 2], [12, tm, 2], [14, dy, 2], [16, crc, 4], [20, data.length, 4], [24, raw.length, 4], [28, nm.length, 2], [42, off, 4]].forEach(([o, v, s]) => s === 4 ? c.setUint32(o, v, true) : c.setUint16(o, v, true));
+      parts.push(new Uint8Array(h.buffer), nm, data); central.push(new Uint8Array(c.buffer), nm);
+      off += 30 + nm.length + data.length;
+    }
+    const size = central.reduce((s, a) => s + a.length, 0), e = new DataView(new ArrayBuffer(22));
+    e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true); e.setUint32(12, size, true); e.setUint32(16, off, true);
+    return new Blob([...parts, ...central, new Uint8Array(e.buffer)], {type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
+  }
+  const x = s => { s = String(s); if (s.toWellFormed) s = s.toWellFormed(); return s.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g, "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); };
+  const col = n => { let s = ""; for (n++; n; n = (n - 1) / 26 | 0) s = String.fromCharCode(65 + (n - 1) % 26) + s; return s; };
+  const serial = (y, m, d) => (Date.UTC(y, m - 1, d) - Date.UTC(1899, 11, 30)) / 864e5;
+  const wide = s => [...String(s)].reduce((w, ch) => w + (ch.charCodeAt(0) > 0x2E7F ? 2 : 1), 0);
+  // a cell → [xml body, style, display width]; styles: 0 plain, 1 header, 2 date, 3 month, 4 percent, 5 bold
+  function cell(v, head){
+    if (v == null || v === "" || (typeof v === "number" && !isFinite(v))) return null;
+    if (head) return ['t="inlineStr"><is><t xml:space="preserve">' + x(v) + "</t></is>", 1, wide(v)];
+    if (typeof v === "object" && v.f === "pct") return isFinite(+v.v) && v.v !== null ? ["><v>" + +v.v + "</v>", 4, 8] : null;
+    if (typeof v === "object" && v.f === "b") return ['t="inlineStr"><is><t xml:space="preserve">' + x(v.v) + "</t></is>", 5, wide(v.v)];
+    if (typeof v === "number") return ["><v>" + v + "</v>", 0, String(+v.toPrecision(10)).length];
+    const s = String(v); let m;
+    if ((m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s)) && +m[2] >= 1 && +m[2] <= 12 && +m[3] >= 1 && +m[3] <= 31) return ["><v>" + serial(+m[1], +m[2], +m[3]) + "</v>", 2, 10];
+    if ((m = /^(\d{4})-(\d{2})$/.exec(s)) && +m[2] >= 1 && +m[2] <= 12) return ["><v>" + serial(+m[1], +m[2], 1) + "</v>", 3, 7];
+    const t = s.length > 32000 ? s.slice(0, 32000) : s;
+    return ['t="inlineStr"><is><t xml:space="preserve">' + x(t) + "</t></is>", 0, Math.max(...t.split("\n").map(wide))];
+  }
+  function sheetXml(sh){
+    const rows = sh.rows || [], fr = sh.freeze || {r: 1, c: 0}, ws = [];
+    const body = rows.map((r, i) => '<row r="' + (i + 1) + '">' + (r || []).map((v, j) => {
+      const c = cell(v, i === 0 && fr.r >= 1); if (!c) return "";
+      ws[j] = Math.max(ws[j] || 0, Math.min(c[2], 60)); return '<c r="' + col(j) + (i + 1) + '"' + (c[1] ? ' s="' + c[1] + '"' : "") + (c[0].startsWith(">") ? "" : " ") + c[0] + "</c>"; }).join("") + "</row>").join("");
+    const pane = fr.r || fr.c ? '<pane' + (fr.c ? ' xSplit="' + fr.c + '"' : "") + (fr.r ? ' ySplit="' + fr.r + '"' : "") + ' topLeftCell="' + col(fr.c || 0) + ((fr.r || 0) + 1) + '" activePane="' + (fr.r && fr.c ? "bottomRight" : fr.r ? "bottomLeft" : "topRight") + '" state="frozen"/>' : "";
+    const cols = ws.length ? "<cols>" + ws.map((w, j) => '<col min="' + (j + 1) + '" max="' + (j + 1) + '" width="' + Math.max(8, Math.min(62, (w || 6) * 1.1 + 2)).toFixed(1) + '" customWidth="1"/>').join("") + "</cols>" : "";
+    return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">' +
+      '<sheetViews><sheetView workbookViewId="0">' + pane + "</sheetView></sheetViews><sheetFormatPr defaultRowHeight=\"15\"/>" + cols + "<sheetData>" + body + "</sheetData></worksheet>";
+  }
+  const STYLES = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +
+    '<numFmts count="3"><numFmt numFmtId="164" formatCode="yyyy-mm-dd"/><numFmt numFmtId="165" formatCode="yyyy-mm"/><numFmt numFmtId="166" formatCode="0.0#%"/></numFmts>' +
+    '<fonts count="2"><font><sz val="11"/><name val="Calibri"/><family val="2"/></font><font><b/><sz val="11"/><name val="Calibri"/><family val="2"/></font></fonts>' +
+    '<fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFE6EDF8"/><bgColor indexed="64"/></patternFill></fill></fills>' +
+    '<borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>' +
+    '<cellXfs count="6"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/>' +
+    '<xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="165" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>' +
+    '<xf numFmtId="166" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs>' +
+    '<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
+  function names(sheets){
+    const used = new Set();
+    return sheets.map((s, i) => { let n = String(s.name || "Sheet" + (i + 1)).replace(/[\[\]:*?\/\\]/g, " ").replace(/^'+|'+$/g, "").replace(/\s+/g, " ").trim().slice(0, 31) || "Sheet" + (i + 1), base = n, k = 2;
+      while (used.has(n.toLowerCase())) { const tail = " " + k++; n = base.slice(0, 31 - tail.length) + tail; }
+      used.add(n.toLowerCase()); return n; });
+  }
+  async function build(book){
+    const now = new Date(), stamp = now.toISOString().replace(/\.\d+Z$/, "Z");
+    const sheets = (book.sheets || []).filter(s => s && arr2(s.rows).length);
+    if (!sheets.length) sheets.push({name: "数据", rows: [["没有可导出的数据"]]});
+    if (book.title || book.src) sheets.push({name: "说明", freeze: {r: 0, c: 0}, rows: [[{v: book.title || "", f: "b"}], ["来源", book.src || ""], ["导出时间", now.toLocaleString("zh-CN", {hour12: false})], book.url ? ["网址", book.url] : null].filter(Boolean)});
+    const nm = names(sheets), files = [];
+    files.push(["[Content_Types].xml", '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>' +
+      '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>' + sheets.map((_, i) => '<Override PartName="/xl/worksheets/sheet' + (i + 1) + '.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>').join("") +
+      '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/><Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/><Override PartName="/docProps/app.xml" ContentType="application/vnd.openxmlformats-officedocument.extended-properties+xml"/></Types>']);
+    files.push(["_rels/.rels", '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/><Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/extended-properties" Target="docProps/app.xml"/></Relationships>']);
+    files.push(["docProps/core.xml", '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">' +
+      "<dc:title>" + x(book.title || "") + "</dc:title><dc:creator>RYANZZY</dc:creator><cp:keywords>" + RT + "</cp:keywords><cp:lastModifiedBy>RYANZZY</cp:lastModifiedBy>" +
+      '<dcterms:created xsi:type="dcterms:W3CDTF">' + stamp + '</dcterms:created><dcterms:modified xsi:type="dcterms:W3CDTF">' + stamp + "</dcterms:modified></cp:coreProperties>"]);
+    files.push(["docProps/app.xml", '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties"><Application>RYANZZY</Application><Company>' + RT + "</Company></Properties>"]);
+    files.push(["xl/workbook.xml", '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><bookViews><workbookView/></bookViews><sheets>' +
+      nm.map((n, i) => '<sheet name="' + x(n) + '" sheetId="' + (i + 1) + '" r:id="rId' + (i + 1) + '"/>').join("") + "</sheets></workbook>"]);
+    files.push(["xl/_rels/workbook.xml.rels", '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+      sheets.map((_, i) => '<Relationship Id="rId' + (i + 1) + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet' + (i + 1) + '.xml"/>').join("") +
+      '<Relationship Id="rId' + (sheets.length + 1) + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>']);
+    files.push(["xl/styles.xml", STYLES]);
+    sheets.forEach((s, i) => files.push(["xl/worksheets/sheet" + (i + 1) + ".xml", sheetXml(s)]));
+    return zip(files);
+  }
+  const arr2 = a => Array.isArray(a) ? a : [];
+  // a file name the OS accepts: title_YYYYMMDD_ryantey2003.xlsx
+  const fileName = t => String(t || "数据").replace(/[\\\/:*?"<>|\u0000-\u001F]+/g, "_").replace(/\s+/g, " ").trim().slice(0, 80) + "_" + new Date().toISOString().slice(0, 10).replace(/-/g, "") + "_" + RT + ".xlsx";
+  // a table on the page → rows: numbers become numbers ("1,234.5" "▼2.6%" "-9.8%"), dashes become empty, columns with no text (sparklines) are dropped
+  function num(s){
+    const t = String(s).replace(/[\s, ]/g, ""); if (!t || /^[—–-]+$/.test(t)) return null;
+    const m = /^([▲▼+\-−]?)(\d+(?:\.\d+)?|\.\d+)(%?)$/.exec(t); if (!m) return undefined;
+    let v = +m[2]; if (m[1] === "▼" || m[1] === "-" || m[1] === "−") v = -v;
+    return m[3] ? {v: +(v / 100).toPrecision(12), f: "pct"} : v;
+  }
+  function tableRows(table){
+    const trs = [...table.rows], grid = trs.map(tr => [...tr.cells].map(td => { const s = (td.innerText || td.textContent || "").replace(/\s*\n\s*/g, " ").trim(); return s; }));
+    const n = Math.max(0, ...grid.map(r => r.length)), keep = [...Array(n).keys()].filter(j => grid.some((r, i) => i > 0 && r[j]));
+    return grid.map((r, i) => keep.map(j => { const s = r[j] == null ? "" : r[j]; if (i === 0) return s; const v = num(s); return v === undefined ? s : v; }));
+  }
+  return {build, fileName, tableRows, num};
+})();
+/* ryantey2003 · what each page exports. Buttons register a provider (XLS, cleared on every route like ZOOM); tables without one export what they show. */
+const XLS = [];
+const XL_ICON = '<svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2.5v7.5M4.8 7 8 10.2 11.2 7M3 13.2h10"/></svg>';
+const xlBtn = (fn, label, small) => '<button type="button" class="' + (small ? "rz2003-xl" : "rz2003-btn rz2003-xlb") + '" data-xl="' + (XLS.push(fn) - 1) + '" data-ryantey2003="excel" title="下载 Excel 文件（.xlsx）">' + XL_ICON + "<span>" + esc(label || "导出 Excel") + "</span></button>";
+const xlPct = v => v == null || !isFinite(+v) ? null : {v: +(v / 100).toPrecision(12), f: "pct"};
+const xlNum = v => v == null || v === "" || !isFinite(+v) ? null : +v;
+const xlHead = (n, u) => n + (u ? "（" + u + "）" : "");
+const xlUniq = heads => { const seen = {}; return heads.map(h => { seen[h] = (seen[h] || 0) + 1; return seen[h] > 1 ? h + " #" + seen[h] : h; }); };
+// many series side by side: one column each, one row per period (oldest first), empty where a series has no value
+function xlWide(first, cols){
+  const periods = [...new Set(cols.flatMap(c => arr(c.p).map(q => String(q[0]))))].sort(), at = new Map(periods.map((p, i) => [p, i]));
+  const grid = periods.map(p => [p, ...cols.map(() => null)]);
+  cols.forEach((c, j) => arr(c.p).forEach(q => { const v = xlNum(q[1]); if (v != null) grid[at.get(String(q[0]))][j + 1] = v; }));
+  return [[first, ...xlUniq(cols.map(c => c.h))], ...grid];
+}
+// SMM prices: the latest of each, then their full history side by side
+function xlPrices(groups, label){
+  const all = groups.flatMap(g => arr(g.prices).map(r => ({g: g.n, r}))); if (!all.length) return [];
+  const latest = [[label || "细分产业", "价格", "规格", "最新", "单位", "近 1 月", "近 3 月", "日期", "SMM 编码"],
+    ...all.map(({g, r}) => [g, r.n, r.s || "", xlNum(r.v), r.u || "", xlPct(r.m1), xlPct(r.m3), r.d || "", r.c || ""])];
+  const hist = all.filter(({r}) => arr(r.p).length).map(({r}) => ({h: xlHead(r.n + (r.s ? " · " + r.s : ""), r.u), p: r.p}));
+  return [{name: "价格", rows: latest}, ...(hist.length ? [{name: "价格历史", rows: xlWide("日期", hist), freeze: {r: 1, c: 1}}] : [])];
+}
+// SMM indicators: one sheet per heading the page shows (产量与开工, 库存, 进出口…), split again when a heading mixes monthly and weekly data
+function xlSeries(ss, prefix){
+  const keys = [], by = new Map();
+  for (const r of arr(ss)) { const k = ss.length <= 8 ? "指标" : r.m || "其他"; if (!by.has(k)) { by.set(k, []); keys.push(k); } by.get(k).push(r); }
+  return keys.flatMap(k => { const list = by.get(k), fs = [...new Set(list.map(r => r.f || ""))];
+    return fs.map(f => ({name: (prefix ? prefix + "·" : "") + k + (fs.length > 1 && f ? "·" + f + "度" : ""), freeze: {r: 1, c: 1},
+      rows: xlWide("期间", list.filter(r => (r.f || "") === f).map(r => ({h: xlHead(r.n, r.u), p: r.p})))})); });
+}
+function xlKnow(k){
+  const out = [], title = id => { const x = S.byId.get(id); return x ? x.title : id || ""; };
+  if (arr(k.facts).length) out.push({name: "核心数据", rows: [["类别", "内容", "原文摘录", "来源", "时间"], ...k.facts.map(f => [f.k || "要点", f.t || "", f.q || "", title(f.src), f.asof || ""])]});
+  if (arr(k.mix).length) out.push({name: "占比", rows: [["图", "项目", "数值", "单位", "来源", "时间"], ...k.mix.flatMap(m => arr(m.parts).map(z => [m.title || "", z.n, m.unit === "%" ? xlPct(+z.v) : xlNum(z.v), m.unit === "%" ? "" : m.unit || "", title(m.src), m.asof || ""]))]});
+  return out;
+}
+const XL_SRC = () => "价格与指标：" + ((S.cd && S.cd.source) || "SMM") + (S.cd && S.cd.updated ? "，取数 " + S.cd.updated : "");
+function xlNode(key){
+  const subs = cdSubs(key), k = knowOf(key);
+  return {title: nodeLabel(key), src: XL_SRC() + (k ? "；核心数据摘自资料库条目" : ""),
+    sheets: [...xlPrices(subs), ...subs.flatMap(z => xlSeries(z.series, subs.length > 1 ? z.n : "")), ...(k ? xlKnow(k) : [])]};
+}
+function xlSub(key, i){ const z = cdSubs(key)[i]; return {title: nodeLabel(key) + " · " + z.n, src: XL_SRC(), sheets: [...xlPrices([z]), ...xlSeries(z.series, "")]}; }
+function xlChain(ch){
+  const groups = ch.nodes.flatMap(nd => cdSubs(ch.k + ":" + nd.k).map(z => ({n: nd.n + " · " + z.n, prices: z.prices})));
+  return {title: ch.n + " 价格", src: XL_SRC() + "；各环节的指标在环节页导出", sheets: xlPrices(groups, "环节 · 细分产业")};
+}
+// financials: one row per company and period, every item as a column (amounts 亿元)
+const FIN_COLS = () => FIN_ROWS.filter(r => r.length > 1);
+function xlFinRows(cos){
+  const ps = S.fin.periods, cols = FIN_COLS();
+  const rows = cos.flatMap(c => ps.map(p => { const vs = cols.map(r => { const v = finV(c, r[0], p); return v == null ? null : r[2] === "pct" ? xlPct(v) : v; });
+    return vs.some(v => v != null) ? [c.n, c.t, c.x || "", c.s, arr(c.also).join("、"), c.tier || "", p, ...vs] : null; })).filter(Boolean);
+  return [["公司", "代码", "交易所", "环节", "也列在", "类别", "期间", ...cols.map(r => r[2] === "pct" ? r[1] : r[2] === "x" ? r[1] + "（倍）" : r[1] + "（" + (S.fin.unit || "亿元") + "）")], ...rows];
+}
+const xlFinSrc = () => S.fin.source + "，数据截至 " + S.fin.as_of + "；" + S.fin.period_note;
+function xlFinAll(){ return {title: "A股光储财报", src: xlFinSrc(), sheets: FIN_CH.filter(([k]) => finChainStages(k).length).map(([k, n]) => ({name: n + "公司", rows: xlFinRows(finChainCos(k)), freeze: {r: 1, c: 1}}))}; }
+function xlFinStage(stage){ return {title: stage + " 财报", src: xlFinSrc(), sheets: [{name: stage, rows: xlFinRows(finCos(stage)), freeze: {r: 1, c: 1}}]}; }
+function xlFinCompany(t){
+  const c = S.fin.companies.find(x => x.t === t), ps = S.fin.periods;
+  return {title: c.n + " " + c.t + " 财报", src: xlFinSrc(), sheets: [{name: c.n, freeze: {r: 1, c: 1}, rows: [["项目", ...ps], ...FIN_ROWS.map(r => r.length === 1 ? [{v: r[0], f: "b"}] : !c.d[r[0]] ? null :
+    [r[2] === "pct" ? r[1] : r[2] === "x" ? r[1] + "（倍）" : r[1] + "（" + (S.fin.unit || "亿元") + "）", ...ps.map(p => { const v = finV(c, r[0], p); return r[2] === "pct" ? xlPct(v) : v; })]).filter(Boolean)]}]};
+}
+// a list of entries, and one entry with everything it holds
+const xlLink = x => location.origin + location.pathname + "#/e/" + encodeURIComponent(x.id);
+function xlList(title, list){
+  return {title, src: "RYANZZY 资料库", sheets: [{name: "资料", rows: [["标题", "类型", "板块", "环节", "地区", "日期", "更新", "标签", "摘要", "网址"],
+    ...list.map(x => [x.title || "", typeOf(x.type).n, SECTORS[x.sector] || "", arr(x._n).map(nodeLabel).join("、"), arr(x.region).join("、"), x.date || "", x.updated || "", arr(x.tags).join("、"), String(x.summary || "").replace(/\*\*|__|`/g, ""), xlLink(x)])]}]};
+}
+function xlEntry(x, root){
+  const kv = [["标题", x.title], ["英文标题", x.en], ["类型", typeOf(x.type).n], ["板块", SECTORS[x.sector]], ["地区", arr(x.region).join("、")], ["日期", x.date], ["数据期", x.period],
+    ["摘要", x.summary], ["核心结论", arr(x.takeaways).map((t, i) => i + 1 + ". " + t).join("\n")], ["来源", x.origin], ["机构", x.publisher], ["作者", x.authors], ["价格编码", x.code], ["规格", x.spec],
+    ["数据来源", arr(x.dataSources).join("；")], ["标签", arr(x.tags).join("、")], ["收录", x.added], ["更新", x.updated], ["链接", safeUrl(x.link)], ["网址", xlLink(x)]].filter(r => r[1] != null && r[1] !== "");
+  const sheets = [{name: "条目", rows: [["字段", "内容"], ...kv.map(r => [r[0], String(r[1]).replace(/\*\*|__|`/g, "")])]}];
+  if (arr(x.metrics).length) sheets.push({name: "指标", rows: [["项目", "数值", "单位", "说明"], ...x.metrics.map(m => { const v = XL2003.num(m.v); return [m.l || "", v === undefined ? m.v : v, m.u || "", m.d || ""]; })]});
+  if (x.chart && arr(x.chart.labels).length) sheets.push({name: x.chart.title || "走势", rows: [[x.chart.type === "hbar" ? "项目" : "期间", xlHead("数值", x.chart.unit)], ...x.chart.labels.map((l, k) => [String(l), xlNum(arr(x.chart.values)[k])])]});
+  arr(x.tables).forEach((t, i) => sheets.push({name: t.title || "数据表 " + (i + 1), rows: [arr(t.cols), ...arr(t.rows).map(r => arr(r).map(v => { if (typeof v === "number") return v; const n = XL2003.num(v); return n === undefined ? v : n; }))]}));
+  if (root) [...root.querySelectorAll(".rz2003-body table")].forEach((t, i) => sheets.push({name: "正文表 " + (i + 1), rows: XL2003.tableRows(t)}));
+  if (arr(x.history).length) sheets.push({name: "更新记录", rows: [["日期", "内容"], ...x.history.map(r => [r.date || "", r.text || ""])]});
+  return {title: x.title, src: [x.publisher, x.origin].filter(Boolean).join("；") || "RYANZZY 资料库", sheets};
+}
+// a plain table on the page: named after the page and the heading above it
+function xlZoom(z){
+  const rows = z.rows.filter(r => r[1] != null && !isNaN(r[1]));
+  return {title: z.t, src: z.sub || "", sheets: [{name: z.t, rows: [["期间", xlHead("数值", z.u), "较上期"], ...rows.map((r, k) => { const prev = k ? rows[k - 1][1] : null; return [String(r[0]), +r[1], prev ? xlPct((r[1] - prev) / Math.abs(prev) * 100) : null]; })]}]};
+}
+function xlTableTitle(tw){
+  const h1 = document.querySelector("#view h1"), page = h1 ? h1.textContent.trim() : "数据";
+  for (let el = tw; el && el.id !== "view"; el = el.parentElement)
+    for (let s = el.previousElementSibling; s; s = s.previousElementSibling) {
+      const h = /^H[2-5]$/.test(s.tagName) ? s : s.matches && s.matches(".hd, .kh, .rz2003-sec") ? s.querySelector("h2") : null;
+      if (h && h !== h1) { const t = (h.firstChild && h.firstChild.nodeType === 3 ? h.firstChild.textContent : h.textContent).trim(); if (t) return t === page ? page : page + " · " + t; }
+    }
+  return page;
+}
+function xlTables(root){
+  for (const tw of root.querySelectorAll(".rz2003-tw")) {
+    if (tw.classList.contains("rz2003-pt") || tw.closest("[data-noxl], #zoom") || !tw.querySelector("table") || (tw.previousElementSibling && tw.previousElementSibling.classList.contains("rz2003-xbar"))) continue;
+    const bar = document.createElement("div"); bar.className = "rz2003-xbar"; bar.dataset.ryantey2003 = "excel-bar";
+    bar.innerHTML = xlBtn(() => { const title = xlTableTitle(tw); return {title, sheets: [{name: title.split(" · ").pop(), rows: XL2003.tableRows(tw.querySelector("table"))}]}; }, "导出 Excel", true);
+    tw.parentNode.insertBefore(bar, tw);
+  }
+}
+async function xlSave(book, btn){
+  const lab = btn && btn.querySelector("span"), was = lab ? lab.textContent : "";
+  if (btn) { btn.disabled = true; if (lab) lab.textContent = "正在生成…"; }
+  try {
+    const blob = await XL2003.build(Object.assign({url: location.href}, book)), a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = XL2003.fileName(book.title); a.hidden = true; document.body.appendChild(a); a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 6000);
+    if (lab) lab.textContent = "已下载";
+  } catch (e) { if (lab) lab.textContent = "导出失败"; }
+  if (btn) setTimeout(() => { btn.disabled = false; if (lab) lab.textContent = was; }, 1400);
+}
+document.addEventListener("click", ev => {
+  const b = ev.target.closest("[data-xl]"); if (!b) return;
+  const fn = XLS[+b.dataset.xl]; if (!fn) return;
+  ev.preventDefault(); ev.stopPropagation(); xlSave(fn(), b);
+}, true);
 
 /* ---------- chain data ----------
    ryantey2003 · SMM prices and indicators for every node, split by sub-industry, plus process and materials notes
@@ -1520,7 +1763,7 @@ function subNav(key){
 }
 function subSections(key, color){
   return cdSubs(key).map((z, i) => { const ps = arr(z.prices), ss = arr(z.series);
-    return '<section class="rz2003-cd" id="cd-' + i + '" style="--c:' + color + '" data-ryantey2003="sub"><div class="hd"><h2>' + esc(z.n) + "</h2><span>" + [ps.length && ps.length + " 个价格", ss.length && ss.length + " 组数据"].filter(Boolean).join(" · ") + "</span></div>" +
+    return '<section class="rz2003-cd" id="cd-' + i + '" style="--c:' + color + '" data-ryantey2003="sub"><div class="hd"><h2>' + esc(z.n) + "</h2><span>" + [ps.length && ps.length + " 个价格", ss.length && ss.length + " 组数据"].filter(Boolean).join(" · ") + xlBtn(() => xlSub(key, i), "导出 Excel", true) + "</span></div>" +
       (ps.length ? priceTable(ps) : "") + (ss.length ? seriesGroups(ss) : "") + "</section>"; }).join("");
 }
 // ryantey2003 · a sub with many charts is split under headings (产量与开工, 库存, 成本与利润, 进出口…; the builder sorts them);
@@ -1713,7 +1956,7 @@ function listBody(list, filterType){
 }
 function listView(title, list, filterType, note){
   const shown = filterType ? list.filter(x => x.type === filterType) : list;
-  return '<div class="rz2003-head"><h1>' + esc(title) + '</h1><span class="count">' + shown.length + " 份</span></div>" + (note ? '<p class="rz2003-note">' + esc(note) + "</p>" : "") + listBody(list, filterType);
+  return '<div class="rz2003-head"><h1>' + esc(title) + '</h1><span class="count">' + shown.length + " 份</span>" + (shown.length ? xlBtn(() => xlList(title, shown)) : "") + "</div>" + (note ? '<p class="rz2003-note">' + esc(note) + "</p>" : "") + listBody(list, filterType);
 }
 function lane(ch){
   const shown = new Set();
@@ -1778,7 +2021,8 @@ function reader(x){
     x._n.map(k => '<a class="rz2003-tag node" href="#/n/' + k + '">' + esc(nodeLabel(k)) + "</a>").join("") + (x.period && x.period !== x.date ? '<span class="rz2003-tag">数据期 ' + esc(x.period) + "</span>" : "") + (x.date ? '<span class="rz2003-tag">' + esc(x.date) + "</span>" : "") + arr(x.region).map(r => '<a class="rz2003-tag" href="#/g/' + encodeURIComponent(String(r).trim()) + '">' + esc(r) + "</a>").join("") + "</div>";
   h += "<h1>" + esc(x.title) + "</h1>" + (x.en && x.en !== x.title ? '<div class="en">' + esc(x.en) + "</div>" : "");
   if (x.summary) h += '<p class="rz2003-lead">' + inline(x.summary) + "</p>";
-  const link = safeUrl(x.link); if (link) h += '<p><a class="rz2003-btn" href="' + esc(link) + '" target="_blank" rel="noopener noreferrer">打开原页面</a></p>';
+  const link = safeUrl(x.link);
+  h += '<p class="rz2003-acts">' + (link ? '<a class="rz2003-btn" href="' + esc(link) + '" target="_blank" rel="noopener noreferrer">打开原页面</a>' : "") + xlBtn(() => xlEntry(x, document.querySelector("#view .rz2003-reader"))) + "</p>";
   if (arr(x.metrics).length) h += '<div class="rz2003-metrics">' + x.metrics.map(m => '<div class="rz2003-metric"><div class="l">' + esc(m.l) + '</div><div class="v">' + esc(m.v) + (m.u ? "<small>" + esc(m.u) + "</small>" : "") + "</div>" + (m.d ? '<div class="d">' + esc(m.d) + "</div>" : "") + "</div>").join("") + "</div>";
   if (x.chart) { const svg = chartSvg(x.chart); if (svg) h += '<figure class="rz2003-chart"' + zoomable({t: x.chart.title || x.title, u: x.chart.unit || "", sub: "", rows: arr(x.chart.labels).map((l, k) => [l, Number(arr(x.chart.values)[k])]), svg: () => svg}) + '><figcaption>' + esc(x.chart.title || "") + "<span>单位：" + esc(x.chart.unit || "") + "</span></figcaption>" + svg + "</figure>"; }
   if (arr(x.takeaways).length) h += '<div class="rz2003-h">核心结论</div><ol class="rz2003-take">' + x.takeaways.map(t => "<li>" + inline(t) + "</li>").join("") + "</ol>";
@@ -1803,18 +2047,18 @@ function route(){
   if (kind === "n") { const m = arg.match(/^(.+)\/(\d+)$/); if (m) { arg = m[1]; subJump = m[2]; } }
   if (hash !== lastRoute) { filterType = ""; lastRoute = hash; }
   let h, crumb = [], nav = "", page = kind || "home";
-  ZOOM.length = 0; closeZoom();
+  ZOOM.length = 0; XLS.length = 0; closeZoom();
   if (kind === "e") { const x = S.byId.get(arg); h = x ? reader(x) : '<div class="rz2003-empty">找不到这条资料。<br><br><a href="#/">回到首页</a></div>';
     if (x) { crumb = [[typeOf(x.type).n, "#/t/" + x.type], [x.title]]; nav = "#/t/" + x.type; } }
   else if (kind === "n" && arg === "other") { h = listView("综合 · 未归入环节", S.items.filter(x => !x._n.length), filterType, "这些资料没有匹配到任何产业链环节。"); crumb = [["未归入环节"]]; nav = "#/n/other"; }
   else if (kind === "n") { const {ch, nd} = nodeOf(arg), list = S.items.filter(x => x._n.includes(arg));
     const color = ch ? ch.c : "";
-    h = '<div class="rz2003-head"><h1>' + esc(nodeLabel(arg)) + '</h1><span class="count">' + list.length + " 份资料" + (cdSubs(arg).length ? " · " + cdCount(arg, "prices") + " 个价格 · " + cdCount(arg, "series") + " 组数据" : "") + "</span></div>" +
+    h = '<div class="rz2003-head"><h1>' + esc(nodeLabel(arg)) + '</h1><span class="count">' + list.length + " 份资料" + (cdSubs(arg).length ? " · " + cdCount(arg, "prices") + " 个价格 · " + cdCount(arg, "series") + " 组数据" : "") + "</span>" + (cdSubs(arg).length || knowOf(arg) ? xlBtn(() => xlNode(arg)) : "") + "</div>" +
       (nd ? '<p class="rz2003-note">' + esc(nd.up + " → " + nd.n + " → " + nd.down) + "</p>" : "") + subNav(arg) + priceGlance(arg) + pageCards(arg) +
       knowBlock(arg, color) + subSections(arg, color) + (cdSubs(arg).length ? cdSource() : "") + procHtml(arg, color) + finCard(arg) + relatedHtml(list, filterType);
     if (ch) { crumb = [[ch.n, "#/c/" + ch.k], [nd ? nd.n : arg]]; nav = "#/n/" + arg + (subJump != null ? "/" + subJump : ""); } }
   else if (kind === "c" && CHAINS.some(z => z.k === arg)) { const ch = CHAINS.find(z => z.k === arg), list = inChain(ch.k);
-    h = '<div class="rz2003-head"><h1>' + esc(ch.n) + '</h1><span class="count">' + list.length + ' 份</span></div><p class="rz2003-note">' + esc(ch.lead) + "</p>" +
+    h = '<div class="rz2003-head"><h1>' + esc(ch.n) + '</h1><span class="count">' + list.length + ' 份</span>' + (ch.nodes.some(nd => cdSubs(ch.k + ":" + nd.k).length) ? xlBtn(() => xlChain(ch), "导出全链价格") : "") + '</div><p class="rz2003-note">' + esc(ch.lead) + "</p>" +
       segGrid(ch) + Object.entries(PAGES).filter(([, pg]) => pg.chain === ch.k).map(([key, pg]) => '<a class="rz2003-pagecard" href="#/p/' + key + '"><b>' + esc(pg.n) + " →</b><span>" + esc(pg.lead) + "</span></a>").join("") +
       (S.fin && finChainStages(ch.k).length ? '<a class="rz2003-fcard" href="#/f"><b>财报分析 →</b><span>' + finChainCos(ch.k).length + " 家 A 股" + (ch.k === "ess" ? "储能" : "光伏") + "上市公司，按环节看收入、利润、现金流和负债</span></a>" : "") +
       chainKnow(ch) + relatedHtml(list, filterType);
@@ -1847,6 +2091,7 @@ function route(){
   else if (kind === "q" && arg) { $("q").value = arg; h = listView("搜索：" + arg, search(arg), filterType, ""); crumb = [["搜索"], [arg]]; page = "q"; }
   else { h = home(); page = "home"; nav = "#/"; }
   $("view").innerHTML = h;
+  xlTables($("view"));
   document.body.dataset.page = page;
   $("crumb").innerHTML = crumb.length ? '<a href="#/">首页</a>' + crumb.map(([t, href]) => "<i>/</i>" + (href ? '<a href="' + href + '">' + esc(t) + "</a>" : "<span>" + esc(t) + "</span>")).join("") : "<span>资料库首页</span>";
   for (const a of $("nav").querySelectorAll("[data-nav]")) { if (a.dataset.nav === nav) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); }
