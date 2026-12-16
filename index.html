@@ -3438,6 +3438,64 @@ function finCompanies(inp){
   return {periods: S.fin.periods, unit: "亿元，比率为 %", stages: S.fin.stages.map(z => z.n),
     companies: list.map(c => ({name: c.n, ticker: c.t, stage: c.s, data: Object.fromEntries(Object.entries(c.d || {}).map(([k, v]) => [k, arr(v).slice(-6)]))}))};
 }
+/* ryantey2003 · trade_data: the trade library's summary (https://ryanzy21.github.io/ryanzzy-trade/, same origin, same data key;
+   built by the private repo's tools/build_trade_lib_ryantey2003.py). Fetched and decrypted on first use, kept in memory. */
+const TRADE_LIB = {url: "../ryanzzy-trade/data/lib_" + RYANTEY2003 + ".enc", site: "https://ryanzy21.github.io/ryanzzy-trade/", p: null};
+function tradeLib(){ return TRADE_LIB.p || (TRADE_LIB.p = fetchJson(TRADE_LIB.url).then(box => unseal(S.dataKey, box)).then(JSON.parse).catch(e => { TRADE_LIB.p = null; throw new Error("贸易库数据读不到（还没同步，或钥匙已更换）"); })); }
+async function tradeData(inp){
+  const L = await tradeLib(), GM = L.gtt.months, TM = L.td.months, r1 = v => Math.round(v), pc = (a, b) => b ? +(((a - b) / Math.abs(b)) * 100).toFixed(1) : null;
+  const zh = iso => (L.countries[iso] || [iso])[0], low = v => String(v || "").trim().toLowerCase();
+  const findP = q => { q = low(q); if (!q) return null; for (const p of L.products) { if (p.k === q || p.n === q || p.hs.includes(q)) return {p, key: p.k, name: p.n};
+      for (const sb of arr(p.subs)) if (low(sb.n) === q || sb.hs === q) return {p, key: sb.k, name: sb.n}; }
+    const p = L.products.find(x => x.n.includes(q) || q.includes(x.n)); return p ? {p, key: p.k, name: p.n} : null; };
+  const findC = q => { q = low(q); if (!q) return ""; const up = q.toUpperCase(); if (L.countries[up]) return up;
+    const hit = Object.entries(L.countries).find(([, c]) => low(c[0]) === q || low(c[1]) === q) || Object.entries(L.countries).find(([, c]) => c[0] && (c[0].includes(q) || low(c[1]).includes(q))); return hit ? hit[0] : ""; };
+  const findCo = q => { q = low(q); return q ? L.companies.find(c => c.id === q || c.a_code === q || low(c.zh) === q || low(c.en) === q) || L.companies.find(c => c.zh.includes(q) || low(c.en).includes(q) || q.includes(low(c.zh))) : null; };
+  const colsOf = (rows, n) => { const v = Array(n).fill(0), kg = Array(n).fill(0), gv = Array(n).fill(0), gk = Array(n).fill(0); for (const r of arr(rows)) { v[r[0]] += r[1] || 0; kg[r[0]] += r[2] || 0; gv[r[0]] += r[3] || 0; gk[r[0]] += r[4] || 0; } return {v, kg, gv, gk}; };
+  const sum = (a, f, t) => { let x = 0; for (let i = Math.max(0, f); i <= t; i++) x += a[i] || 0; return x; };
+  const lastG = p => GM.indexOf((L.asof.gttCn || {})[p.k] || "");
+  const lastT = p => { const part = new Set((L.td.partial || {})[p.k] || []), ms = new Set(L.td.rows.filter(r => r[0] === p.k).map(r => r[1])); let l = -1; TM.forEach((m, i) => { if (ms.has(i) && !part.has(m)) l = i; }); return l; };
+  const coName = j => { const e = L.td.ex[j]; const c = e.k[0] !== "~" && L.companies.find(x => x.id === e.k); return c ? c.zh : e.n; };
+  const exporters = (p, f, n) => { const l = lastT(p), by = new Map(); if (l < 0) return null;
+    for (const r of L.td.rows) { if (r[0] !== p.k || r[1] > l || r[1] < l - 11 || (f && !f(r))) continue; by.set(r[4], (by.get(r[4]) || 0) + r[5]); }
+    return {source: "腾道（进口国海关和提单，只含能看到出口商的记录）", months: TM[Math.max(0, l - 11)] + " 至 " + TM[l], top: [...by.entries()].sort((a, b) => b[1] - a[1]).slice(0, n || 10).map(([j, v]) => ({exporter: coName(j), usd: r1(v)}))}; };
+  const monthly = (c, l, n) => { const out = []; for (let i = Math.max(0, l - (n || 13) + 1); i <= l; i++) out.push({month: GM[i], usd: r1(c.v[i]), tonnes: r1(c.kg[i] / 1000), usd_per_kg: c.gk[i] > 0 ? +(c.gv[i] / c.gk[i]).toFixed(3) : null}); return out; };
+  const P = findP(inp.product), iso = findC(inp.country), co = findCo(inp.company);
+  const base = {source: "GTT 收录的中国海关出口申报（美元，FOB）", asof: L.asof, site: TRADE_LIB.site};
+  if (inp.company) {
+    if (!co) return {note: "没有对上这家公司", companies: L.companies.map(c => ({id: c.id, name: c.zh, a_code: c.a_code}))};
+    const js = new Set(L.td.ex.map((e, j) => e.k === co.id ? j : -1).filter(j => j >= 0)), rows = L.td.rows.filter(r => js.has(r[4]) && (!P || r[0] === P.p.k) && (!iso || r[3] === iso));
+    const g = f => { const m = new Map(); rows.forEach(r => m.set(f(r), (m.get(f(r)) || 0) + r[5])); return [...m.entries()].sort((a, b) => b[1] - a[1]); };
+    const mon = Array(TM.length).fill(0); rows.forEach(r => { mon[r[1]] += r[5]; });
+    return {company: co.zh, en: co.en, a_code: co.a_code, source: "腾道企业级数据，2025-01 起；只含能看到出口商名字的进口国海关和提单，最近几个月未齐", page: TRADE_LIB.site + "#/co/" + co.id,
+      by_product_usd: g(r => r[7] || r[0]).map(([k, v]) => ({product: (findP(k.split("/").pop()) || {name: k}).name, usd: r1(v)})), by_destination_usd: g(r => r[3]).slice(0, 15).map(([c, v]) => ({country: zh(c), usd: r1(v)})),
+      by_shipping_country_usd: g(r => r[2]).slice(0, 8).map(([c, v]) => ({country: zh(c), usd: r1(v)})), monthly_usd: TM.map((m, i) => [m, r1(mon[i])]).filter(z => z[1])};
+  }
+  if (inp.country && !iso) return {note: "没有对上这个国家，用中文名或 ISO 三位代码（如 印度 / IND）"};
+  if (inp.product && !P) return {note: "没有对上这个产品", products: L.products.map(p => ({id: p.k, name: p.n, hs: p.hs, subs: arr(p.subs).map(z => z.n)}))};
+  if (P && !P.p.gtt) { const ss = arr(L.smm[P.p.k]).filter(z => !iso || z.n.includes(zh(iso)));
+    return {product: P.name, source: "SMM 海关数据（GTT 没有这个产品）", page: TRADE_LIB.site + "#/p/" + P.p.k, series: ss.slice(0, 25).map(z => ({name: z.n, unit: z.u, freq: z.f, recent: arr(z.p).slice(-13)})), series_count: ss.length}; }
+  if (P) {
+    const l = lastG(P.p), n = GM.length, tot = colsOf(((L.gtt.cnx[P.key] || {})._), n);
+    if (iso) { const c = colsOf((L.gtt.cnx[P.key] || {})[iso], n), ir = arr((L.gtt.imp[P.key] || {})[iso]), a = colsOf(ir.map(r => [r[0], r[1], r[2]]), n), b = colsOf(ir.map(r => [r[0], r[3], r[4]]), n);
+      return Object.assign({product: P.name, country: zh(iso), page: TRADE_LIB.site + "#/p/" + P.p.k + "/" + iso, china_exports_to_country: monthly(c, l),
+        last_12m_usd: r1(sum(c.v, l - 11, l)), prior_12m_usd: r1(sum(c.v, l - 23, l - 12)), share_of_china_exports_pct: sum(tot.v, l - 11, l) ? +(sum(c.v, l - 11, l) / sum(tot.v, l - 11, l) * 100).toFixed(1) : null,
+        country_reported_imports_12m: ir.length ? {usd_all_origins: r1(sum(a.v, l - 11, l)), usd_from_china: r1(sum(b.v, l - 11, l)), note: "该国海关的进口申报（CIF），和中国报的出口对不上是正常的"} : null,
+        exporters_to_country: P.p.td ? exporters(P.p, r => r[3] === iso && (!P.key.includes("/") || r[7] === P.key)) : null,
+        policies: arr(L.policy).filter(x => x.c.includes(iso) && (x.p.includes(P.p.k) || !x.p.length)).slice(0, 8).map(x => ({id: x.id, title: x.t, date: x.d}))}, base); }
+    const dest = Object.entries(L.gtt.cnx[P.key] || {}).filter(([k]) => k[0] !== "_").map(([k, rows]) => { const c = colsOf(rows, n); return {country: zh(k), iso3: k, last_month_usd: r1(c.v[l]), last_12m_usd: r1(sum(c.v, l - 11, l)), vs_prior_12m_pct: pc(sum(c.v, l - 11, l), sum(c.v, l - 23, l - 12))}; }).sort((a, b) => b.last_12m_usd - a.last_12m_usd);
+    const im = Object.entries(L.gtt.imp[P.key] || {}).map(([k, rows]) => { const a = colsOf(rows.map(r => [r[0], r[1], r[2]]), n), b = colsOf(rows.map(r => [r[0], r[3], r[4]]), n); return {country: zh(k), imports_12m_usd: r1(sum(a.v, l - 11, l)), from_china_usd: r1(sum(b.v, l - 11, l))}; }).sort((a, b) => b.imports_12m_usd - a.imports_12m_usd);
+    return Object.assign({product: P.name, hs: P.key.includes("/") ? [P.key.split("/")[1]] : P.p.hs, sub_items: P.key === P.p.k ? arr(P.p.subs).map(z => z.n) : [], page: TRADE_LIB.site + "#/p/" + P.p.k,
+      latest_month: GM[l], mom_pct: pc(tot.v[l], tot.v[l - 1]), yoy_pct: l >= 12 ? pc(tot.v[l], tot.v[l - 12]) : null, last_12m_usd: r1(sum(tot.v, l - 11, l)), prior_12m_usd: r1(sum(tot.v, l - 23, l - 12)),
+      china_exports: monthly(tot, l), top_destinations: dest.slice(0, 15), destination_count: dest.filter(d => d.last_12m_usd > 0).length, top_importers_own_declarations: im.slice(0, 10),
+      china_exporters: P.p.td ? exporters(P.p, r => r[2] === "CHN" && (!P.key.includes("/") || r[7] === P.key)) : null,
+      smm_series: arr(L.smm[P.p.k]).slice(0, 12).map(z => z.n), policies: arr(L.policy).filter(x => x.p.includes(P.p.k)).slice(0, 8).map(x => ({id: x.id, title: x.t, date: x.d}))}, base); }
+  const perP = L.products.filter(p => p.gtt).map(p => { const l = lastG(p), n = GM.length, c = colsOf((L.gtt.cnx[p.k] || {})[iso || "_"], n);
+    return {product: p.n, id: p.k, chain: p.chain === "pv" ? "光伏" : "锂", latest_month: GM[l], last_month_usd: r1(c.v[l]), mom_pct: pc(c.v[l], c.v[l - 1]), yoy_pct: l >= 12 ? pc(c.v[l], c.v[l - 12]) : null, last_12m_usd: r1(sum(c.v, l - 11, l)), vs_prior_12m_pct: pc(sum(c.v, l - 11, l), sum(c.v, l - 23, l - 12))}; });
+  if (iso) return Object.assign({country: zh(iso), page: TRADE_LIB.site + "#/c/" + iso, china_exports_by_product: perP.filter(x => x.last_12m_usd > 0), policies: arr(L.policy).filter(x => x.c.includes(iso)).slice(0, 10).map(x => ({id: x.id, title: x.t, date: x.d}))}, base);
+  return Object.assign({note: "总览。带 product（产品名、id 或 HS6，锂盐可填碳酸锂 / 氢氧化锂 / 硫酸锂）、country（中文名或 ISO3）、company（公司名或 A 股代码）看明细，可以组合",
+    china_exports_by_product: perP, smm_only_products: L.products.filter(p => !p.gtt).map(p => ({id: p.k, name: p.n, series: p.smm})), companies: L.companies.length}, base);
+}
 const TOOLS = [
   {name: "search_library", description: "在 Ryan 的 SMM 光伏储能资料库里按关键词找条目（会议小结、研究报告、价格、政策、知识条目等）。中文关键词用空格分开。返回 id、标题、类型、日期、摘要。",
     input_schema: {type: "object", properties: {query: {type: "string"}, type: {type: "string", enum: Object.keys(TN)}, sector: {type: "string", enum: ["pv", "ess", "pvess", "other"]}, limit: {type: "integer"}}, required: ["query"]}, run: searchLibrary},
@@ -3445,9 +3503,11 @@ const TOOLS = [
   {name: "chain_node", description: "读一个产业链环节的 SMM 数据和核心数据要点。只带 node 返回概览（各细分产业的价格和指标最新值）；带 sub（细分产业名）或 query（关键词，如 碳酸锂、出口、新疆、成本）返回匹配条目和最近走势。node 不对时返回全部环节的 key。",
     input_schema: {type: "object", properties: {node: {type: "string", description: "如 pv:cell、pv:aux、ess:lithium、ess:cell"}, sub: {type: "string", description: "细分产业名，概览里 subs_available 列出的"}, query: {type: "string", description: "按名称、规格或分组筛选的关键词"}}, required: ["node"]}, run: chainNode},
   {name: "fin_companies", description: "A 股光伏上市公司财报（营收 rev、归母净利 np、毛利率 gm、经营现金流 ocf、资产负债率 dar 等，最近 6 期）。query 填公司名、六位代码或环节名；空则列前 12 家。",
-    input_schema: {type: "object", properties: {query: {type: "string"}}, required: ["query"]}, run: finCompanies}];
+    input_schema: {type: "object", properties: {query: {type: "string"}}, required: ["query"]}, run: finCompanies},
+  {name: "trade_data", description: "贸易库的进出口数据：中国光伏、锂产品出口（GTT 中国海关申报，月度金额、重量、单价，分目的地）、各国自己报的进口、出口企业（腾道）、SMM 海关数据。不带参数是总览；product 填产品（工业硅、多晶硅、硅片、电池片、组件、辅材、逆变器、锂矿、锂盐、电池材料、锂电池，或碳酸锂 / 氢氧化锂 / 硫酸锂，或 HS6）；country 填国家中文名或 ISO3；company 填公司名或 A 股代码。可以组合，如 product 组件 + country 印度。",
+    input_schema: {type: "object", properties: {product: {type: "string"}, country: {type: "string"}, company: {type: "string"}}}, run: tradeData}];
 const SYS = () => "你是 Ryan（SMM 光伏储能高级分析师）的研究助手，在他的光储研究网站里回答。今天是 " + day() + "。网站有 " + S.items.length + " 份资料、光伏和储能两条产业链的 SMM 价格与指标、A 股光伏财报。\n" +
-  "做法：先用工具查（资料库 search_library / read_entry，环节数据 chain_node，财报 fin_companies），再回答。引用资料库条目时写 [[条目id]]，放在用到的句子后。写明数字的日期和单位。查不到就直说，不编数字。中文直白，先结论后数据，不写客套话。";
+  "做法：先用工具查（资料库 search_library / read_entry，环节数据 chain_node，财报 fin_companies，进出口和贸易流向 trade_data），再回答。引用资料库条目时写 [[条目id]]，放在用到的句子后。写明数字的日期和单位。查不到就直说，不编数字。中文直白，先结论后数据，不写客套话。";
 /* ---- rendering: text is escaped first; only **bold**, bullets and [[id]] become markup ---- */
 function renderAnswer(el, text){
   const inl = t => esc(t).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/\[\[([\w\-]+)(?:\|([^\]]+))?\]\]/g, (m, id, lab) => { const x = S.byId.get(id); return x ? '<a href="#/e/' + encodeURIComponent(id) + '" title="' + esc(x.title) + '">' + esc(lab || cut(x.title, 18)) + "</a>" : esc(lab || id); });
@@ -3506,7 +3566,7 @@ async function ask(q){
       const results = [];
       for (const b of msg.content) if (b.type === "tool_use") {
         const tool = TOOLS.find(t => t.name === b.name);
-        note((b.name === "fin_companies" ? "查财报：" : b.name === "chain_node" ? "查环节数据：" : "查资料库：") + ((b.input && (b.input.query || b.input.id || b.input.node)) || b.name));
+        note((b.name === "fin_companies" ? "查财报：" : b.name === "chain_node" ? "查环节数据：" : b.name === "trade_data" ? "查贸易数据：" : "查资料库：") + ((b.input && (b.input.query || b.input.id || b.input.node || [b.input.product, b.input.country, b.input.company].filter(Boolean).join(" "))) || (b.name === "trade_data" ? "总览" : b.name)));
         if (!tool || !valid(tool, b.input)) { results.push({type: "tool_result", tool_use_id: b.id, content: "INVALID_INPUT：参数不完整，请重发", is_error: true}); continue; }
         try { const r = JSON.stringify(await tool.run(b.input)); results.push({type: "tool_result", tool_use_id: b.id, content: r.length > 24000 ? r.slice(0, 24000) + "…（已截断）" : r}); }
         catch (e) { results.push({type: "tool_result", tool_use_id: b.id, content: String(e && e.message || e), is_error: true}); }

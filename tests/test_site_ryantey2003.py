@@ -376,6 +376,35 @@ class SiteTest(unittest.TestCase):
         self.assertEqual(p.get_attribute('#nav [data-tog="fin"]', "aria-expanded"), "true")
         self.assertEqual(p.errors, [])
 
+    def test_ask_trade_data_tool(self):
+        """ryantey2003 · 问资料库 can read the trade library's summary (same origin, same key)"""
+        d = os.path.join(self.tmp, "ryanzzy-trade", "data"); os.makedirs(d, exist_ok=True)
+        with open(os.path.join(ROOT, "tests", "trade_lib_fixture_" + RT2003 + ".json"), "rb") as f:
+            body = f.read()
+        iv = os.urandom(12)
+        with open(os.path.join(d, "lib_" + RT2003 + ".enc"), "w") as f:
+            json.dump({"generator": RT2003 + "-trade-lib", "v": 1, "kid": "testkid00001", "iv": b64(iv), "ct": b64(AESGCM(self.raw).encrypt(iv, gzip.compress(body), None))}, f)
+        p = self.page()
+        p.add_init_script("""(() => { window.__calls = []; const steps = [{product: "组件", country: "荷兰"}, {company: "688223"}, {}, {product: "碳酸锂"}];
+          class Stub { constructor(o) { this.beta = {messages: {stream: params => { window.__calls.push(JSON.parse(JSON.stringify(params))); const n = window.__calls.length;
+            const msg = n <= steps.length ? {stop_reason: "tool_use", content: [{type: "tool_use", id: "tu" + n, name: "trade_data", input: steps[n - 1]}]} : {stop_reason: "end_turn", content: [{type: "text", text: "好"}]};
+            return {[Symbol.asyncIterator]: async function* () {}, finalMessage: async () => msg}; }}}; } }
+          window.RZ2003_AI_SDK = {Anthropic: Stub}; localStorage.setItem("rz2003-ai-key", "sk-ant-test-key"); })()""")
+        p.goto(self.srv.url); self.unlock(p)
+        p.click("#ask"); p.wait_for_timeout(200)
+        p.fill("#aiQ", "组件出口荷兰多少"); p.press("#aiQ", "Enter")
+        p.wait_for_function("window.__calls.length === 5", timeout=20000)
+        calls = p.evaluate("window.__calls")
+        self.assertIn("trade_data", [t["name"] for t in calls[0]["tools"]])
+        res = [json.loads(m["content"][0]["content"]) for m in calls[-1]["messages"] if m["role"] == "user" and isinstance(m["content"], list) and m["content"][0].get("type") == "tool_result"]
+        self.assertEqual(len(res), 4)
+        self.assertEqual(res[0]["country"], "荷兰"); self.assertEqual(res[0]["china_exports_to_country"][-1], {"month": "2025-06", "usd": 1500000, "tonnes": 600, "usd_per_kg": 2.5})
+        self.assertEqual(res[0]["share_of_china_exports_pct"], 100.0); self.assertEqual(res[0]["country_reported_imports_12m"]["usd_from_china"], 9600000)
+        self.assertEqual(res[1]["company"], "晶科能源"); self.assertTrue(res[1]["by_destination_usd"])
+        self.assertIn("组件", [x["product"] for x in res[2]["china_exports_by_product"]])
+        self.assertEqual(res[3]["product"], "碳酸锂"); self.assertEqual(res[3]["china_exports"][-1]["usd"], 800000)
+        self.assertIn("查贸易数据", p.locator("#aiLog").inner_text())
+
     def test_ask_panel_on_site(self):
         p = self.page()
         p.add_init_script("""(() => { window.__calls = [];
@@ -398,7 +427,7 @@ class SiteTest(unittest.TestCase):
         self.assertEqual(calls[0]["output_config"], {"effort": "low"})  # quick by default; 设置 › 回答速度 raises it
         self.assertEqual(calls[0]["cache_control"], {"type": "ephemeral"})
         self.assertEqual(set(calls[0]["tools"][2]["input_schema"]["properties"]), {"node", "sub", "query"})
-        self.assertEqual([t["name"] for t in calls[0]["tools"]], ["search_library", "read_entry", "chain_node", "fin_companies"])
+        self.assertEqual([t["name"] for t in calls[0]["tools"]], ["search_library", "read_entry", "chain_node", "fin_companies", "trade_data"])
         result = calls[1]["messages"][2]["content"][0]
         self.assertEqual(result["type"], "tool_result")
         self.assertIn("储能电芯出货格局", result["content"])  # the search ran over the decrypted entries
