@@ -1002,6 +1002,11 @@ const PAGES = {
     lead: "全球约 9.6 万个光伏项目单元的地图与项目表、分布式国家汇总；欧盟 NZIA 政策场景测算；382 条全球光伏政策（截至 2026-07-31）。"},
   "ess-atlas": {n: "储能研究图谱", chain: "ess", node: "ess:cell",
     lead: "SMM 储能研究图谱 11 个专题：大电芯与客户（电芯卖给谁、9 月分客户价格）、2025 全球装机、降本与钠电等，含会上口径的客户量和价格（2026 年 9–10 月）。"},
+  // chain "trade": the trade intelligence pages, listed under 贸易数据 → source (TRADE_SRC.page), not in a chain
+  "trade-tendata": {n: "腾道贸易情报", chain: "trade", node: "", src: "tendata",
+    lead: "腾道企业级报关 / 提单数据（组件、电池片、碳酸锂、氢氧化锂、硫酸锂，2025-01 起按月）：总量趋势、结构占比、国别与价格、企业排行与画像、谁卖给谁、贸易流向桑基图、全量明细，可按方向、产品、月份、国家、数据源、进出口商筛选，表格都能导出 Excel。"},
+  "trade-gtt": {n: "GTT贸易情报", chain: "trade", node: "", src: "gtt",
+    lead: "GTT 各国官方海关统计（多晶硅、硅片、电池片、组件、逆变器、锂电池、锂盐，近 36 个月）：总量趋势、结构占比、国别与价格、出口国 → 进口国流向桑基图、国别矩阵、全量明细，出口申报 / 进口申报两种口径，表格都能导出 Excel。"},
   "storage-teardown": {n: "储能拆解平台", chain: "ess", node: "ess:system",
   lead: "从 5.016 MWh 储能舱一层层拆到电池簇、电池包、314Ah 电芯，再到原料 → 关键材料 → 电芯部件的产业链；点部件看参数、代表企业和关联金属。"}};
 const OFTEN = ["TOPCon", "碳酸锂", "组件 FOB", "AIDC", "储能招标", "印度", "多晶硅", "容量电价", "户储", "美国", "电芯"];
@@ -1226,8 +1231,8 @@ function navHtml(){
   let h = link("#/", "资料库首页") + link("#/r", "最近更新") + '<a href="#" data-ai="1"><em>' + String(++i).padStart(2, "0") + "</em><span>问资料库（AI）</span></a>";
   const chainPages = ch => Object.entries(PAGES).filter(([, pg]) => pg.chain === ch.k && !pg.node).map(([k, pg]) => kid("#/p/" + k, pg.n, "pg")).join("");
   h += "<h4>产业链</h4>" + CHAINS.map(ch => fold(ch.k, link("#/c/" + ch.k, ch.n), chainPages(ch) + ch.nodes.map(nd => nodeKid(ch, nd)).join(""), "rz2003-chain")).join("") +
-    (() => { const srcs = TRADE_SRC.map(src => [src, tradeSegs(src)]).filter(([, g]) => g.length);  // ryantey2003 · 贸易数据: source → segments
-      return srcs.length ? fold("trade", link("#/x", "贸易数据"), srcs.map(([src, g]) => fold("trade:" + src.k, kid("#/x/" + src.k, src.n), g.map(sg => kid("#/x/" + src.k + "/" + sg.k, sg.n, "sub")).join(""))).join(""), "rz2003-chain") : ""; })() +
+    (() => { const srcs = TRADE_SRC.map(src => [src, tradeSegs(src)]).filter(([src, g]) => g.length || src.page);  // ryantey2003 · 贸易数据: source → intelligence page + segments
+      return srcs.length ? fold("trade", link("#/x", "贸易数据"), srcs.map(([src, g]) => fold("trade:" + src.k, kid("#/x/" + src.k, src.n), (src.page && PAGES[src.page] ? kid("#/p/" + src.page, "贸易情报平台", "pg") : "") + g.map(sg => kid("#/x/" + src.k + "/" + sg.k, sg.n, "sub")).join(""))).join(""), "rz2003-chain") : ""; })() +
     (S.fin ? fold("fin", link("#/f", "财报分析"), (() => { const chs = FIN_CH.filter(([k]) => finChainStages(k).length);
       return chs.map(([k, label]) => (chs.length > 1 ? '<span class="rz2003-navlab">' + esc(label) + "</span>" : "") + finChainStages(k).map(z => kid("#/f/" + encodeURIComponent(z.n), z.n)).join("")).join(""); })(), "rz2003-chain") : "");
   h += "<h4>国家与地区</h4>" + link("#/g", "国家与地区") + (cn ? link("#/g/CHN", "中国") : "") + link("#/g/@overseas", "海外市场") + link("#/g/@none", "未标地区");
@@ -1364,8 +1369,8 @@ function finCard(node){
    pack's headline figures and tables about that segment (by heading, HS code column or product name). SMM 海关数据 are the
    chain-data indicators under an import / export heading, matched to the segment by name. New packs show up by themselves. */
 const TRADE_SRC = [
-  {k: "tendata", n: "腾道", full: "腾道（Tendata）", re: /腾道|tendata/i, lead: "企业级报关 / 提单明细：分国别、分进出口商，月度。"},
-  {k: "gtt", n: "GTT", full: "GTT（Global Trade Tracker）", re: /\bGTT\b|global ?trade ?tracker/i, lead: "各国官方海关统计（含镜像数据）：按 HS 编码、分国别，月度。"},
+  {k: "tendata", n: "腾道", full: "腾道（Tendata）", re: /腾道|tendata/i, page: "trade-tendata", lead: "企业级报关 / 提单明细：分国别、分进出口商，月度。"},
+  {k: "gtt", n: "GTT", full: "GTT（Global Trade Tracker）", re: /\bGTT\b|global ?trade ?tracker/i, page: "trade-gtt", lead: "各国官方海关统计（含镜像数据）：按 HS 编码、分国别，月度。"},
   {k: "smm", n: "SMM 海关数据", full: "SMM 海关数据", lead: "SMM 整理的中国海关进出口：总量与分国别，月度。"},
 ];
 // segment order follows the chains; first match wins for indicators, so the narrower ones come first
@@ -1442,6 +1447,7 @@ function tradeHome(){
   h += '<section class="rz2003-segs" data-ryantey2003="trade-sources"><div class="grid">' + TRADE_SRC.map((src, i) => '<a class="seg" href="#/x/' + src.k + '" style="--c:var(--blue)"><span class="no">' + String(i + 1).padStart(2, "0") +
     "</span><b>" + esc(src.full) + "</b><small>" + esc(src.lead) + '</small><span class="subs">' + (avail[i].size ? TRADE_SEG.filter(sg => avail[i].has(sg.k)).map(sg => esc(sg.n)).join(" · ") : "还没有数据") + "</span>" +
     '<span class="cnt">' + (src.re ? tradeEntries(src).length + " 份数据包 · " : "") + avail[i].size + " 个环节</span></a>").join("") + "</div></section>";
+  h += TRADE_SRC.filter(src => src.page && PAGES[src.page]).map(src => '<a class="rz2003-pagecard" href="#/p/' + src.page + '"><b>' + esc(PAGES[src.page].n) + " →</b><span>" + esc(PAGES[src.page].lead) + "</span></a>").join("");
   h += '<div class="rz2003-sec"><h2>环节 × 来源</h2></div><div class="rz2003-tw" data-noxl><table><thead><tr><th>环节</th>' + TRADE_SRC.map(s => "<th>" + esc(s.n) + "</th>").join("") + "</tr></thead><tbody>" +
     TRADE_SEG.filter(sg => avail.some(a => a.has(sg.k))).map(sg => '<tr><td class="txt">' + esc((sg.chain === "pv" ? "光伏 · " : "储能 · ") + sg.n) + "</td>" +
       TRADE_SRC.map((src, i) => "<td>" + (avail[i].has(sg.k) ? '<a href="#/x/' + src.k + "/" + sg.k + '">查看 →</a>' : '<span style="color:var(--ink-3)">—</span>') + "</td>").join("") + "</tr>").join("") + "</tbody></table></div>";
@@ -1452,6 +1458,7 @@ function tradeHome(){
 function tradeSource(src){
   const segs = tradeSegs(src), es = tradeEntries(src), notes = tradeNotes(src);
   let h = '<div class="rz2003-head"><h1>' + esc(src.full) + '</h1><span class="count">' + segs.length + " 个环节</span></div><p class=\"rz2003-note\">" + esc(src.lead) + "</p>";
+  if (src.page && PAGES[src.page]) h += '<a class="rz2003-pagecard" href="#/p/' + src.page + '"><b>' + esc(PAGES[src.page].n) + " →</b><span>" + esc(PAGES[src.page].lead) + "</span></a>";
   if (!segs.length) h += '<div class="rz2003-empty">资料库里还没有' + esc(src.n) + "的数据。把数据包存进资料库（类型选「数据集」，标题或标签写上「" + esc(src.n) + "」），下一次同步后就会出现在这里。</div>";
   else h += '<section class="rz2003-segs" data-ryantey2003="trade-segs"><div class="grid">' + segs.map((sg, i) => { const c = segChain(sg);
     const what = src.k === "smm" ? smmTrade(sg).length + " 组数据" : (() => { let t = 0, m = 0; es.forEach(x => { const p = tradePick(x, sg); t += p.tabs.length; m += p.metrics.length; }); return [t && t + " 张表", m && m + " 个数字"].filter(Boolean).join(" · "); })();
@@ -2193,8 +2200,8 @@ function route(){
   else if (kind === "p" && PAGES[arg]) { const pg = PAGES[arg], ch = CHAINS.find(z => z.k === pg.chain);
     h = '<div class="rz2003-head"><h1>' + esc(pg.n) + '</h1><button class="rz2003-btn" id="pageOpen" type="button" disabled>新窗口打开 ↗</button></div><p class="rz2003-note">' + esc(pg.lead) + "</p>" +
       '<div class="rz2003-frame" id="pageFrame" data-page="' + esc(arg) + '" data-ryantey2003="page"><div class="rz2003-frame-msg">正在解密…</div></div>';
-    const pn = pg.node ? nodeOf(pg.node).nd : null;
-    crumb = ch ? [[ch.n, "#/c/" + ch.k], ...(pn ? [[pn.n, "#/n/" + pg.node]] : []), [pg.n]] : [[pg.n]]; nav = pg.node ? "#/n/" + pg.node : "#/p/" + arg; page = "p"; }
+    const pn = pg.node ? nodeOf(pg.node).nd : null, tsrc = pg.chain === "trade" ? TRADE_SRC.find(z => z.k === pg.src) : null;
+    crumb = ch ? [[ch.n, "#/c/" + ch.k], ...(pn ? [[pn.n, "#/n/" + pg.node]] : []), [pg.n]] : tsrc ? [["贸易数据", "#/x"], [tsrc.n, "#/x/" + tsrc.k], [pg.n]] : [[pg.n]]; nav = pg.node ? "#/n/" + pg.node : "#/p/" + arg; page = "p"; }
   else if (kind === "f" && S.fin) {
     const m = arg.match(/^c\/(\d{6})$/), co = m ? finCompanyView(m[1]) : null, c = m ? S.fin.companies.find(x => x.t === m[1]) : null;
     if (!arg) { h = finView(); crumb = [["财报分析"]]; }
@@ -2234,6 +2241,7 @@ function route(){
   if (inCh) openFold(inCh, true);
   if (kind === "n" && arg.includes(":")) openFold(arg, true);
   if (kind === "x" && arg) openFold("trade:" + arg.split("/")[0], true);
+  if (kind === "p" && PAGES[arg] && PAGES[arg].src) openFold("trade:" + PAGES[arg].src, true);
   if (kind !== "q") { $("q").value = ""; window.scrollTo(0, 0); }
   menu(false);
   if (page === "p") showPage(arg);
@@ -2248,6 +2256,13 @@ function openFold(k, on, save){
 }
 $("nav").addEventListener("click", ev => { const b = ev.target.closest("[data-tog]"); if (!b) return; ev.preventDefault(); openFold(b.dataset.tog, b.getAttribute("aria-expanded") !== "true", true); });
 const PAGE_SANDBOX = "allow-scripts allow-popups allow-popups-to-escape-sandbox allow-downloads";  // never allow-same-origin: pages must not reach the site key
+// a sandboxed page cannot name its downloads ("download" with no extension), so the trade pages post the Excel file here
+const PAGE_DL = 'addEventListener("message",function(e){var d=e.data,f=document.querySelector("iframe");if(!d||d.t!=="ryantey2003-dl"||!(d.blob instanceof Blob)||!f||e.source!==f.contentWindow)return;' +
+  'var n=String(d.name||"").replace(/[/:*?"<>|]+/g,"_").slice(0,150);if(n.slice(-5)!==".xlsx")n+=".xlsx";var a=document.createElement("a");a.href=URL.createObjectURL(d.blob);a.download=n;a.hidden=true;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},2000);});';
+addEventListener("message", ev => { const d = ev.data, f = $("pageFrame") && $("pageFrame").querySelector("iframe");
+  if (!d || d.t !== "ryantey2003-dl" || !(d.blob instanceof Blob) || !f || ev.source !== f.contentWindow) return;
+  let n = String(d.name || "").replace(/[\\\/:*?"<>|\u0000-\u001F]+/g, "_").slice(0, 150); if (!/\.xlsx$/.test(n)) n += ".xlsx";
+  const a = document.createElement("a"); a.href = URL.createObjectURL(d.blob); a.download = n; a.hidden = true; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000); });
 async function showPage(key){
   const box = $("pageFrame"); if (!box) return;
   let html;
@@ -2256,11 +2271,13 @@ async function showPage(key){
   if ($("pageFrame") !== box) return;  // the reader moved on while it was decrypting
   const f = document.createElement("iframe");
   f.title = PAGES[key].n; f.setAttribute("sandbox", PAGE_SANDBOX);
+  const th = document.documentElement.dataset.theme;
+  if (th && /data-ryantey2003="trade-intel"/.test(html.slice(0, 600))) html = html.replace('<html lang="zh-CN" data-ryantey2003="trade-intel"', '<html lang="zh-CN" data-ryantey2003="trade-intel" data-theme="' + (th === "dark" ? "dark" : "light") + '"');
   f.srcdoc = html; box.innerHTML = ""; box.appendChild(f);
   const b = $("pageOpen"); b.disabled = false;
   // A blob: window shares this site's origin (and the remembered key), so the new window only holds the same sandboxed frame.
   const win = '<!doctype html><html lang="zh-CN" data-ryantey2003="page-window"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + esc(PAGES[key].n) +
-    '</title><style>html,body,iframe{margin:0;border:0;width:100%;height:100%;display:block}</style><iframe title="' + esc(PAGES[key].n) + '" sandbox="' + PAGE_SANDBOX + '" srcdoc="' + esc(html) + '"></iframe></html>';
+    '</title><style>html,body,iframe{margin:0;border:0;width:100%;height:100%;display:block}</style><iframe title="' + esc(PAGES[key].n) + '" sandbox="' + PAGE_SANDBOX + '" srcdoc="' + esc(html) + '"></iframe><script>' + PAGE_DL + "</" + "script></html>";
   b.onclick = () => { const u = URL.createObjectURL(new Blob([win], {type: "text/html"})); window.open(u, "_blank", "noopener"); setTimeout(() => URL.revokeObjectURL(u), 60000); };
 }
 $("view").addEventListener("click", ev => {

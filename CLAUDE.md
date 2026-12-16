@@ -79,6 +79,8 @@
 - **加一个独立页面**：在私有仓库 `site-pages/` 放 `<名字>_ryantey2003.html`，下次同步会加密成 `data/page_<名字>_ryantey2003.enc`；再在本仓库 `index.html` 的 `const PAGES` 加一项 `{n 显示名, chain 属于哪条链, node 属于哪个环节, lead 一句说明}`。删掉 `site-pages/` 里的文件，下次同步会删掉对应的 `.enc`。
 - **本机预览**：`python3 -m http.server 8000`，然后打开 http://localhost:8000 ；用 Ryan 的网站密码登录，看到的是最近一次推上来的真实数据。
 
+- 2026-12-16：贸易情报平台：`PAGES` 加 `trade-tendata`、`trade-gtt`（`chain: "trade"`，`src` 指向 `TRADE_SRC`），目录「贸易数据 → 腾道 / GTT」第一项「贸易情报平台」，来源页和贸易数据首页有入口卡，面包屑「贸易数据 / 腾道 / 腾道贸易情报」。网站强制了浅色或蓝色时，给这两页的 `<html>` 带上 `data-theme`。沙盒里的页面不能给下载命名，页面把 Excel 用 postMessage（`{t: "ryantey2003-dl", name, blob}`）交给网站，网站只认当前页面 iframe 发来的、文件名补成 .xlsx 后下载；「新窗口打开」的窗口里也有同样的监听（`PAGE_DL`）。测试 `test_trade_data` 覆盖入口、面包屑、主题和下载。
+
 ## 数据格式（与私有仓库 `tools/build_site_ryantey2003.py` 一致）
 
 - 钥匙文件：`{generator, v, kid, kdf: "PBKDF2-SHA256", iter, salt, wrapIv, wrapped, slots?}`，base64。`salt/wrapIv/wrapped` 是 Ryan 主密码包的原始钥匙。`slots` 是访客密码：`[{id, salt, iv, w}]`，`id` 是密码第一段（4 个字符，公开），`w` 用该访客密码（同样 PBKDF2 600,000 次）包着 `{k, n 名字, x 最后有效日 YYYY-MM-DD 或空}`。同步时已过期的不发布；停用一个访客会换新钥匙（`kid` 变），其余访客的密码不变。

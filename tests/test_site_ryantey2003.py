@@ -90,6 +90,9 @@ def b64(x):
 
 
 PAGE_HTML = "<!DOCTYPE html><title>t</title><p id=m>拆解台测试页</p><script>document.getElementById('m').textContent += ' ok'</script>"
+TRADE_HTML = ('<!DOCTYPE html><html lang="zh-CN" data-ryantey2003="trade-intel"><head><meta charset="utf-8"><title>腾道贸易情报</title></head>'
+              '<body><h1>腾道贸易情报测试页</h1><button id="xl" onclick="parent.postMessage({t:\'ryantey2003-dl\',name:\'腾道 · 测试_20261216_ryantey2003.xlsx\','
+              'blob:new Blob([\'PK\'],{type:\'application/zip\'})},\'*\')">导出 Excel</button></body></html>')
 
 
 def make_data(folder, page=False):
@@ -110,7 +113,7 @@ def make_data(folder, page=False):
     with open(os.path.join(folder, "data", "library_" + RT2003 + ".enc"), "w") as f:
         json.dump(box, f)
     if page:
-        for name, body in (("storage-teardown", PAGE_HTML), ("pv2027", PAGE_HTML.replace("拆解台测试页", "光伏2027测试页")),
+        for name, body in (("storage-teardown", PAGE_HTML), ("pv2027", PAGE_HTML.replace("拆解台测试页", "光伏2027测试页")), ("trade-tendata", TRADE_HTML),
                            ("chain-knowledge", json.dumps(KNOW, ensure_ascii=False)), ("fin-pv", json.dumps(FIN, ensure_ascii=False)),
                            ("chain-data", json.dumps(CD, ensure_ascii=False))):
             piv = os.urandom(12)
@@ -678,7 +681,7 @@ class SiteTest(unittest.TestCase):
         nav = p.inner_text("#nav")
         self.assertTrue(nav.find("储能产业链") < nav.find("贸易数据") < nav.find("财报分析"), nav)
         kids = [t.strip() for t in p.locator('#nav [data-fold="trade"] .kids a').all_inner_texts()]
-        self.assertEqual(kids, ["腾道", "组件", "锂盐", "GTT", "多晶硅", "组件", "SMM 海关数据", "组件"])
+        self.assertEqual(kids, ["腾道", "贸易情报平台", "组件", "锂盐", "GTT", "贸易情报平台", "多晶硅", "组件", "SMM 海关数据", "组件"])
         p.goto(self.srv.url + "#/x"); p.wait_for_timeout(400)
         self.assertEqual(p.locator(".rz2003-segs .seg").count(), 3)
         p.goto(self.srv.url + "#/x/tendata/lithium"); p.wait_for_timeout(400)
@@ -699,6 +702,20 @@ class SiteTest(unittest.TestCase):
         self.assertIn("要点", book)
         p.goto(self.srv.url + "#/x/smm/module"); p.wait_for_timeout(400)
         self.assertGreaterEqual(p.locator("#view .rz2003-sc").count(), 2)  # the SMM export series as charts
+        # the trade intelligence pages: a card on the source page, the directory link, the crumb, and the site theme passed in
+        p.goto(self.srv.url + "#/x/tendata"); p.wait_for_timeout(400)
+        self.assertEqual(p.locator('#view a.rz2003-pagecard[href="#/p/trade-tendata"]').count(), 1)
+        p.evaluate("document.documentElement.dataset.theme = 'dark'")
+        p.click('#nav a[href="#/p/trade-tendata"]'); p.wait_for_selector("#pageFrame iframe", timeout=20000)
+        self.assertEqual(p.inner_text("#crumb").replace("\n", ""), "首页/贸易数据/腾道/腾道贸易情报")
+        doc = p.get_attribute("#pageFrame iframe", "srcdoc")
+        self.assertIn('data-theme="dark"', doc)
+        self.assertIn("腾道贸易情报测试页", doc)
+        self.assertEqual(p.get_attribute('#nav a[href="#/p/trade-tendata"]', "aria-current"), "page")
+        # the sandboxed page hands its Excel file to the site, which saves it under the page's file name
+        with p.expect_download(timeout=20000) as d:
+            p.frame_locator("#pageFrame iframe").locator("#xl").click()
+        self.assertEqual(d.value.suggested_filename, "腾道 · 测试_20261216_ryantey2003.xlsx")
         self.assertEqual(p.errors, [])
 
     def test_excel_export(self):
