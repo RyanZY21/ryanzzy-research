@@ -67,6 +67,8 @@
 - 独立页面（`PAGES`，每个挂在一条链的一个环节下）：`#/p/trade-flow` 光伏贸易流向（光伏 · 贸易与政策；2026 年 1—7 月电池片、组件海关数据，MapLibre 流向图 + 桑基图 + 双边明细）、`#/p/pv-projects` 光伏终端项目库（光伏 · 装机与项目；约 9.6 万个项目单元、NZIA 政策场景、382 条政策）、`#/p/ess-atlas` 储能研究图谱（储能 · 电芯；SMM 储能研究图谱 11 个专题，含客户量和分客户价格）、`#/p/storage-teardown` 储能拆解平台（储能 · 系统集成）。这几个页面原本内嵌了 MiSans 字体（每个 4–10 MB），放上网站的版本删掉了字体，其余一字不改；贸易流向页给父窗口发消息的目标改成 `'*'`，否则在沙盒里会报错。网站解锁后再取 `data/page_storage-teardown_ryantey2003.enc`，解密后放进沙盒 iframe（`allow-scripts`，不给 `allow-same-origin`，页面读不到网站的钥匙）；「新窗口打开 ↗」用同一份内容开新标签页。入口：首页流程框右上角、储能产业链页、系统集成环节页的卡片和细分产业按钮；打开后路径是「储能产业链 / 系统集成 / 储能拆解平台」，目录高亮储能产业链。页面里的 3D 要从 cdn.jsdelivr.net 加载 three.js r128。
 - 网址：`#/g` 国家与地区总表，`#/g/IND` 某国（本国 + 所在大区），`#/g/东南亚` 某个标注，`#/g/@overseas` 海外，`#/g/@none` 未标地区，`#/w` 近 7 天资料（按资料自己的日期），`#/s/pv`、`#/s/ess` 光伏 / 储能相关，`#/a` 全部。
 
+- 三个库（2026-12-16，Ryan：「我想分为好几个线上网址的」「独立三个网址」）：知识库（本站）、贸易库 https://ryanzy21.github.io/ryanzzy-trade/ 、成本库 https://ryanzy21.github.io/ryanzzy-cost/ 。侧栏标志下面一排「知识库 / 贸易库 / 成本库」（`#libs`，`.rz2003-libs`），同一标签页打开。解锁后钥匙一律存进 sessionStorage `rz2003-session-key`（本标签页有效，格式同 `rz2003-research-key`），勾「记住」再存 localStorage；打开时先试 sessionStorage 再试 localStorage，`kid` 不符、访客槽位没了或过期就删掉；「锁定」两个都清。三个网站在同一个 ryanzy21.github.io 下，所以从一个库点到另一个库不用重输密码，刷新本页也不用（测试 `test_library_switcher_and_session_key`）。
+
 ## 常见改动
 
 - **产业链环节**：在 `index.html` 里找 `const CHAINS`。每个环节是 `{k, n, up, down, re}`：`k` 是英文短名（出现在网址 `#/n/ess:aidc` 里），`n` 是显示名，`up` / `down` 是首页流程图里左边的来源和右边的去向（保持一行，6 个字左右），`re` 是匹配标题、英文名、主题、标签和摘要的正则。条目先按 `sectors` 判断属于哪条链，同一条可以同时落在几个环节里。储能链现在的顺序：锂资源与锂盐 → 电池材料 → 电芯 → 系统集成 → AIDC → 电力 → 招标与项目 → 装机与需求 → 政策与市场。

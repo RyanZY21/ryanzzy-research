@@ -283,6 +283,11 @@ a{color:var(--blue)}
 .rz2003-bar-logo{display:none;font-size:1.45rem}
 .rz2003-side-head .rz2003-logo,.rz2003-bar .rz2003-bar-logo{align-self:center}
 .rz2003-nav{display:flex;flex-direction:column;gap:.1rem}
+/* ryantey2003 · the three libraries (knowledge · trade · cost), each its own address; same tab so the unlocked key comes along */
+.rz2003-libs{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;padding:2px;border:1px solid var(--line);border-radius:6px;background:var(--surface)}
+.rz2003-libs a{display:flex;align-items:center;justify-content:center;min-height:2rem;border-radius:4px;font-size:clamp(12px,.84rem,14px);color:var(--ink-2);text-decoration:none;white-space:nowrap}
+.rz2003-libs a:hover{background:var(--surface-2);color:var(--ink)}
+.rz2003-libs a[aria-current=page]{background:var(--accent);color:var(--on-c);font-weight:700}
 .rz2003-nav h4{margin:.9rem .7rem .25rem;font-size:clamp(10.5px,.72rem,12px);font-weight:700;color:var(--ink-3);letter-spacing:.1em}
 .rz2003-nav a{display:flex;align-items:center;gap:.75rem;min-height:clamp(32px,2.25rem,38px);padding:.3rem .7rem;border-radius:5px;color:var(--ink);text-decoration:none;font-size:clamp(13px,.92rem,15px)}
 .rz2003-chain .row{display:flex;align-items:center;gap:.1rem}
@@ -944,6 +949,7 @@ body.rz2003-has-tick{--rz2003-tick-h:2.2rem}
 <aside class="rz2003-side" id="side" data-ryantey2003="sidebar">
   <div class="rz2003-side-head" data-ryantey2003="side-head"><button class="rz2003-menu rz2003-sidebtn" id="sideFold" type="button" aria-label="收起目录" title="收起目录" aria-expanded="true" aria-controls="side"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
   <a class="rz2003-logo" href="#/" data-ryantey2003="home" aria-label="RYANZZY 光储·硅/锂研究 · 首页"><span class="rz2003-word"><span class="rz2003-wm">R<small>yanzz</small>y</span><span class="rz2003-tile" aria-hidden="true" data-ryantey2003="elements"><span class="si">Si</span><span class="li">Li</span></span></span><span class="rz2003-slogan">光储 · 硅/锂研究</span></a></div>
+  <nav class="rz2003-libs" id="libs" aria-label="切换资料库" data-ryantey2003="libs"><a href="#/" aria-current="page" data-lib="research">知识库</a><a href="https://ryanzy21.github.io/ryanzzy-trade/" data-lib="trade">贸易库</a><a href="https://ryanzy21.github.io/ryanzzy-cost/" data-lib="cost">成本库</a></nav>
   <nav class="rz2003-nav" id="nav" aria-label="目录" data-ryantey2003="nav"></nav>
   <div class="rz2003-side-foot"><div class="rz2003-who" id="who" hidden data-ryantey2003="visitor"></div><div id="stats"></div><div id="synced"></div><span class="rz2003-foot-acts"><button class="rz2003-btn" id="refreshBtn" type="button" title="重新读取最新的资料和价格">刷新</button><button class="rz2003-btn" id="lockBtn" type="button">锁定</button></span></div>
 </aside>
@@ -1071,6 +1077,9 @@ input::placeholder,textarea::placeholder{color:var(--ink-3);opacity:1}
 const RYANTEY2003 = "ryantey2003";
 const FILES = {key: "data/key_" + RYANTEY2003 + ".json", data: "data/library_" + RYANTEY2003 + ".enc", map: "assets/world_" + RYANTEY2003 + ".json"};
 const STORE = "rz2003-research-key";
+// ryantey2003 · a per-tab copy of the unlocked key: the trade and cost libraries (same origin) read it, so going from one
+// library to another in the same tab needs no password even when "remember" was not ticked; closing the tab forgets it
+const SESSION = "rz2003-session-key";
 // per-person passwords (ryantey2003): "abcd-efgh-jkmn-pqrs", the first group names the person's slot in the key file;
 // the slot wraps {k, n: name, x: last valid day}. Ryan's own password opens the main slot (salt / wrapIv / wrapped).
 const GUEST_RE = /^([a-z2-9]{4})-[a-z2-9]{4}-[a-z2-9]{4}-[a-z2-9]{4}$/;
@@ -1198,18 +1207,28 @@ async function unlockWithPassword(password, remember){
   if (!raw) throw fail(g && !slot ? "gone" : "bad");
   const data = await openData(raw);
   S.who = who;
-  if (remember) { try { localStorage.setItem(STORE, JSON.stringify({kid: key.kid, k: b64e(raw), s: who.s, n: who.n, x: who.x})); } catch (e) {} }
+  const rec = JSON.stringify({kid: key.kid, k: b64e(raw), s: who.s, n: who.n, x: who.x});
+  try { sessionStorage.setItem(SESSION, rec); } catch (e) {}
+  if (remember) { try { localStorage.setItem(STORE, rec); } catch (e) {} }
   return data;
 }
 async function unlockRemembered(){
-  let saved = null; try { saved = JSON.parse(localStorage.getItem(STORE) || "null"); } catch (e) {}
-  if (!saved || !saved.k) return null;
-  const key = await fetchJson(FILES.key);
-  const forget = () => { try { localStorage.removeItem(STORE); } catch (e) {} return null; };
-  if (key.kid !== saved.kid) return forget();
-  // a person's password that was stopped (slot gone) or has run out no longer opens this device either
-  if (saved.s && saved.s !== "owner" && (!arr(key.slots).some(s => s.id === saved.s) || (saved.x && saved.x < today()))) return forget();
-  try { const data = await openData(b64d(saved.k)); S.who = {s: saved.s || "owner", n: saved.n || "", x: saved.x || ""}; return data; } catch (e) { return forget(); }
+  let key = null;
+  for (const [store, name] of [[sessionStorage, SESSION], [localStorage, STORE]]) {
+    let saved = null; try { saved = JSON.parse(store.getItem(name) || "null"); } catch (e) {}
+    if (!saved || !saved.k) continue;
+    key = key || await fetchJson(FILES.key);
+    const forget = () => { try { store.removeItem(name); } catch (e) {} };
+    if (key.kid !== saved.kid) { forget(); continue; }
+    // a person's password that was stopped (slot gone) or has run out no longer opens this device either
+    if (saved.s && saved.s !== "owner" && (!arr(key.slots).some(s => s.id === saved.s) || (saved.x && saved.x < today()))) { forget(); continue; }
+    try {
+      const data = await openData(b64d(saved.k)); S.who = {s: saved.s || "owner", n: saved.n || "", x: saved.x || ""};
+      if (store === localStorage) { try { sessionStorage.setItem(SESSION, JSON.stringify(saved)); } catch (e) {} }
+      return data;
+    } catch (e) { forget(); }
+  }
+  return null;
 }
 let mapP = null;  // fetched once: the lock screen draws it as a backdrop, the home panel colours it
 function loadMap(){ return mapP || (mapP = fetch(FILES.map).then(r => r.ok ? r.json() : null).catch(() => null)); }
@@ -3238,7 +3257,7 @@ async function refreshData(){
   finally { setTimeout(() => { b.textContent = "刷新"; b.disabled = false; }, 1400); }
 }
 $("refreshBtn").addEventListener("click", refreshData);
-$("lockBtn").addEventListener("click", () => { try { localStorage.removeItem(STORE); } catch (e) {} location.hash = ""; location.reload(); });
+$("lockBtn").addEventListener("click", () => { try { localStorage.removeItem(STORE); sessionStorage.removeItem(SESSION); } catch (e) {} location.hash = ""; location.reload(); });
 $("libLink").href = LIBRARY_URL;
 $("ask").addEventListener("click", ev => { ev.preventDefault(); openAI(); });
 $("nav").addEventListener("click", ev => { const a = ev.target.closest("[data-ai]"); if (a) { ev.preventDefault(); openAI(); } });

@@ -277,6 +277,27 @@ class SiteTest(unittest.TestCase):
         self.assertIn("电力现货价差", p.inner_text("#view"))
         self.assertEqual(p.errors, [])
 
+    def test_library_switcher_and_session_key(self):
+        """ryantey2003 · three libraries, three addresses: the sidebar switches in the same tab, and a per-tab key lets the
+        trade and cost libraries (same origin) open without the password even when "remember" was not ticked."""
+        ctx = self.browser.new_context(viewport={"width": 1440, "height": 900})
+        p = ctx.new_page(); p.goto(self.srv.url); self.unlock(p)
+        libs = {a.get_attribute("data-lib"): a for a in p.locator("#libs a").all()}
+        self.assertEqual(libs["research"].get_attribute("aria-current"), "page")
+        self.assertEqual(libs["trade"].get_attribute("href"), "https://ryanzy21.github.io/ryanzzy-trade/")
+        self.assertEqual(libs["cost"].get_attribute("href"), "https://ryanzy21.github.io/ryanzzy-cost/")
+        self.assertIsNone(libs["cost"].get_attribute("target"))
+        saved = json.loads(p.evaluate("sessionStorage.getItem('rz2003-session-key')"))
+        self.assertEqual(saved["kid"], "testkid00001")
+        self.assertEqual(saved["k"], b64(self.raw))
+        self.assertIsNone(p.evaluate("localStorage.getItem('rz2003-research-key')"))
+        p.reload(); p.wait_for_timeout(2500)
+        self.assertTrue(p.is_visible("#app"))
+        p.click("#lockBtn"); p.wait_for_timeout(2000)
+        self.assertTrue(p.is_visible("#lock"))
+        self.assertIsNone(p.evaluate("sessionStorage.getItem('rz2003-session-key')"))
+        ctx.close()
+
     def test_search(self):
         p = self.page(); p.goto(self.srv.url)
         self.unlock(p)
@@ -406,7 +427,8 @@ class SiteTest(unittest.TestCase):
         p.reload(); p.wait_for_timeout(300)
         self.assertEqual(p.evaluate("document.documentElement.dataset.theme"), "light")  # remembered, applied before unlocking
         self.assertGreater(lum(".rz2003-lock"), .9)
-        self.unlock(p); p.click("#themeBtn"); p.wait_for_timeout(100)
+        p.wait_for_selector("#app:not([hidden])", timeout=15000)  # the per-tab key (rz2003-session-key) opens it again after a reload
+        p.click("#themeBtn"); p.wait_for_timeout(100)
         self.assertEqual(p.evaluate("localStorage.getItem('rz2003-theme')"), "dark")
         self.assertEqual(p.evaluate("getComputedStyle(document.querySelector('#side .rz2003-tile .li')).backgroundColor"), "rgb(30, 95, 179)")  # the badge keeps its colours
         self.assertEqual(p.errors, [])
@@ -652,7 +674,7 @@ class SiteTest(unittest.TestCase):
         w1 = p.locator("#side").bounding_box()["width"]
         self.assertLess(abs(w1 - w0 - 60), 4)
         self.assertLess(abs(p.locator(".rz2003-pane").bounding_box()["x"] - w1), 2)  # the page moves with it
-        p.reload(); self.unlock(p)
+        p.reload(); p.wait_for_selector("#app:not([hidden])", timeout=15000)  # the per-tab key opens it again after a reload
         self.assertLess(abs(p.locator("#side").bounding_box()["width"] - w1), 2)  # remembered
         p.dblclick(".rz2003-grip"); p.wait_for_timeout(100)
         self.assertLess(abs(p.locator("#side").bounding_box()["width"] - w0), 2)
