@@ -3574,8 +3574,9 @@ function finCompanies(inp){
 }
 /* ryantey2003 · trade_data: the trade library's summary (https://ryanzy21.github.io/ryanzzy-trade/, same origin, same data key;
    built by the private repo's tools/build_trade_lib_ryantey2003.py). Fetched and decrypted on first use, kept in memory. */
-const TRADE_LIB = {url: "../ryanzzy-trade/data/lib_" + RYANTEY2003 + ".enc", site: "https://ryanzy21.github.io/ryanzzy-trade/", p: null};
-function tradeLib(){ return TRADE_LIB.p || (TRADE_LIB.p = fetchJson(TRADE_LIB.url).then(box => unseal(S.dataKey, box)).then(JSON.parse).catch(e => { TRADE_LIB.p = null; throw new Error("贸易库数据读不到（还没同步，或钥匙已更换）"); })); }
+const TRADE_LIB = {urls: ["data/trade/lib_" + RYANTEY2003 + ".enc", "../ryanzzy-trade/data/lib_" + RYANTEY2003 + ".enc"], site: "https://ryanzy21.github.io/ryanzzy-trade/", p: null};
+// the hourly sync writes the summary into this repository (data/trade/); the trade site's own copy is the fallback
+function tradeLib(){ return TRADE_LIB.p || (TRADE_LIB.p = fetchJson(TRADE_LIB.urls[0]).catch(() => fetchJson(TRADE_LIB.urls[1])).then(box => unseal(S.dataKey, box)).then(JSON.parse).catch(e => { TRADE_LIB.p = null; throw new Error("贸易库数据读不到（还没同步，或钥匙已更换）"); })); }
 async function tradeData(inp){
   const L = await tradeLib(), GM = L.gtt.months, TM = L.td.months, r1 = v => Math.round(v), pc = (a, b) => b ? +(((a - b) / Math.abs(b)) * 100).toFixed(1) : null;
   const zh = iso => (L.countries[iso] || [iso])[0], low = v => String(v || "").trim().toLowerCase();

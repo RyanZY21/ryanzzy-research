@@ -378,7 +378,7 @@ class SiteTest(unittest.TestCase):
 
     def test_ask_trade_data_tool(self):
         """ryantey2003 · 问资料库 can read the trade library's summary (same origin, same key)"""
-        d = os.path.join(self.tmp, "ryanzzy-trade", "data"); os.makedirs(d, exist_ok=True)
+        d = os.path.join(self.tmp, "data", "trade"); os.makedirs(d, exist_ok=True)   # where the hourly sync writes it
         with open(os.path.join(ROOT, "tests", "trade_lib_fixture_" + RT2003 + ".json"), "rb") as f:
             body = f.read()
         iv = os.urandom(12)
