@@ -14,7 +14,7 @@
 | `tools/build_world_map_ryantey2003.mjs` | 重新生成地图文件的脚本（用法写在文件开头） |
 | `data/key_ryantey2003.json` | 用密码包好的数据钥匙（PBKDF2-SHA256 600,000 次 → AES-GCM），没有原始钥匙 |
 | `data/library_ryantey2003.enc` | 全部条目：JSON → gzip → AES-GCM |
-| `data/page_<名字>_ryantey2003.enc` | 用同一把钥匙加密的独立页面和数据：`storage-teardown`（储能拆解平台，整页 HTML）、`trade-flow`（光伏贸易流向，整页 HTML）、`pv-projects`（光伏终端项目库，整页 HTML）、`ess-atlas`（储能研究图谱，整页 HTML）、`chain-knowledge`（产业链核心数据，JSON）、`chain-data`（各环节 SMM 价格、指标、工艺与材料，JSON）、`fin-pv`（A 股光伏上市公司财报，JSON）。明文原稿在私有仓库 `site-pages/` |
+| `data/page_<名字>_ryantey2003.enc` | 用同一把钥匙加密的独立页面和数据：`storage-teardown`（储能拆解平台，整页 HTML）、`trade-flow`（光伏贸易流向，整页 HTML）、`pv-projects`（光伏终端项目库，整页 HTML）、`ess-atlas`（储能研究图谱，整页 HTML）、`chain-knowledge`（产业链核心数据，JSON）、`chain-data`（各环节 SMM 价格、指标、工艺与材料，JSON）、`fin-pv`（A 股光伏上市公司财报，JSON）、`trade-tendata` / `trade-gtt`（腾道 / GTT 贸易明细，按列压缩的 JSON `{cfg, dict, cols}`，网站自己画平台）。明文原稿在私有仓库 `site-pages/` |
 | `tests/test_site_ryantey2003.py` | 浏览器测试，自带测试密码和测试数据，不碰 `data/` |
 | `.github/workflows/site-test_ryantey2003.yml` | 每次推送自动跑测试 |
 
@@ -79,7 +79,7 @@
 - **加一个独立页面**：在私有仓库 `site-pages/` 放 `<名字>_ryantey2003.html`，下次同步会加密成 `data/page_<名字>_ryantey2003.enc`；再在本仓库 `index.html` 的 `const PAGES` 加一项 `{n 显示名, chain 属于哪条链, node 属于哪个环节, lead 一句说明}`。删掉 `site-pages/` 里的文件，下次同步会删掉对应的 `.enc`。
 - **本机预览**：`python3 -m http.server 8000`，然后打开 http://localhost:8000 ；用 Ryan 的网站密码登录，看到的是最近一次推上来的真实数据。
 
-- 2026-12-16：贸易情报平台：`PAGES` 加 `trade-tendata`、`trade-gtt`（`chain: "trade"`，`src` 指向 `TRADE_SRC`），目录「贸易数据 → 腾道 / GTT」第一项「贸易情报平台」，来源页和贸易数据首页有入口卡，面包屑「贸易数据 / 腾道 / 腾道贸易情报」。网站强制了浅色或蓝色时，给这两页的 `<html>` 带上 `data-theme`。沙盒里的页面不能给下载命名，页面把 Excel 用 postMessage（`{t: "ryantey2003-dl", name, blob}`）交给网站，网站只认当前页面 iframe 发来的、文件名补成 .xlsx 后下载；「新窗口打开」的窗口里也有同样的监听（`PAGE_DL`）。测试 `test_trade_data` 覆盖入口、面包屑、主题和下载。
+- 2026-12-16：贸易情报平台（腾道、GTT）是网站自己的页面，不是嵌入的网页（Ryan：「不要把这个html嵌入进去」）：`#/x/tendata`、`#/x/gtt` 看全部产品，`#/x/<来源>/<环节>` 看该环节的产品（`TRADE_SRC` 的 `data` 是数据文件名、`segs` 是有数据的环节）。第一次打开时解密 `page_trade-*.enc`，`tiMake(KEY, RAW, 环节)` 建一个平台对象（筛选、KPI、10 个页签、Excel，ID 都以 `ti-` 开头，样式都在 `.rz2003-ti` 下），`route()` 画完外框后调 `TI.mount()` 填内容；换页时 `TI.active` 清空，旧平台不再画。来源没有这个环节的数据时显示提示。配色：`PCOL` 每个产品一种颜色（组件 `--s1` 蓝、电池片 `--s2` 橙、硅片 `--s3` 青、多晶硅 `--s4` 金、逆变器 `--s8` 红、锂电池 `--s7` 紫、碳酸锂 `--s5` 粉、氢氧化锂 `--s6` 绿、硫酸锂 `--s0` 灰），全部产品时金额、重量按产品堆叠、单价每个产品一条线，选了一个产品时整块用它的颜色（`--pc`）；排名颜色到第 8 名为止，之后归「其他」，不循环；`--s0`–`--s8` 定义在 `:root`。贸易数据首页三个来源卡片各一种颜色（腾道紫、GTT 青、SMM 金）。测试 `test_trade_data`（夹具是私有仓库 builder 用测试数据生成的两份小 JSON）。
 
 ## 数据格式（与私有仓库 `tools/build_site_ryantey2003.py` 一致）
 

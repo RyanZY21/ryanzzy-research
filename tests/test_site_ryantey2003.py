@@ -90,9 +90,9 @@ def b64(x):
 
 
 PAGE_HTML = "<!DOCTYPE html><title>t</title><p id=m>拆解台测试页</p><script>document.getElementById('m').textContent += ' ok'</script>"
-TRADE_HTML = ('<!DOCTYPE html><html lang="zh-CN" data-ryantey2003="trade-intel"><head><meta charset="utf-8"><title>腾道贸易情报</title></head>'
-              '<body><h1>腾道贸易情报测试页</h1><button id="xl" onclick="parent.postMessage({t:\'ryantey2003-dl\',name:\'腾道 · 测试_20261216_ryantey2003.xlsx\','
-              'blob:new Blob([\'PK\'],{type:\'application/zip\'})},\'*\')">导出 Excel</button></body></html>')
+# ryantey2003 · trade platform data pages, as tools/build_trade_intel_ryantey2003.py writes them from its test fixtures (组件 only)
+TRADE_TD = '{"generator": "ryantey2003-trade-intel", "cfg": {"kind": "tendata", "title": "腾道贸易情报", "asof": "2025-06", "products": [{"k": "854143", "n": "组件", "c": "pv"}], "meta": {"rows": 24, "records": 42, "usd": 908700000, "last": {"imports:854143": "2025-06"}, "dup": 6, "bad": 1, "partialBy": {"0:854143": ["2025-06"]}, "srcZh": {"european_union": "欧盟统计", "maritime_silk_bol": "海上丝路提单", "india": "印度海关"}, "partial": []}, "lead": "腾道企业级报关 / 提单数据：光伏组件、电池片、碳酸锂、氢氧化锂、硫酸锂，2025-01 起按月，分国别、分进出口商。"}, "dict": {"hs": ["854143"], "ym": ["2025-01", "2025-02", "2025-03", "2025-04", "2025-05", "2025-06"], "src": ["european_union", "india", "maritime_silk_bol"], "ctry": ["德国", "中国", "印度", "肯尼亚"], "co": ["", "ACME POWER LTD", "JINKO SOLAR CO LTD", "Acme Power Ltd.", "LONGI SOLAR", "SUGAR CO", "ODD EXPORTER"], "unit": ["NO_SU", "PCS"]}, "cols": {"d": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], "h": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], "m": [0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5], "s": [0, 1, 1, 2, 0, 1, 1, 2, 1, 0, 1, 1, 2, 0, 1, 1, 2, 0, 1, 1, 2, 1, 1, 2], "dst": [0, 2, 2, 2, 0, 2, 2, 2, 2, 0, 2, 2, 2, 0, 2, 2, 2, 0, 2, 2, 2, 2, 2, 2], "org": [1, 1, 1, 1, 1, 1, 1, 1, 3, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], "imp": [0, 1, 3, 1, 0, 1, 3, 1, 5, 0, 1, 3, 1, 0, 1, 3, 1, 0, 1, 3, 1, 1, 3, 1], "exp": [0, 2, 4, 2, 0, 2, 4, 2, 6, 0, 2, 4, 2, 0, 2, 4, 2, 0, 2, 4, 2, 2, 4, 2], "u": [0, 1, 1, 1, 0, 1, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 1, 1, 1], "kg": [400000, 100000, 50000, 100000, 400000, 100000, 50000, 100000, 1000, 400000, 100000, 50000, 100000, 400000, 100000, 50000, 100000, 400000, 100000, 50000, 100000, 100000, 50000, 100000], "q": [0, 1, 1, 1, 0, 1, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 1, 1, 1], "usd": [1200000, 300000, 150000, 0, 1200000, 300000, 150000, 0, 900000000, 1200000, 300000, 150000, 0, 1200000, 300000, 150000, 0, 1200000, 300000, 150000, 0, 300000, 150000, 0], "n": [1, 3, 2, 1, 1, 3, 2, 1, 1, 1, 3, 2, 1, 1, 3, 2, 1, 1, 3, 2, 1, 3, 2, 1], "dup": [0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1], "bad": [0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]}}'
+TRADE_GTT = '{"generator": "ryantey2003-trade-intel", "cfg": {"kind": "gtt", "title": "GTT贸易情报", "asof": "2025-06", "products": [{"k": "854143", "n": "组件", "c": "pv"}], "meta": {"rows": 12, "cnLast": {"854143": "2025-06"}, "bad": 0, "partialBy": {}, "gttSummarySha256": "3922345c47e9d74bc3604851eb5e331241e4bd9e02b5cc27a5cbc7743d042ed7", "partial": []}, "lead": "GTT（Global Trade Tracker）各国官方海关统计：多晶硅、硅片、电池片、组件、逆变器、锂电池、锂盐，近 36 个月，分申报国、伙伴国。"}, "dict": {"hs": ["854143"], "ym": ["2025-01", "2025-02", "2025-03", "2025-04", "2025-05", "2025-06"], "ctry": ["中国\\tCN", "荷兰\\tNL"]}, "cols": {"f": [0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1], "r": [0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1], "p": [1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0], "h": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], "m": [0, 1, 2, 3, 4, 5, 0, 1, 2, 3, 4, 5], "v": [1500000, 1500000, 1500000, 1500000, 1500000, 1500000, 1600000, 1600000, 1600000, 1600000, 1600000, 1600000], "kg": [600000, 600000, 600000, 600000, 600000, 600000, 600000, 600000, 600000, 600000, 600000, 600000], "no": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], "bad": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]}}'
 
 
 def make_data(folder, page=False):
@@ -113,7 +113,7 @@ def make_data(folder, page=False):
     with open(os.path.join(folder, "data", "library_" + RT2003 + ".enc"), "w") as f:
         json.dump(box, f)
     if page:
-        for name, body in (("storage-teardown", PAGE_HTML), ("pv2027", PAGE_HTML.replace("拆解台测试页", "光伏2027测试页")), ("trade-tendata", TRADE_HTML),
+        for name, body in (("storage-teardown", PAGE_HTML), ("pv2027", PAGE_HTML.replace("拆解台测试页", "光伏2027测试页")), ("trade-tendata", TRADE_TD), ("trade-gtt", TRADE_GTT),
                            ("chain-knowledge", json.dumps(KNOW, ensure_ascii=False)), ("fin-pv", json.dumps(FIN, ensure_ascii=False)),
                            ("chain-data", json.dumps(CD, ensure_ascii=False))):
             piv = os.urandom(12)
@@ -675,47 +675,48 @@ class SiteTest(unittest.TestCase):
             p.close()
 
     def test_trade_data(self):
-        # 贸易数据 sits right above 财报分析: sources open into segments; a segment page shows only that segment's part of each pack
+        # 贸易数据 sits right above 财报分析; 腾道 / GTT open into the trade platform drawn by the site itself (no embedded page)
         p = self.page(); p.goto(self.srv.url)
         self.unlock(p)
         nav = p.inner_text("#nav")
         self.assertTrue(nav.find("储能产业链") < nav.find("贸易数据") < nav.find("财报分析"), nav)
         kids = [t.strip() for t in p.locator('#nav [data-fold="trade"] .kids a').all_inner_texts()]
-        self.assertEqual(kids, ["腾道", "贸易情报平台", "组件", "锂盐", "GTT", "贸易情报平台", "多晶硅", "组件", "SMM 海关数据", "组件"])
+        self.assertEqual(kids, ["腾道", "电池片", "组件", "锂盐", "GTT", "多晶硅", "硅片", "电池片", "组件", "逆变器", "锂盐", "锂电池", "SMM 海关数据", "组件"])
         p.goto(self.srv.url + "#/x"); p.wait_for_timeout(400)
         self.assertEqual(p.locator(".rz2003-segs .seg").count(), 3)
-        p.goto(self.srv.url + "#/x/tendata/lithium"); p.wait_for_timeout(400)
-        view = p.inner_text("#view")
-        self.assertIn("碳酸锂", view)
-        self.assertIn("31.0 / 31.1", view)
-        self.assertNotIn("光伏组件", view)  # rows of other segments stay out
-        p.goto(self.srv.url + "#/x/gtt/module"); p.wait_for_timeout(400)
-        view = p.inner_text("#view")
-        self.assertIn("沙特阿拉伯", view)
-        self.assertNotIn("土耳其", view)
-        self.assertEqual([t.strip() for t in p.locator(".rz2003-subnav a").all_inner_texts()][:2], ["腾道 · 组件", "SMM 海关数据 · 组件"])
-        self.assertEqual(p.evaluate("getComputedStyle(document.querySelector('#view .rz2003-tw td:nth-child(3)')).textAlign"), "right")  # numbers on the right
-        self.assertEqual(p.inner_text("#crumb").replace("\n", ""), "首页/贸易数据/GTT/组件")
+        bars = p.evaluate("[...document.querySelectorAll('.rz2003-segs .seg')].map(a => getComputedStyle(a).borderLeftColor)")
+        self.assertEqual(len(set(bars)), 3)  # each source its own colour
+        # the platform on the source page: filters, KPIs from the latest complete month, every tab draws
+        p.goto(self.srv.url + "#/x/tendata"); p.wait_for_selector("#ti-kpis .kpi", timeout=20000)
+        self.assertEqual(p.inner_text("#crumb").replace("\n", ""), "首页/贸易数据/腾道")
+        self.assertEqual(p.locator("iframe").count(), 0)
+        self.assertIn("2025-05", p.inner_text("#ti-kpis"))  # 2025-06 still misses its big source
+        self.assertIn("165.0", p.inner_text("#ti-kpis"))     # 30 + 15 + 120 万美元; the duplicate and the 900 USD/kg row stay out
+        self.assertEqual(p.locator("#ti-chips .chip .pd").count(), 0)  # all products: no product chip
+        for tab in ["trend", "mix", "country", "price", "co", "who", "flow", "detail", "about"]:
+            p.click('#ti-nav .tab[data-t="' + tab + '"]'); p.wait_for_timeout(150)
+            self.assertGreater(len(p.inner_text("#ti-panel")), 20, tab)
+        p.click('#ti-nav .tab[data-t="co"]'); p.wait_for_timeout(150)
+        self.assertIn("JINKO SOLAR", p.inner_text("#ti-panel"))
+        p.click('#ti-nav .tab[data-t="trend"]'); p.wait_for_timeout(150)
         with p.expect_download(timeout=30000) as d:
-            p.click(".rz2003-head .rz2003-xlb")
+            p.click("#ti-panel .rz2003-xl >> nth=0")
+        self.assertTrue(d.value.suggested_filename.endswith("_ryantey2003.xlsx"), d.value.suggested_filename)
         book = read_xlsx(d.value.path())
-        self.assertIn("要点", book)
+        self.assertEqual(book["月度"][0][:2], ["月份", "金额（美元）"])
+        self.assertIn("筛选条件", book)
+        # a product page: the product filter is set, its chip carries the product colour, the panel takes it too
+        p.goto(self.srv.url + "#/x/gtt/module"); p.wait_for_selector("#ti-kpis .kpi", timeout=20000)
+        self.assertEqual(p.inner_text("#crumb").replace("\n", ""), "首页/贸易数据/GTT/组件")
+        self.assertEqual(p.get_attribute('#nav a[href="#/x/gtt/module"]', "aria-current"), "page")
+        self.assertEqual(p.locator("#ti-chips .chip .pd").count(), 1)
+        self.assertEqual(p.evaluate("getComputedStyle(document.getElementById('ti-panel')).getPropertyValue('--pc').trim()"), "light-dark(#257de0,#338ced)")  # 组件 = the first palette colour
+        p.click('#ti-nav .tab[data-t="matrix"]'); p.wait_for_timeout(150)
+        self.assertIn("荷兰", p.inner_text("#ti-panel"))
+        p.goto(self.srv.url + "#/x/tendata/lithium"); p.wait_for_timeout(600)
+        self.assertIn("还没有锂盐", p.inner_text("#view"))   # no lithium rows in this source yet
         p.goto(self.srv.url + "#/x/smm/module"); p.wait_for_timeout(400)
         self.assertGreaterEqual(p.locator("#view .rz2003-sc").count(), 2)  # the SMM export series as charts
-        # the trade intelligence pages: a card on the source page, the directory link, the crumb, and the site theme passed in
-        p.goto(self.srv.url + "#/x/tendata"); p.wait_for_timeout(400)
-        self.assertEqual(p.locator('#view a.rz2003-pagecard[href="#/p/trade-tendata"]').count(), 1)
-        p.evaluate("document.documentElement.dataset.theme = 'dark'")
-        p.click('#nav a[href="#/p/trade-tendata"]'); p.wait_for_selector("#pageFrame iframe", timeout=20000)
-        self.assertEqual(p.inner_text("#crumb").replace("\n", ""), "首页/贸易数据/腾道/腾道贸易情报")
-        doc = p.get_attribute("#pageFrame iframe", "srcdoc")
-        self.assertIn('data-theme="dark"', doc)
-        self.assertIn("腾道贸易情报测试页", doc)
-        self.assertEqual(p.get_attribute('#nav a[href="#/p/trade-tendata"]', "aria-current"), "page")
-        # the sandboxed page hands its Excel file to the site, which saves it under the page's file name
-        with p.expect_download(timeout=20000) as d:
-            p.frame_locator("#pageFrame iframe").locator("#xl").click()
-        self.assertEqual(d.value.suggested_filename, "腾道 · 测试_20261216_ryantey2003.xlsx")
         self.assertEqual(p.errors, [])
 
     def test_excel_export(self):
