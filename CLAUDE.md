@@ -69,6 +69,8 @@
 
 - 三个库（2026-12-16，Ryan：「我想分为好几个线上网址的」「独立三个网址」）：知识库（本站）、贸易库 https://ryanzy21.github.io/ryanzzy-trade/ 、成本库 https://ryanzy21.github.io/ryanzzy-cost/ 。侧栏标志下面一排「知识库 / 贸易库 / 成本库」（`#libs`，`.rz2003-libs`），同一标签页打开。解锁后钥匙一律存进 sessionStorage `rz2003-session-key`（本标签页有效，格式同 `rz2003-research-key`），勾「记住」再存 localStorage；打开时先试 sessionStorage 再试 localStorage，`kid` 不符、访客槽位没了或过期就删掉；「锁定」两个都清。三个网站在同一个 ryanzy21.github.io 下，所以从一个库点到另一个库不用重输密码，刷新本页也不用（测试 `test_library_switcher_and_session_key`）。
 
+- 其他库链接和涨跌颜色（2026-12-16，Ryan：「三个之间是可以任意联动的」「涨价，跌价的内容，可以用点颜色标注一下，特别是那个联动的，以及底表模型」）：环节页、贸易数据环节页、国家页、公司财报、财报环节、成本拆解页的标题下面一行「其他库」（`libLinks`，`.rz2003-libbar`），链到贸易库同一产品 `#/p/<产品>` / 国家 `#/c/<ISO3>` / 公司 `#/co/<A股代码>` 和成本库同一环节 `#/p/<产品>`（`NODE_PROD` 环节 → 产品，`COST_SEGS` 成本库有数据的环节）。组件成本拆解：涨的格子浅红底 + 左边红条，跌的浅绿 + 绿条；三环节卡片的利润变化、价格联动测算的「变化」列用 ▲ 红 ▼ 绿（`ctDelta`），测算里改过的价格框按高于 / 低于当天染红 / 绿，变动的行整行染色（测试 `test_links_to_trade_and_cost_libraries`、`test_cost_tree`）。
+
 ## 常见改动
 
 - **产业链环节**：在 `index.html` 里找 `const CHAINS`。每个环节是 `{k, n, up, down, re}`：`k` 是英文短名（出现在网址 `#/n/ess:aidc` 里），`n` 是显示名，`up` / `down` 是首页流程图里左边的来源和右边的去向（保持一行，6 个字左右），`re` 是匹配标题、英文名、主题、标签和摘要的正则。条目先按 `sectors` 判断属于哪条链，同一条可以同时落在几个环节里。储能链现在的顺序：锂资源与锂盐 → 电池材料 → 电芯 → 系统集成 → AIDC → 电力 → 招标与项目 → 装机与需求 → 政策与市场。

@@ -298,6 +298,20 @@ class SiteTest(unittest.TestCase):
         self.assertIsNone(p.evaluate("sessionStorage.getItem('rz2003-session-key')"))
         ctx.close()
 
+    def test_links_to_trade_and_cost_libraries(self):
+        """ryantey2003 · node, trade, country, company and cost-tree pages link to the same thing in the other libraries."""
+        p = self.page(); p.goto(self.srv.url); self.unlock(p)
+        def links(route):
+            p.goto(self.srv.url + route); p.wait_for_timeout(400)
+            return [a.get_attribute("href") for a in p.locator("[data-ryantey2003=lib-links] a").all()]
+        self.assertEqual(links("#/n/pv:module"), ["https://ryanzy21.github.io/ryanzzy-trade/#/p/module", "https://ryanzy21.github.io/ryanzzy-cost/#/p/module"])
+        self.assertEqual(links("#/n/pv:bos"), ["https://ryanzy21.github.io/ryanzzy-trade/#/p/inverter"])  # no cost data for inverters
+        self.assertIn("https://ryanzy21.github.io/ryanzzy-trade/#/p/module", links("#/x/gtt/module"))
+        self.assertEqual(links("#/g/IND"), ["https://ryanzy21.github.io/ryanzzy-trade/#/c/IND"])
+        self.assertEqual(links("#/f/c/999001"), ["https://ryanzy21.github.io/ryanzzy-trade/#/co/999001"])
+        self.assertEqual(links("#/"), [])
+        self.assertEqual(p.errors, [])
+
     def test_search(self):
         p = self.page(); p.goto(self.srv.url)
         self.unlock(p)
@@ -766,11 +780,15 @@ class SiteTest(unittest.TestCase):
         # the calculator: a higher poly price moves wafer cost; with pass-through it reaches the module
         p.fill('[data-ctwhat="SMM-PV-PS-004"]', "50"); p.press('[data-ctwhat="SMM-PV-PS-004"]', "Tab"); p.wait_for_timeout(300)
         calc = p.inner_text('[data-ryantey2003="cost-calc"]')
-        self.assertIn("+0.0160", calc)
+        self.assertIn("▲ 0.0160", calc)
+        # rises are red, falls green (Ryan: 涨价、跌价用颜色标注): the typed price, the moved rows and their change
+        self.assertIn("up", p.get_attribute('[data-ctwhat="SMM-PV-PS-004"]', "class"))
+        self.assertGreater(p.locator('[data-ryantey2003="cost-calc"] tr.chg.up').count(), 0)
+        self.assertGreater(p.locator('[data-ryantey2003="cost-calc"] .rz2003-chg.up').count(), 0)
         p.check("[data-ctpass]"); p.wait_for_timeout(300)
         rows = p.locator('[data-ryantey2003="cost-calc"] .ct-calc .rz2003-tw >> nth=1').locator("tr").all_inner_texts()
         module = next(r for r in rows if r.startswith("组件成本"))
-        self.assertIn("+0.0160", module)
+        self.assertIn("▲ 0.0160", module)
         p.click("[data-ctreset]"); p.wait_for_timeout(200)
         p.select_option("#ctDate", "2026-12-16"); p.wait_for_timeout(300)
         self.assertIn("0.2860", p.inner_text('.ct-tree ul.root > li > .ct-n'))
