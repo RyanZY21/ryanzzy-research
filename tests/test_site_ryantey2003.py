@@ -94,6 +94,9 @@ PAGE_HTML = "<!DOCTYPE html><title>t</title><p id=m>拆解台测试页</p><scrip
 TRADE_TD = '{"generator": "ryantey2003-trade-intel", "cfg": {"kind": "tendata", "title": "腾道贸易情报", "asof": "2025-06", "products": [{"k": "854143", "n": "组件", "c": "pv"}], "meta": {"rows": 24, "records": 42, "usd": 908700000, "last": {"imports:854143": "2025-06"}, "dup": 6, "bad": 1, "partialBy": {"0:854143": ["2025-06"]}, "srcZh": {"european_union": "欧盟统计", "maritime_silk_bol": "海上丝路提单", "india": "印度海关"}, "partial": []}, "lead": "腾道企业级报关 / 提单数据：光伏组件、电池片、碳酸锂、氢氧化锂、硫酸锂，2025-01 起按月，分国别、分进出口商。"}, "dict": {"hs": ["854143"], "ym": ["2025-01", "2025-02", "2025-03", "2025-04", "2025-05", "2025-06"], "src": ["european_union", "india", "maritime_silk_bol"], "ctry": ["德国", "中国", "印度", "肯尼亚"], "co": ["", "ACME POWER LTD", "JINKO SOLAR CO LTD", "Acme Power Ltd.", "LONGI SOLAR", "SUGAR CO", "ODD EXPORTER"], "unit": ["NO_SU", "PCS"]}, "cols": {"d": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], "h": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], "m": [0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5], "s": [0, 1, 1, 2, 0, 1, 1, 2, 1, 0, 1, 1, 2, 0, 1, 1, 2, 0, 1, 1, 2, 1, 1, 2], "dst": [0, 2, 2, 2, 0, 2, 2, 2, 2, 0, 2, 2, 2, 0, 2, 2, 2, 0, 2, 2, 2, 2, 2, 2], "org": [1, 1, 1, 1, 1, 1, 1, 1, 3, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], "imp": [0, 1, 3, 1, 0, 1, 3, 1, 5, 0, 1, 3, 1, 0, 1, 3, 1, 0, 1, 3, 1, 1, 3, 1], "exp": [0, 2, 4, 2, 0, 2, 4, 2, 6, 0, 2, 4, 2, 0, 2, 4, 2, 0, 2, 4, 2, 2, 4, 2], "u": [0, 1, 1, 1, 0, 1, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 1, 1, 1], "kg": [400000, 100000, 50000, 100000, 400000, 100000, 50000, 100000, 1000, 400000, 100000, 50000, 100000, 400000, 100000, 50000, 100000, 400000, 100000, 50000, 100000, 100000, 50000, 100000], "q": [0, 1, 1, 1, 0, 1, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 1, 1, 1], "usd": [1200000, 300000, 150000, 0, 1200000, 300000, 150000, 0, 900000000, 1200000, 300000, 150000, 0, 1200000, 300000, 150000, 0, 1200000, 300000, 150000, 0, 300000, 150000, 0], "n": [1, 3, 2, 1, 1, 3, 2, 1, 1, 1, 3, 2, 1, 1, 3, 2, 1, 1, 3, 2, 1, 3, 2, 1], "dup": [0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1], "bad": [0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]}}'
 TRADE_GTT = '{"generator": "ryantey2003-trade-intel", "cfg": {"kind": "gtt", "title": "GTT贸易情报", "asof": "2025-06", "products": [{"k": "854143", "n": "组件", "c": "pv"}], "meta": {"rows": 12, "cnLast": {"854143": "2025-06"}, "bad": 0, "partialBy": {}, "gttSummarySha256": "3922345c47e9d74bc3604851eb5e331241e4bd9e02b5cc27a5cbc7743d042ed7", "partial": []}, "lead": "GTT（Global Trade Tracker）各国官方海关统计：多晶硅、硅片、电池片、组件、逆变器、锂电池、锂盐，近 36 个月，分申报国、伙伴国。"}, "dict": {"hs": ["854143"], "ym": ["2025-01", "2025-02", "2025-03", "2025-04", "2025-05", "2025-06"], "ctry": ["中国\\tCN", "荷兰\\tNL"]}, "cols": {"f": [0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1], "r": [0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1], "p": [1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0], "h": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], "m": [0, 1, 2, 3, 4, 5, 0, 1, 2, 3, 4, 5], "v": [1500000, 1500000, 1500000, 1500000, 1500000, 1500000, 1600000, 1600000, 1600000, 1600000, 1600000, 1600000], "kg": [600000, 600000, 600000, 600000, 600000, 600000, 600000, 600000, 600000, 600000, 600000, 600000], "no": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], "bad": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]}}'
 
+# ryantey2003 · the cost model block, as tools/cost_model_ryantey2003.py builds it from its test workbook (TOPCon 210R, three days)
+CD["cost"] = json.loads('{"unit":"元/W","source":"m.xlsx","models":[{"k":"210r","n":"TOPCon 210R","d":["2026-12-15","2026-12-16","2026-12-17"],"hist":"2026-12-16","cols":{"C":{"n":"硅料价格","v":[35.0,36.0,40.0],"f":"P(\\"SMM-PV-PS-004\\")"},"D":{"n":"硅料单耗","v":[0.02,0.02,0.02]},"E":{"n":"硅料成本","v":[0.056,0.0576,0.064],"f":"C*D*CB"},"P":{"n":"拉棒环节人工成本","v":[0.006,0.006,0.006]},"S":{"n":"拉棒环节","v":[0.062,0.0636,0.07],"f":"E+P"},"AJ":{"n":"硅片利润","v":[0.022,0.0254,0.019],"f":"AK-AL"},"AK":{"n":"硅片价格","v":[0.09,0.095,0.095],"f":"P(\\"SMM-PV-WF-003\\")/10.0"},"AL":{"n":"硅片总成本","v":[0.068,0.0696,0.076],"f":"S+P"},"AZ":{"n":"电池片利润","v":[0.174,0.179,0.199],"f":"BA-BB"},"BA":{"n":"电池片价格","v":[0.27,0.28,0.3],"f":"P(\\"SMM-PV-CL-003\\")"},"BB":{"n":"电池片总成本","v":[0.096,0.101,0.101],"f":"AK+P"},"BX":{"n":"组件总成本","v":[0.276,0.286,0.306],"f":"BA+P"},"BY":{"n":"组件利润","v":[0.434,0.434,0.444],"f":"BZ-BX"},"BZ":{"n":"组件价格","v":[0.71,0.72,0.75],"f":"P(\\"SMM-PV-ZJ-003\\")"},"CB":{"n":"硅料系数","v":[0.08,0.08,0.08],"f":"0.08"}},"kids":{"S":["E","P"],"AL":["S","P"],"BB":["AK","P"],"BX":["BA","P"]},"drv":{"BA":[],"AK":[],"E":["C","D","CB"]},"link":{"AK":"AL","BA":"BB"},"root":"BX","seq":["C","AK","BA","BZ","CB","E","BB","BX","S","AZ","BY","AL","AJ"],"px":{"SMM-PV-CL-003":[0.27,0.28,0.3],"SMM-PV-PS-004":[35.0,36.0,40.0],"SMM-PV-WF-003":[0.9,0.95,0.95],"SMM-PV-ZJ-003":[0.71,0.72,0.75]},"stages":[{"k":"wafer","n":"硅片","cost":"AL","price":"AK","profit":"AJ"},{"k":"cell","n":"电池片","cost":"BB","price":"BA","profit":"AZ"},{"k":"module","n":"组件","cost":"BX","price":"BZ","profit":"BY"}],"codes":{"SMM-PV-CL-003":{"n":"TOPCon 电池片 210R","u":"元/瓦"},"SMM-PV-PS-004":{"n":"N型多晶硅价格指数","u":"元/千克"},"SMM-PV-WF-003":{"n":"N型硅片 210R","u":"元/瓦"},"SMM-PV-ZJ-003":{"n":"TOPCon 210R 组件","u":"元/瓦"}}}]}')
+
 
 def make_data(folder, page=False):
     """Write data/ in the same format as tools/build_site_ryantey2003.py, with PASSWORD (and a whole page when page=True)."""
@@ -717,6 +720,48 @@ class SiteTest(unittest.TestCase):
         self.assertIn("还没有锂盐", p.inner_text("#view"))   # no lithium rows in this source yet
         p.goto(self.srv.url + "#/x/smm/module"); p.wait_for_timeout(400)
         self.assertGreaterEqual(p.locator("#view .rz2003-sc").count(), 2)  # the SMM export series as charts
+        self.assertEqual(p.errors, [])
+
+    def test_cost_tree(self):
+        # 组件成本拆解: stage strip, the tree like SMM's 成本计价模型, formula detail, the calculator, Excel, cards on the stage pages
+        p = self.page(); p.goto(self.srv.url)
+        self.unlock(p)
+        self.assertEqual(p.locator('#nav [data-fold="pv"] .kids a >> nth=1').inner_text().strip(), "组件成本拆解")  # after the whole-chain page
+        p.goto(self.srv.url + "#/k"); p.wait_for_timeout(400)
+        self.assertEqual(p.inner_text("#crumb").replace("\n", ""), "首页/光伏产业链/组件成本拆解/TOPCon 210R")
+        self.assertEqual(p.locator(".ct-st").count(), 3)
+        root = p.inner_text('.ct-tree ul.root > li > .ct-n')
+        self.assertIn("组件总成本", root); self.assertIn("0.3060", root); self.assertIn("6.99%", root)  # vs the day before: 0.306 / 0.286
+        self.assertEqual(p.locator(".ct-tree ul.root > li > ul > li > .ct-n").count(), 2)  # 电池片 (purchase price) + 人工
+        p.click('[data-ct="BA"]'); p.wait_for_timeout(150)
+        p.click('[data-ct="AK"]'); p.wait_for_timeout(150)
+        p.click('[data-ct="S"]'); p.wait_for_timeout(150)
+        p.click('[data-ct="E"]'); p.wait_for_timeout(150)
+        self.assertIn("0.0640", p.inner_text('[data-ct="E"]'))
+        det = p.inner_text('[data-ryantey2003="cost-detail"]')
+        self.assertIn("硅料价格 × 硅料单耗 × 硅料系数", det)
+        self.assertIn("驱动价格 · N型多晶硅价格指数", det)
+        # the calculator: a higher poly price moves wafer cost; with pass-through it reaches the module
+        p.fill('[data-ctwhat="SMM-PV-PS-004"]', "50"); p.press('[data-ctwhat="SMM-PV-PS-004"]', "Tab"); p.wait_for_timeout(300)
+        calc = p.inner_text('[data-ryantey2003="cost-calc"]')
+        self.assertIn("+0.0160", calc)
+        p.check("[data-ctpass]"); p.wait_for_timeout(300)
+        rows = p.locator('[data-ryantey2003="cost-calc"] .ct-calc .rz2003-tw >> nth=1').locator("tr").all_inner_texts()
+        module = next(r for r in rows if r.startswith("组件成本"))
+        self.assertIn("+0.0160", module)
+        p.click("[data-ctreset]"); p.wait_for_timeout(200)
+        p.select_option("#ctDate", "2026-12-16"); p.wait_for_timeout(300)
+        self.assertIn("0.2860", p.inner_text('.ct-tree ul.root > li > .ct-n'))
+        with p.expect_download(timeout=30000) as d:
+            p.click(".rz2003-head .rz2003-xlb")
+        book = read_xlsx(d.value.path())
+        self.assertEqual(book["成本树"][1][1], "组件总成本")
+        self.assertAlmostEqual(book["成本树"][1][2], 0.286)
+        self.assertIn("公式", book)
+        p.goto(self.srv.url + "#/k/210r/wafer"); p.wait_for_timeout(300)
+        self.assertIn("硅片总成本", p.inner_text('.ct-tree ul.root > li > .ct-n'))
+        p.goto(self.srv.url + "#/n/pv:module"); p.wait_for_timeout(400)
+        self.assertEqual(p.get_attribute('[data-ryantey2003="cost-card"]', "href"), "#/k/210r/module")
         self.assertEqual(p.errors, [])
 
     def test_excel_export(self):
