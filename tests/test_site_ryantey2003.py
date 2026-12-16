@@ -788,30 +788,34 @@ class SiteTest(unittest.TestCase):
         self.assertEqual(p.errors, [])
 
     def test_cost_tree(self):
-        # 组件成本拆解: one cascade read top to bottom (组件 → 电池片 → 硅片), repainted in place by the date slider and the price sliders
+        # 组件成本拆解: a tree read top to bottom (组件 → its items → 电池片's → 硅片's), repainted in place by the date controls and price sliders
         p = self.page(); p.goto(self.srv.url)
         self.unlock(p)
+        txt = lambda sel: " ".join(p.inner_text(sel).split())  # a node's lines as one string
         self.assertEqual(p.locator('#nav [data-fold="pv"] .kids a >> nth=1').inner_text().strip(), "组件成本拆解")  # after the whole-chain page
-        p.goto(self.srv.url + "#/k"); p.wait_for_timeout(500)
+        p.goto(self.srv.url + "#/k"); p.wait_for_timeout(600)
         self.assertEqual(p.inner_text("#crumb").replace("\n", ""), "首页/光伏产业链/组件成本拆解/TOPCon 210R")
-        rows = p.locator("#ctRows > .ct-row")
-        self.assertEqual([r.split()[0] for r in rows.locator(".ct-rh .t").all_inner_texts()], ["组件", "电池片", "硅片"])  # top to bottom
-        head = p.inner_text("#ct-h-BX")
-        self.assertIn("0.3060", head); self.assertIn("6.99%", head)  # vs the day before: 0.306 / 0.286
-        self.assertIn("市场价 0.7500", head)
-        seg = p.locator("#ct-b-BX .ct-s")
-        self.assertEqual(seg.count(), 2)  # 电池片 (bought at its price) + 人工
-        self.assertEqual(seg.first.inner_text().split(), ["电池片", "98.0%"])
-        self.assertIn("up", seg.first.get_attribute("class"))  # 0.28 → 0.30: tinted red
-        self.assertIn("polygon(", p.get_attribute("#ct-l-BX", "style"))  # the 电池片 slice opens into the row below
-        widths = p.evaluate("[...document.querySelectorAll('#ct-b-BX .ct-s')].map(e => e.getBoundingClientRect().width)")
-        self.assertGreater(widths[0], widths[1] * 20)
-        self.assertIn("gain", p.get_attribute("#ct-pf-BX", "class"))  # price above cost: the dashed profit block
+        self.assertEqual(p.locator("#ctTree .ct-lv").count(), 4)  # the trunk is open: 组件, its items, 电池片's, 硅片's
+        root = txt("#ct-n-0-BX")
+        self.assertIn("组件", root); self.assertIn("0.3060", root); self.assertIn("6.99%", root)  # vs the day before: 0.306 / 0.286
+        self.assertIn("市场价 0.7500", root)
+        self.assertEqual(p.locator('#ctTree .ct-lv[data-of="BX"] .ct-nd').count(), 2)  # 电池片 (bought at its price) + 人工
+        cell = txt("#ct-n-1-BA")
+        self.assertIn("电池片", cell); self.assertIn("98%", cell); self.assertIn("市场价 0.3000", cell); self.assertIn("成本 0.1010", cell)
+        self.assertIn("up", p.get_attribute("#ct-n-1-BA", "class"))  # 0.28 → 0.30: tinted red
+        tops = p.evaluate("['ct-n-0-BX','ct-n-1-BA','ct-n-2-AK','ct-n-3-S'].map(i => document.getElementById(i).getBoundingClientRect().top)")
+        self.assertEqual(tops, sorted(tops)); self.assertGreater(tops[1] - tops[0], 60)  # top to bottom
+        # every item hangs from its parent by a branch; the bigger share gets the thicker one
+        self.assertEqual(p.locator("#ctLinks path").count(), 6)
+        w = p.evaluate("['ct-p-1-BA','ct-p-1-P'].map(i => parseFloat(document.getElementById(i).style.strokeWidth))")
+        self.assertGreater(w[0], w[1] * 2)
+        self.assertIn("up", p.get_attribute("#ct-p-1-BA", "class") or "")
         # a sub-stage opens one more row; an item shows its formula and the SMM price behind it
-        p.click('#ct-b-AL .ct-s[data-ct="S"]'); p.wait_for_timeout(400)
-        self.assertEqual(p.locator("#ct-b-S .ct-s").count(), 2)
-        self.assertEqual(p.get_attribute('#ct-b-AL .ct-s[data-ct="S"]', "aria-expanded"), "true")
-        p.click('#ct-b-S .ct-s[data-ct="E"]'); p.wait_for_timeout(400)
+        p.click("#ct-n-3-S"); p.wait_for_timeout(1000)
+        self.assertEqual(p.locator('#ctTree .ct-lv[data-of="S"] .ct-nd').count(), 2)
+        self.assertEqual(p.get_attribute("#ct-n-3-S", "aria-expanded"), "true")
+        self.assertEqual(p.locator("#ctLinks path").count(), 8)
+        p.click("#ct-n-4-E"); p.wait_for_timeout(400)
         det = p.inner_text('[data-ryantey2003="cost-detail"]')
         self.assertIn("硅料价格 × 硅料单耗 × 硅料系数", det)
         self.assertIn("= 40.000 × 0.0200 × 0.0800 = 0.0640", det)
@@ -819,26 +823,45 @@ class SiteTest(unittest.TestCase):
         # 联动测算: poly +25% (40 → 50) lifts 硅片 cost by 0.016; passed through, it reaches 组件
         self.assertEqual(p.locator("[data-ctwhat]").count(), 4)
         p.fill('[data-ctwhat="SMM-PV-PS-004"]', "25"); p.wait_for_timeout(500)
-        self.assertIn("测算 ▲ 0.0160", p.inner_text("#ct-h-AL"))
-        # rises are red, falls green (Ryan: 涨价、跌价用颜色标注): the moved price, its slider and the stage's change
-        self.assertGreater(p.locator("#ct-h-AL .rz2003-chg.up").count(), 0)
+        self.assertIn("▲ 0.0160", txt("#ct-n-4-E"))
+        self.assertIn("成本 0.0920 ▲ 0.0160", txt("#ct-n-2-AK"))
+        self.assertNotIn("▲", txt("#ct-n-0-BX"))
+        self.assertIn("测算中", p.inner_text("#ctLeg"))
+        # rises are red, falls green (Ryan: 涨价、跌价用颜色标注): the moved price, its slider, the node and its branch
+        self.assertGreater(p.locator("#ct-n-4-E .rz2003-chg.up").count(), 0)
         self.assertEqual(p.get_attribute("#ct-so-SMM-PV-PS-004", "class"), "up")
         self.assertIn("up", p.get_attribute("#ct-sv-SMM-PV-PS-004", "class"))
-        self.assertNotIn("测算", p.inner_text("#ct-h-BX"))
+        self.assertIn("up", p.get_attribute("#ct-p-4-E", "class") or "")
         self.assertIn("40 → 50", p.inner_text('[data-ryantey2003="cost-sim"]'))
         p.check("[data-ctpass]"); p.wait_for_timeout(500)
-        self.assertIn("测算 ▲ 0.0160", p.inner_text("#ct-h-BX"))
-        self.assertIn("0.3220", p.inner_text("#ct-h-BX"))
+        root = txt("#ct-n-0-BX")
+        self.assertIn("▲ 0.0160", root); self.assertIn("0.3220", root)
         p.click("[data-ctreset]"); p.wait_for_timeout(400)
-        self.assertNotIn("测算", p.inner_text("#ct-h-AL"))
+        self.assertNotIn("▲ 0.0160", txt("#ct-n-2-AK"))
         self.assertEqual(p.input_value('[data-ctwhat="SMM-PV-PS-004"]'), "0")
-        # the date slider repaints the same bars; 回放 runs to the newest day and stops
+        # dates: the slider, a picked day (a day without data lands on the last one before it), 最新, and 回放
         p.fill("#ctScrub", "1"); p.wait_for_timeout(400)
-        self.assertIn("0.2860", p.inner_text("#ct-h-BX"))
-        self.assertIn("2026-12-16", p.inner_text("#ctDateLab"))
+        self.assertIn("0.2860", txt("#ct-n-0-BX"))
+        self.assertEqual(p.input_value("#ctDay"), "2026-12-16")
+        p.fill("#ctDay", "2026-12-15"); p.wait_for_timeout(400)
+        self.assertIn("0.2760", txt("#ct-n-0-BX"))
+        self.assertEqual(p.input_value("#ctScrub"), "0")
+        p.fill("#ctDay", "2026-12-20"); p.wait_for_timeout(400)  # a Sunday after the data ends
+        self.assertEqual(p.input_value("#ctDay"), "2026-12-17")
+        p.fill("#ctScrub", "0"); p.click("[data-ctlast]"); p.wait_for_timeout(300)
+        self.assertEqual(p.input_value("#ctDay"), "2026-12-17")
         p.fill("#ctScrub", "0"); p.click("#ctPlay"); p.wait_for_timeout(900)
-        self.assertIn("2026-12-17", p.inner_text("#ctDateLab"))
+        self.assertEqual(p.input_value("#ctDay"), "2026-12-17")
         self.assertEqual(p.get_attribute("#ctPlay", "aria-pressed"), "false")
+        # a trunk node closes when clicked again while selected, and opens again
+        p.click("#ct-n-1-BA"); p.wait_for_timeout(300)
+        self.assertEqual(p.locator("#ctTree .ct-lv").count(), 5)
+        self.assertIn("电池片总成本", p.inner_text('[data-ryantey2003="cost-detail"] h2'))
+        self.assertIn("电池片市场价", p.inner_text('[data-ryantey2003="cost-detail"]'))
+        p.click("#ct-n-1-BA"); p.wait_for_timeout(300)
+        self.assertEqual(p.locator("#ctTree .ct-lv").count(), 2)
+        p.click("#ct-n-1-BA"); p.wait_for_timeout(1000)
+        self.assertEqual(p.locator("#ctTree .ct-lv").count(), 5)
         p.click("#ctTab summary"); p.wait_for_timeout(300)
         self.assertIn("硅料成本", p.inner_text("#ctTabBody"))
         with p.expect_download(timeout=30000) as d:
@@ -847,8 +870,8 @@ class SiteTest(unittest.TestCase):
         self.assertEqual(book["成本树"][1][1], "组件总成本")
         self.assertAlmostEqual(book["成本树"][1][2], 0.306)
         self.assertIn("公式", book)
-        p.goto(self.srv.url + "#/k/210r/wafer"); p.wait_for_timeout(400)
-        self.assertIn("on", p.get_attribute('#ctRows > .ct-row[data-row="AL"]', "class"))
+        p.goto(self.srv.url + "#/k/210r/wafer"); p.wait_for_timeout(500)
+        self.assertIn("on", p.get_attribute("#ct-n-2-AK", "class"))
         self.assertIn("硅片总成本", p.inner_text('[data-ryantey2003="cost-detail"] h2'))
         p.goto(self.srv.url + "#/n/pv:module"); p.wait_for_timeout(400)
         self.assertEqual(p.get_attribute('[data-ryantey2003="cost-card"]', "href"), "#/k/210r/module")

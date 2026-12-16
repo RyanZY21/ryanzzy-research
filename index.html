@@ -144,49 +144,58 @@ a{color:var(--blue)}
 .rz2003-ti-tip b{font-weight:650}
 .rz2003-ti-tip .r{display:flex;justify-content:space-between;gap:.9rem}
 @media (max-width:720px){.rz2003-ti .fg input{width:9rem}.rz2003-ti .kpi{padding-left:0;border-left:0}}
-/* ryantey2003 · 成本拆解: one cascade read top to bottom (组件 → 电池片 → 硅片), slices sized by share and tinted by change,
-   the time slider and the price sliders beside it; everything is repainted in place so widths and tints slide */
-:root{--ct-n:light-dark(#E3E8F0,#22334F);--ct-link:light-dark(#D5E2F5,#1C3157)}
+/* ryantey2003 · 成本拆解: a tree read top to bottom (组件 → its items; 电池片 → its items; 硅片 → 硅料 …), branches drawn as
+   curves whose width is the share of the parent's cost, nodes and branches tinted by change; the date slider, the date picker
+   and the price sliders repaint in place */
+:root{--ct-ln:light-dark(#B9C4D4,#3B5078)}
 .ct-ctl{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem 1.1rem;margin:1rem 0 1.3rem;font-size:.9rem;color:var(--ink-2)}
 .ct-seg{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:4px;overflow:hidden}
 .ct-seg .lab{padding:0 .6rem;font-size:.8rem;color:var(--ink-3)}
 .ct-seg a,.ct-seg button{padding:.32rem .75rem;font:inherit;font-size:.86rem;color:var(--ink-2);background:var(--surface);border:0;border-left:1px solid var(--line);text-decoration:none;cursor:pointer}
 .ct-seg > a:first-child{border-left:0}
 .ct-seg [aria-current="true"],.ct-seg [aria-pressed="true"]{background:var(--blue-soft);color:var(--blue);font-weight:600}
-.ct-time{flex:1 1 22rem;display:flex;align-items:center;gap:.4rem;min-width:0}
-.ct-time input[type=range]{flex:1 1 8rem;min-width:6rem;accent-color:var(--blue)}
+.ct-time{flex:1 1 100%;display:flex;flex-wrap:wrap;align-items:center;gap:.4rem;min-width:0}
+.ct-time input[type=range]{flex:1 1 10rem;min-width:6rem;max-width:36rem;accent-color:var(--blue)}
 .ct-time output{font-size:.84rem;color:var(--ink-2);font-variant-numeric:tabular-nums;white-space:nowrap}
+.ct-time input[type=date]{flex:none;font:inherit;font-size:.86rem;padding:.26rem .5rem;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink);font-variant-numeric:tabular-nums;color-scheme:inherit}
 .ct-time .rz2003-chip{flex:none}
 .ct-main{margin-bottom:1.5rem}
-.ct-rh{display:flex;flex-wrap:wrap;align-items:baseline;gap:.15rem 1.1rem;margin:0 0 .4rem;font-size:.86rem;color:var(--ink-2);font-variant-numeric:tabular-nums}
-.ct-rh .t{font:700 1.02rem/1.2 var(--f-body);color:var(--ink);background:none;border:0;padding:0;min-width:3.4rem;text-align:left;cursor:pointer}
-.ct-rh span.t{cursor:default;min-width:0}
-.ct-row.on > .ct-rh .t{color:var(--blue)}
-.ct-rh b{color:var(--ink)}.ct-rh b.neg{color:var(--up)}
-.ct-rh em.sim,.ct-leg b.sim{font-style:normal;font-size:.78rem;font-weight:600;padding:.05rem .4rem;border-radius:3px;background:var(--warn-soft);color:var(--warn)}
-.ct-track{position:relative;height:3.5rem}
-.ct-row.sub .ct-track{height:2.9rem}
-.ct-bar{position:absolute;left:0;top:0;bottom:0;display:flex;gap:2px;min-width:0;transition:width .28s ease}
-.ct-s{flex:1 1 0;min-width:3px;container-type:inline-size;display:flex;flex-direction:column;justify-content:center;gap:.1rem;padding:0 .4rem;border:0;border-radius:3px;
-  background:var(--ct-n);color:var(--ink);font:inherit;text-align:left;cursor:pointer;overflow:hidden;transition:flex-grow .28s ease,background-color .28s ease}
-.ct-s.up{background:color-mix(in oklab,var(--up) var(--t,0%),var(--ct-n))}
-.ct-s.dn{background:color-mix(in oklab,var(--down) var(--t,0%),var(--ct-n))}
-.ct-s:hover{filter:brightness(.96)}
-.ct-s.on{box-shadow:inset 0 0 0 2px var(--blue)}
-.ct-s.lk{box-shadow:inset 0 -3px 0 var(--blue)}.ct-s.lk.on{box-shadow:inset 0 0 0 2px var(--blue),inset 0 -4px 0 var(--blue)}
-.ct-s.has::after{content:"";position:absolute}
-.ct-s .nm{font-size:.82rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.25}
-.ct-s .sh{font-size:.76rem;color:var(--ink-2);font-variant-numeric:tabular-nums;line-height:1.2;white-space:nowrap}
-.ct-s.has .nm::after{content:" ▾";font-weight:400;color:var(--ink-3)}
-.ct-s.has[aria-expanded="true"] .nm::after{content:" ▴"}
-@container (max-width:2.3rem){.ct-s .nm,.ct-s .sh{display:none}}
-.ct-mk{position:absolute;top:-5px;bottom:-5px;width:2px;margin-left:-1px;background:var(--ink);border-radius:1px;transition:left .28s ease;pointer-events:none}
-.ct-pf{position:absolute;top:0;bottom:0;box-sizing:border-box;display:flex;align-items:center;justify-content:center;overflow:hidden;font-style:normal;font-size:.76rem;color:var(--ink-3);white-space:nowrap;transition:left .28s ease,width .28s ease;pointer-events:none}
-.ct-pf.gain{border:1.5px dashed var(--ink-4);border-left:0;border-radius:0 3px 3px 0}
-.ct-pf.loss{top:auto;bottom:-6px;height:3px;background:var(--up);border-radius:2px}
-.ct-link{display:block;height:1.9rem;margin:5px 0 .25rem;background:var(--ct-link);transition:clip-path .28s ease}
-.ct-link.sub{height:1.1rem;margin-top:8px}
-.ct-row + .ct-subbox:empty + .ct-link{margin-top:9px}
+.ct-tree{position:relative;overflow-x:auto;padding:.2rem 0 .6rem}
+#ctLinks{position:absolute;left:0;top:0;z-index:0;pointer-events:none;overflow:visible}
+#ctLinks path{fill:none;stroke:var(--ct-ln);stroke-linecap:round;transition:stroke-width .28s ease,stroke .28s ease}
+#ctLinks path.up{stroke:color-mix(in oklab,var(--up) var(--tl,0%),var(--ct-ln))}
+#ctLinks path.dn{stroke:color-mix(in oklab,var(--down) var(--tl,0%),var(--ct-ln))}
+#ctLinks path.new{stroke-dasharray:1;stroke-dashoffset:1;animation:ctDraw .45s ease .05s forwards}
+.ct-lv{position:relative;z-index:1;display:flex;justify-content:center;align-items:stretch;gap:5px;min-width:54rem;margin-top:3.1rem}
+.ct-lv:first-of-type{margin-top:0}
+.ct-lv[data-cap]::before{content:attr(data-cap);position:absolute;left:0;top:-2.3rem;font-size:.78rem;color:var(--ink-3);white-space:nowrap}
+.ct-nd{position:relative;display:flex;flex-direction:column;justify-content:center;gap:.12rem;min-width:0;padding:.42rem .45rem .45rem;border:1px solid var(--line);border-radius:6px;
+  background:var(--surface);color:var(--ink);font:inherit;text-align:left;cursor:pointer;transition:background-color .28s ease,border-color .28s ease,box-shadow .15s ease}
+.ct-nd.leaf{flex:1 1 0;min-width:4rem;max-width:6.6rem}
+.ct-nd.stage{flex:0 0 10.8rem;border-color:var(--blue);border-width:1.5px}
+.ct-nd.root{flex:0 0 17rem;border-color:var(--blue);border-width:2px;padding:.55rem .8rem .6rem}
+.ct-nd.up{background:color-mix(in oklab,var(--up) var(--t,0%),var(--surface))}
+.ct-nd.dn{background:color-mix(in oklab,var(--down) var(--t,0%),var(--surface))}
+.ct-nd.leaf.up{border-color:color-mix(in oklab,var(--up) 45%,var(--line))}.ct-nd.leaf.dn{border-color:color-mix(in oklab,var(--down) 45%,var(--line))}
+.ct-nd:hover{box-shadow:0 0 0 2px color-mix(in srgb,var(--blue) 30%,transparent)}
+.ct-nd.on{box-shadow:0 0 0 2px var(--blue)}
+.ct-nd span{display:flex;align-items:baseline;gap:.3rem;min-width:0;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ct-nd .l1{justify-content:space-between;font-size:.8rem;color:var(--ink-2)}
+.ct-nd .l1 b{font-weight:600;color:var(--ink);overflow:hidden;text-overflow:ellipsis}
+.ct-nd .l1 .sh{flex:none;font-style:normal;font-size:.74rem;color:var(--ink-3)}
+.ct-nd .l2{font-size:.84rem;color:var(--ink-2)}
+.ct-nd .l2 b{font:700 .98rem/1.2 var(--f-num);color:var(--ink)}
+.ct-nd .l3{font-size:.76rem;color:var(--ink-2);flex-wrap:wrap;gap:.05rem .7rem}
+.ct-nd .l3 b{font-weight:600;color:var(--ink)}.ct-nd b.neg{color:var(--up)}
+.ct-nd .rz2003-chg{font-size:.76rem}
+.ct-nd.root .l1 b{font:700 1.05rem/1.2 var(--f-body)}.ct-nd.root .l2 b{font-size:1.15rem}.ct-nd.root .l2,.ct-nd.root .l3{font-size:.84rem}
+.ct-nd.stage .l1 b{font-size:.92rem;font-weight:700}
+.ct-nd.has::after{content:"▾";position:absolute;left:50%;bottom:-.72rem;transform:translateX(-50%);width:1.1rem;height:1.1rem;display:grid;place-items:center;border:1px solid var(--line);border-radius:50%;background:var(--surface);font-size:.7rem;line-height:1;color:var(--ink-2)}
+.ct-nd.has[aria-expanded="true"]::after{content:"▴";border-color:var(--blue);color:var(--blue)}
+.ct-nd.tight .sh{display:none}
+.ct-lv.new .ct-nd{animation:ctIn .34s ease both;animation-delay:calc(var(--i) * 24ms + 90ms)}
+@keyframes ctIn{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:none}}
+@keyframes ctDraw{to{stroke-dashoffset:0}}
 .ct-leg{margin:1.1rem 0 .5rem;font-size:.82rem;color:var(--ink-3)}
 .ct-tab summary{cursor:pointer;font-size:.86rem;color:var(--blue);margin-bottom:.5rem}
 .ct-tab tr.g td{background:var(--bg)}
@@ -211,7 +220,7 @@ a{color:var(--blue)}
 .ct-ch{position:relative}
 .ct-cur{position:absolute;top:7.8%;bottom:14.4%;width:1px;background:var(--ink-2);pointer-events:none;transition:left .2s linear}
 .ct-tip .f{margin-top:.25rem;padding-top:.25rem;border-top:1px solid color-mix(in srgb,currentColor 25%,transparent);font-size:11.5px;opacity:.9}
-@media (prefers-reduced-motion:reduce){.ct-bar,.ct-s,.ct-mk,.ct-pf,.ct-link,.ct-cur{transition:none}}
+@media (prefers-reduced-motion:reduce){.ct-nd,#ctLinks path,.ct-cur{transition:none}.ct-lv.new .ct-nd{animation:none}#ctLinks path.new{animation:none;stroke-dasharray:none}}
 </style>
 <style>
 /* lock screen */
@@ -1534,11 +1543,11 @@ function finCard(node){
 /* ---------- 成本拆解 ----------
    ryantey2003 · Ryan's PV module cost model (chain-data `cost`, built by tools/cost_model_ryantey2003.py): each day's cost per W of
    硅片 / 电池片 / 组件, item by item, = SMM price × consumption × coefficient. #/k/<model>/<stage>.
-   One picture, top to bottom: 组件's cost as one bar split by item; the 电池片 slice (bought at its market price) opens downward
-   into 电池片's own cost bar, whose 硅片 slice opens into 硅片's. Width = share of cost, tint = change (red up, green down), the
-   black line = that stage's market price (bar longer than the line: cost above price). The date slider and the price sliders
-   repaint the same elements, so the bars slide instead of jumping. */
-const CM = {cmp: "d", date: "", sel: "", sub: "", what: {}, pass: false, timer: 0, m: null, hash: "", charts: [], order: new Map(), sens: new Map()};
+   A tree read top to bottom: 组件 at the top, its cost items on the row below; 电池片 (bought at its market price) sits in the
+   middle of that row and carries its own cost items on the next row, then 硅片, then 硅料 — the trunk. A branch is thicker the
+   more of its parent's cost it carries; nodes and branches are tinted by change (red up, green down). The date slider, the date
+   picker and the price sliders repaint the same nodes, so numbers and tints change in place; opening a node draws its branches. */
+const CM = {cmp: "d", date: "", sel: "", sub: "", shut: new Set(), ls: {}, what: {}, pass: false, timer: 0, m: null, hash: "", charts: [], order: new Map(), sens: new Map()};
 const costOf = () => S.cd && S.cd.cost && arr(S.cd.cost.models).length ? S.cd.cost : null;
 const COST_STAGE_NODE = {wafer: "pv:wafer", cell: "pv:cell", module: "pv:module"};
 const COST_CMP = [["d", "前一日"], ["w", "一周前"], ["m", "一月前"], ["y", "年初"]];
@@ -1563,7 +1572,7 @@ function ctChg(v){   // two decimals: cost items move by fractions of a percent
 // a change in 元/W, red when it rises, green when it falls (ryantey2003)
 const ctDelta = v => v == null ? "—" : Math.abs(v) < 5e-5 ? '<span class="rz2003-chg">0</span>' : '<span class="rz2003-chg ' + (v > 0 ? "up" : "dn") + '">' + (v > 0 ? "▲ " : "▼ ") + ctFmt(Math.abs(v)) + "</span>";
 const ctPriceName = (m, code) => (m.codes[code] || {n: code}).n;
-const ctShort = n => n.replace(/^光伏/, "").replace(/成本$/, "").replace(/^(?:电池片|组件|拉棒|切片)环节(?=.)/, "").replace(/价格$/, "") || n;
+const ctShort = n => n.replace(/^光伏/, "").replace(/成本$/, "").replace(/^(?:电池片|组件|拉棒|切片)环节(?=.)/, "").replace(/价格$/, "").replace(/^([^+]+)\+.+$/, "$1等") || n;
 const ctTok = f => f.match(/P\("[^"]+"\)|[A-Z]{1,3}|\d+(?:\.\d+)?(?:[eE][-+]?\d+)?|[-+*/()]/g) || [];
 const ctIsP = t => t.startsWith('P("');   // a price, not column P
 // a formula in words and in numbers: 硅料价格 × 硅料单耗 × 硅料系数 = 35.62 × 0.02 × 0.0795
@@ -1622,41 +1631,69 @@ function ctCodes(m){
     CM.sens.set(m.k, Object.keys(m.px).map(c => [c, stage(c), isPrice(c), score(c)]).filter(x => x[3] > 0).sort((a, b) => a[1] - b[1] || a[2] - b[2] || b[3] - a[3]).map(x => x[0])); }
   return CM.sens.get(m.k);
 }
-function ctRowHtml(m, col, sub){
-  return '<div class="ct-row' + (sub ? " sub" : "") + '" data-row="' + col + '"><div class="ct-rh" id="ct-h-' + col + '"></div><div class="ct-track"><div class="ct-bar" id="ct-b-' + col + '">' +
-    ctItems(m, col).map(k => '<button type="button" class="ct-s' + (m.link[k] ? " lk" : "") + (m.kids[k] && !m.link[k] ? " has" : "") + '" data-ct="' + k + '" data-in="' + col + '"><span class="nm">' + esc(ctShort(m.cols[k].n)) + '</span><span class="sh"></span></button>').join("") +
-    "</div>" + (sub ? "" : '<i class="ct-pf" id="ct-pf-' + col + '"></i><i class="ct-mk" id="ct-mk-' + col + '"></i>') + "</div></div>";
+// siblings around the trunk: the purchased stage (or, without one, the biggest item) in the middle, the rest by size outward
+function ctArr(m, cost){ const a = ctItems(m, cost); if (a.length < 3) return a; const [c, ...rest] = a, left = [], right = []; rest.forEach((k, n) => { n % 2 ? left.unshift(k) : right.push(k); }); return [...left, c, ...right]; }
+// the rows of the tree, top to bottom: the root, its items, then the items of whichever node is open on each row
+function ctLevels(m){
+  const out = [{of: "", cost: "", items: [m.root], cap: ""}]; let node = m.root;
+  for (;;) { const cost = m.link[node] || node, kids = arr(m.kids[cost]); if (!kids.length) break;
+    const z = m.stages.find(x => x.cost === cost);
+    out.push({of: node, cost, items: ctArr(m, cost), cap: (z ? z.n + "成本" : m.cols[cost].n) + "的构成"});
+    const next = kids.find(k => m.link[k] && !CM.shut.has(k)) || kids.find(k => !m.link[k] && m.kids[k] && CM.sub === k);
+    if (!next) break; node = next; }
+  return out;
+}
+function ctTreeBuild(anim){
+  const m = CM.m, box = $("ctTree"); if (!m || !box) return;
+  const had = new Set([...box.querySelectorAll(".ct-lv")].map(e => e.dataset.of));
+  box.innerHTML = '<svg id="ctLinks" aria-hidden="true"></svg>' + ctLevels(m).map((L, n) => '<div class="ct-lv' + (anim && !had.has(L.of) ? " new" : "") + '" data-of="' + L.of + '" data-cost="' + L.cost + '"' + (L.cap ? ' data-cap="' + esc(L.cap) + '"' : "") + ">" +
+    L.items.map((k, x) => '<button type="button" class="ct-nd ' + (!n ? "root" : m.link[k] ? "stage" : "leaf") + (n && (m.link[k] || m.kids[k]) ? " has" : "") + '" id="ct-n-' + n + "-" + k + '" data-ct="' + k + '" style="--i:' + x + '"></button>').join("") + "</div>").join("");
+  ctPaint(); ctLinks();
+  if (box.scrollWidth > box.clientWidth + 4 && !box.dataset.centred) { box.scrollLeft = (box.scrollWidth - box.clientWidth) / 2; box.dataset.centred = "1"; }   // a phone starts on the trunk
+  if (anim) setTimeout(() => { document.querySelectorAll("#ctTree .new").forEach(e => e.classList.remove("new")); }, 800);
+}
+// the branches: one curve from the bottom of a node to the top of each of its items (geometry only; ctLinkStyle sets width and tint)
+function ctLinks(){
+  const box = $("ctTree"), svg = $("ctLinks"); if (!box || !svg) return;
+  // a name that would be cut gives up the share beside it (the branch's width and the tooltip still carry it)
+  box.querySelectorAll(".ct-nd.tight").forEach(e => e.classList.remove("tight"));
+  box.querySelectorAll(".ct-nd .l1 b").forEach(e => { if (e.scrollWidth > e.clientWidth + 1) e.closest(".ct-nd").classList.add("tight"); });
+  const b = box.getBoundingClientRect(), W = box.scrollWidth, H = box.scrollHeight, rows = [...box.querySelectorAll(".ct-lv")];
+  const at = e => { const r = e.getBoundingClientRect(); return {x: r.left - b.left + box.scrollLeft + r.width / 2, t: r.top - b.top + box.scrollTop, b: r.bottom - b.top + box.scrollTop}; };
+  svg.setAttribute("width", W); svg.setAttribute("height", H); svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+  let d = "";
+  rows.forEach((row, n) => { const pe = n && rows[n - 1].querySelector('[data-ct="' + row.dataset.of + '"]'); if (!pe) return; const P = at(pe);
+    [...row.children].forEach(el => { const C = at(el), ym = ((P.b + C.t) / 2).toFixed(1);
+      d += '<path id="ct-p-' + el.id.slice(5) + '"' + (row.classList.contains("new") ? ' class="new"' : "") + ' pathLength="1" d="M' + P.x.toFixed(1) + "," + P.b.toFixed(1) + "C" + P.x.toFixed(1) + "," + ym + " " + C.x.toFixed(1) + "," + ym + " " + C.x.toFixed(1) + "," + C.t.toFixed(1) + '"/>'; }); });
+  svg.innerHTML = d; CM.box = box.scrollWidth + "x" + box.scrollHeight; ctLinkStyle();
+}
+function ctLinkStyle(){
+  for (const e of document.querySelectorAll("#ctLinks path")) { const st = CM.ls["ct-n-" + e.id.slice(5)]; if (!st) continue;
+    e.style.strokeWidth = st.w.toFixed(2); e.style.setProperty("--tl", st.t.toFixed(1) + "%"); e.classList.toggle("up", st.dir > 0); e.classList.toggle("dn", st.dir < 0); }
 }
 function costView(mk, sk){
   const c = costOf(); if (!c) return '<div class="rz2003-empty">成本模型还没生成。下一次产业链数据刷新后就会出现。</div>';
-  const m = CM.m = ctModel(mk), stages = m.stages.slice().reverse(), stg = m.stages.find(z => z.k === sk), n = m.d.length;
+  const m = CM.m = ctModel(mk), stg = m.stages.find(z => z.k === sk), n = m.d.length;
   if (location.hash !== CM.hash) { CM.hash = location.hash; if (stg) CM.sel = stg.cost; }
   if (!CM.sel || !m.cols[CM.sel]) CM.sel = m.root;
   if (CM.sub && !m.kids[CM.sub]) CM.sub = "";
   const codes = ctCodes(m), slider = k => '<div class="ct-sl"><div class="h"><span class="n">' + esc(ctPriceName(m, k)) + '</span><output id="ct-so-' + esc(k) + '"></output></div>' +
     '<input type="range" min="-30" max="30" step="1" value="' + (CM.what[k] || 0) + '" data-ctwhat="' + esc(k) + '" aria-label="' + esc(ctPriceName(m, k)) + ' 涨跌百分比"><div class="v" id="ct-sv-' + esc(k) + '"></div></div>';
   return '<div class="rz2003-head"><h1>光伏组件成本拆解</h1><span class="count">' + esc(m.n) + " · 元/W</span>" + xlBtn(() => { const i = ctIdx(m); return xlCost(m, i, ctBase(m, i)); }) + "</div>" +
-    '<p class="rz2003-note">你的光伏成本模型，每天随 SMM 价格更新。从上往下看：组件成本里「电池片」那一段是按市场价买进来的，往下展开就是电池片自己的成本，再往下是硅片。黑线是这个环节的市场价，成本条比黑线长，说明成本高于市场价。</p>' +
+    '<p class="rz2003-note">你的光伏成本模型，每天随 SMM 价格更新。从上往下看：组件成本分成电池片和各项辅材、制造费用；电池片是按市场价买进来的，它下面是电池片自己的成本，再往下是硅片、硅料。线越粗，占上一层成本越多；红涨绿跌。</p>' +
     '<div class="ct-ctl" data-ryantey2003="cost-controls"><div class="ct-seg" role="group" aria-label="型号">' + c.models.map(z => '<a href="#/k/' + z.k + (stg ? "/" + stg.k : "") + '"' + (z.k === m.k ? ' aria-current="true"' : "") + ">" + esc(z.n) + "</a>").join("") + "</div>" +
     '<div class="ct-seg" role="group" aria-label="对比"><span class="lab">对比</span>' + COST_CMP.map(([k, t]) => '<button type="button" data-ctcmp="' + k + '"' + (CM.cmp === k ? ' aria-pressed="true"' : "") + ">" + t + "</button>").join("") + "</div>" +
     '<div class="ct-time"><button type="button" class="rz2003-chip" id="ctPlay" data-ctplay aria-pressed="false">▶ 回放</button><button type="button" class="rz2003-chip" data-ctstep="-1" aria-label="前一天">‹</button>' +
-    '<input type="range" id="ctScrub" min="0" max="' + (n - 1) + '" step="1" value="' + ctIdx(m) + '" aria-label="数据日期"><button type="button" class="rz2003-chip" data-ctstep="1" aria-label="后一天">›</button><output id="ctDateLab" for="ctScrub"></output></div></div>' +
-    '<div class="ct-main" id="ctRows" data-ryantey2003="cost-cascade">' +
-    stages.map((z, k) => ctRowHtml(m, z.cost) + '<div class="ct-subbox" id="ct-sub-' + z.cost + '"></div>' + (k < stages.length - 1 ? '<i class="ct-link" id="ct-l-' + z.cost + '"></i>' : "")).join("") +
+    '<input type="range" id="ctScrub" min="0" max="' + (n - 1) + '" step="1" value="' + ctIdx(m) + '" aria-label="数据日期"><button type="button" class="rz2003-chip" data-ctstep="1" aria-label="后一天">›</button>' +
+    '<input type="date" id="ctDay" min="' + m.d[0] + '" max="' + m.d[n - 1] + '" value="' + m.d[ctIdx(m)] + '" aria-label="选择日期"><button type="button" class="rz2003-chip" data-ctlast>最新</button><output id="ctDateLab" for="ctScrub ctDay"></output></div></div>' +
+    '<div class="ct-main" id="ctRows" data-ryantey2003="cost-tree"><div class="ct-tree" id="ctTree"></div>' +
     '<p class="ct-leg" id="ctLeg"></p><details class="ct-tab" id="ctTab"><summary>明细表</summary><div class="rz2003-tw" id="ctTabBody" data-noxl></div></details></div>' +
-    '<section class="ct-sim" data-ryantey2003="cost-sim"><div class="hd"><h2>联动测算</h2><span>拖动一个 SMM 价格，上面的成本条跟着变</span>' +
+    '<section class="ct-sim" data-ryantey2003="cost-sim"><div class="hd"><h2>联动测算</h2><span>拖动一个 SMM 价格，上面的树跟着变</span>' +
     '<label class="pass"><input type="checkbox" data-ctpass' + (CM.pass ? " checked" : "") + '> 成本变化全部传给下游价格（各环节每瓦利润不变）</label><button type="button" class="rz2003-chip" data-ctreset hidden>清空测算</button></div>' +
     '<div class="grid">' + codes.map(slider).join("") + "</div></section>" +
     '<div id="ctDetail"></div>';
 }
-function ctMount(){ if (!CM.m || !$("ctRows")) return; ctSubBuild(); ctDetailBuild(); ctPaint(); }
-function ctSubBuild(){
-  const m = CM.m; document.querySelectorAll(".ct-subbox").forEach(e => { e.innerHTML = ""; });
-  if (!CM.sub) return;
-  const parent = m.stages.find(z => arr(m.kids[z.cost]).includes(CM.sub)), box = parent && $("ct-sub-" + parent.cost);
-  if (!box) { CM.sub = ""; return; }
-  box.innerHTML = '<i class="ct-link sub" id="ct-l-' + CM.sub + '"></i>' + ctRowHtml(m, CM.sub, true);
-}
+function ctMount(){ if (!CM.m || !$("ctTree")) return; ctDetailBuild(); ctTreeBuild(false); if (document.fonts && document.fonts.ready) document.fonts.ready.then(ctLinks); }
 // the selected item: its formula (repainted with the date), its history and the SMM prices behind it
 function ctDetailBuild(){
   const m = CM.m, box = $("ctDetail"); if (!box) return;
@@ -1669,43 +1706,39 @@ function ctDetailBuild(){
       '<div class="ct-ch">' + seriesChart({n: name, u, k: "line", p: q}, 400, 180, false) + '<i class="ct-cur"></i></div></figure>'; };
   box.innerHTML = '<section class="rz2003-cd ct-det" style="--c:var(--blue)" data-ryantey2003="cost-detail"><div class="hd"><h2>' + esc(c.n) + '</h2><span id="ctDetNow"></span></div><p class="ct-f" id="ctF"></p><div class="ct-charts">' +
     fig(c.n, "元/W", m.n + " · 成本模型", pts, c.n) +
+    (() => { const z = m.stages.find(x => x.cost === col); if (!z) return ""; const ser = k => m.d.map((d, x) => [d, m.cols[k].v[x]]).filter(q => q[1] != null);
+      return fig(z.n + "市场价", "元/W", m.n + " · SMM", ser(z.price), z.n + "市场价") + fig(z.n + "利润", "元/W", m.n + " · 市场价 − 成本", ser(z.profit), z.n + "利润（市场价 − 成本）"); })() +
     [...new Set([...own, ...drv])].map(code => fig(ctPriceName(m, code), (m.codes[code] || {}).u || "", "SMM 价格 · " + code, m.d.map((d, k) => [d, m.px[code][k]]).filter(x => x[1] != null), "驱动价格 · " + ctPriceName(m, code))).join("") + "</div></section>";
 }
 function ctPaint(){
-  const m = CM.m, box = $("ctRows"); if (!m || !box) return ctPlay(false);
+  const m = CM.m, box = $("ctTree"); if (!m || !box) return ctPlay(false);
   const i = ctIdx(m), j = ctBase(m, i), sim = ctSim(m, i), val = k => sim ? sim.v[k] : ctV(m, k, i), ref = k => sim ? ctV(m, k, i) : ctV(m, k, j), cap = sim ? 5 : CT_CAP[CM.cmp];
-  const px = c => sim && sim.px[c] != null ? sim.px[c] : m.px[c] ? m.px[c][i] : null, vs = sim ? "测算较当天" : "较" + COST_CMP.find(z => z[0] === CM.cmp)[1], geo = {};
-  const bar = (col, width, of) => { const el = $("ct-b-" + col); if (!el) return; const items = ctItems(m, col), tot = val(col) || items.reduce((s, k) => s + (val(k) || 0), 0) || 1; let acc = 0;
-    el.style.width = width.toFixed(3) + "%";
-    items.forEach((k, n) => { const s = el.children[n], v = val(k) || 0, p = ctPct(v, ref(k)), sh = Math.max(0, v / tot), mv = p != null && Math.abs(p) >= .005, f = ctFormula(m, k, i, val, px);
-      s.style.flexGrow = (sh * 1000).toFixed(2); s.style.setProperty("--t", (mv ? 12 + 30 * Math.min(1, Math.abs(p) / cap) : 0).toFixed(1) + "%");
-      s.classList.toggle("up", mv && p > 0); s.classList.toggle("dn", mv && p < 0); s.classList.toggle("on", CM.sel === k);
-      if (s.classList.contains("has")) s.setAttribute("aria-expanded", String(CM.sub === k));
-      s.lastChild.textContent = (sh * 100).toFixed(1) + "%";
-      s.setAttribute("aria-label", m.cols[k].n + " " + ctFmt(v) + " 元/W，占" + of + " " + (sh * 100).toFixed(1) + "%" + (mv ? "，" + vs + (p > 0 ? "涨 " : "跌 ") + Math.abs(p).toFixed(2) + "%" : ""));
-      s._tip = "<b>" + esc(m.cols[k].n) + '</b><div class="r"><span>' + (m.link[k] ? "采购价" : "成本") + "</span><b>" + ctFmt(v) + ' 元/W</b></div><div class="r"><span>占' + esc(of) + "</span><b>" + (sh * 100).toFixed(1) + '%</b></div><div class="r"><span>' + vs + "</span><b>" +
-        (p == null ? "—" : mv ? (p > 0 ? "▲ " : "▼ ") + Math.abs(p).toFixed(2) + "%" : "持平") + "</b></div>" + (f ? '<div class="f">= ' + esc(f.words) + "</div>" : m.link[k] ? '<div class="f">往下展开是它自己的成本</div>' : m.kids[k] ? '<div class="f">点一下展开分项</div>' : "");
-      geo[k + "@" + col] = [acc * width, (acc + sh) * width]; acc += sh; }); };
-  const poly = (id, a, b, c) => { const e = $(id); if (e) e.style.clipPath = "polygon(" + a.toFixed(2) + "% 0," + b.toFixed(2) + "% 0," + c.toFixed(2) + "% 100%,0 100%)"; };
-  const X = {};
-  for (const z of m.stages) { const cost = val(z.cost) || 0, price = val(z.price) || 0, mx = Math.max(cost, price) || 1, W = cost / mx * 100, pf = price - cost, d = sim ? [cost - ctV(m, z.cost, i), price - ctV(m, z.price, i)] : null;
-    X[z.cost] = price / mx * 100; bar(z.cost, W, z.n + "成本");
-    const mk = $("ct-mk-" + z.cost), g = $("ct-pf-" + z.cost);
-    mk.style.left = X[z.cost].toFixed(3) + "%"; mk.title = z.n + "市场价 " + ctFmt(price) + " 元/W";
-    g.className = "ct-pf " + (pf >= 0 ? "gain" : "loss"); g.style.left = Math.min(W, X[z.cost]).toFixed(3) + "%"; g.style.width = Math.abs(X[z.cost] - W).toFixed(3) + "%"; g.textContent = pf >= 0 && X[z.cost] - W > 4 ? "利润" : "";
-    const delta = x => sim && Math.abs(x) > 5e-6 ? '<em class="sim">测算</em> ' + ctDelta(x) : "";
-    $("ct-h-" + z.cost).innerHTML = '<button type="button" class="t" data-ct="' + z.cost + '">' + esc(z.n) + "</button><span>成本 <b>" + ctFmt(cost) + "</b> 元/W " + (sim ? delta(d[0]) : ctChg(ctPct(cost, ref(z.cost)))) + "</span><span>市场价 <b>" + ctFmt(price) + "</b> " + (sim ? delta(d[1]) : ctChg(ctPct(price, ref(z.price)))) +
-      '</span><span>利润 <b class="' + (pf < 0 ? "neg" : "") + '">' + ctSign(pf) + "</b></span>";
-    $("ct-h-" + z.cost).parentNode.classList.toggle("on", CM.sel === z.cost); }
-  m.stages.forEach((z, k) => { if (!k) return; const up = m.stages[k], lo = m.stages[k - 1], lk = ctItems(m, up.cost).find(c => m.link[c] === lo.cost), g = geo[lk + "@" + up.cost];
-    if (g) poly("ct-l-" + up.cost, g[0], g[1], X[lo.cost]); });
-  if (CM.sub && $("ct-b-" + CM.sub)) { const parent = m.stages.find(z => arr(m.kids[z.cost]).includes(CM.sub)), g = geo[CM.sub + "@" + parent.cost], v = val(CM.sub), pv = val(parent.cost);
-    bar(CM.sub, 100, m.cols[CM.sub].n); if (g) poly("ct-l-" + CM.sub, g[0], g[1], 100);
-    $("ct-h-" + CM.sub).innerHTML = '<span class="t">' + esc(m.cols[CM.sub].n) + "</span><span><b>" + ctFmt(v) + "</b> 元/W " + ctChg(ctPct(v, ref(CM.sub))) + "</span><span>占" + esc(parent.n) + "成本 " + (pv ? (v / pv * 100).toFixed(1) : "—") + "%</span>"; }
+  const px = c => sim && sim.px[c] != null ? sim.px[c] : m.px[c] ? m.px[c][i] : null, vs = sim ? "测算较当天" : "较" + COST_CMP.find(z => z[0] === CM.cmp)[1];
+  const chg = k => sim ? (Math.abs((val(k) || 0) - (ctV(m, k, i) || 0)) > 5e-6 ? ctDelta(val(k) - ctV(m, k, i)) : '<span class="rz2003-chg">不变</span>') : ctChg(ctPct(val(k), ref(k)));
+  const share = x => (x >= .0995 ? Math.round(x * 100) : (x * 100).toFixed(1)) + "%";
+  CM.ls = {};
+  box.querySelectorAll(".ct-lv").forEach((row, n) => { const cost = row.dataset.cost, tot = cost ? (val(cost) || 1) : 1, pz = m.stages.find(x => x.cost === cost), of = pz ? pz.n + "成本" : cost ? m.cols[cost].n : "";
+    for (const el of row.children) { const k = el.dataset.ct, L = m.link[k], z = m.stages.find(x => x.cost === (n ? L : k)), v = val(k) || 0, sh = n ? Math.max(0, v / tot) : 0;
+      const watch = z && !n ? z.cost : k, p = ctPct(val(watch), ref(watch)), mv = p != null && Math.abs(p) >= .005, t = mv ? Math.min(1, Math.abs(p) / cap) : 0, f = ctFormula(m, k, i, val, px);
+      const head = '<span class="l1"><b>' + esc(z ? z.n : ctShort(m.cols[k].n)) + "</b>" + (n ? '<i class="sh">' + share(sh) + "</i>" : '<i class="sh">' + esc(m.n) + "</i>") + "</span>";
+      const pf = z ? (val(z.price) || 0) - (val(z.cost) || 0) : 0, pfh = z ? '利润 <b class="' + (pf < 0 ? "neg" : "") + '">' + ctSign(pf) + "</b>" : "";
+      el.innerHTML = !n ? head + '<span class="l2">成本 <b>' + ctFmt(val(z.cost)) + "</b> 元/W " + chg(z.cost) + '</span><span class="l3"><span>市场价 ' + ctFmt(val(z.price)) + " " + chg(z.price) + "</span><span>" + pfh + "</span></span>" :
+        z ? head + '<span class="l2">市场价 <b>' + ctFmt(v) + "</b> " + chg(k) + '</span><span class="l3"><span>成本 ' + ctFmt(val(z.cost)) + (sim ? " " + chg(z.cost) : "") + "</span><span>" + pfh + "</span></span>" :
+        head + '<span class="l2"><b>' + ctFmt(v) + '</b></span><span class="l3">' + chg(k) + "</span>";
+      el.style.setProperty("--t", (mv ? 10 + 28 * t : 0).toFixed(1) + "%");
+      el.classList.toggle("up", mv && p > 0); el.classList.toggle("dn", mv && p < 0); el.classList.toggle("on", CM.sel === k || (!!L && CM.sel === L));
+      if (el.classList.contains("has")) el.setAttribute("aria-expanded", String(L ? !CM.shut.has(k) : CM.sub === k));
+      el.setAttribute("aria-label", m.cols[k].n + " " + ctFmt(v) + " 元/W" + (n ? "，占" + of + " " + (sh * 100).toFixed(1) + "%" : "") + (mv ? "，" + vs + (p > 0 ? "涨 " : "跌 ") + Math.abs(p).toFixed(2) + "%" : ""));
+      el._tip = "<b>" + esc(m.cols[k].n) + '</b><div class="r"><span>' + (L ? "市场价（采购价）" : "成本") + "</span><b>" + ctFmt(v) + " 元/W</b></div>" + (n ? '<div class="r"><span>占' + esc(of) + "</span><b>" + (sh * 100).toFixed(1) + "%</b></div>" : "") +
+        '<div class="r"><span>' + vs + "</span><b>" + (p == null ? "—" : mv ? (p > 0 ? "▲ " : "▼ ") + Math.abs(p).toFixed(2) + "%" : "持平") + "</b></div>" +
+        (f ? '<div class="f">= ' + esc(f.words) + "</div>" : L ? '<div class="f">下面是它自己的成本，再点一下收起</div>' : m.kids[k] && n ? '<div class="f">点一下展开分项</div>' : "");
+      if (n) CM.ls[el.id] = {w: 1.5 + 7 * Math.sqrt(sh), t: mv ? 35 + 55 * t : 0, dir: mv ? Math.sign(p) : 0}; } });
+  // a node that grew a line (测算 adds one) moves the rows below it: draw the branches again, otherwise only restyle them
+  if ($("ctLinks").childElementCount && box.scrollWidth + "x" + box.scrollHeight !== CM.box) ctLinks(); else ctLinkStyle();
   // time, legend, sliders
-  const sc = $("ctScrub"); if (sc && +sc.value !== i) sc.value = i;
-  $("ctDateLab").textContent = m.d[i] + (m.d[i] > m.hist ? "（按公式算出）" : "") + " · 对比 " + m.d[j];
-  $("ctLeg").innerHTML = "宽度 = 占成本的比例；颜色 = " + (sim ? "测算相对当天的变化" : vs + "涨跌") + '（<span class="rz2003-chg up">▲ 红涨</span> <span class="rz2003-chg dn">▼ 绿跌</span>，' + cap + "% 以上最深）；黑线 = 市场价。" + (sim ? ' <b class="sim">测算中</b>' : "");
+  const sc = $("ctScrub"), day = $("ctDay"); if (sc && +sc.value !== i) sc.value = i; if (day && day.value !== m.d[i]) day.value = m.d[i];
+  $("ctDateLab").textContent = "对比 " + m.d[j] + (m.d[i] > m.hist ? " · 按公式算出" : "");
+  $("ctLeg").innerHTML = "颜色 = " + (sim ? "测算相对当天的变化" : vs + "涨跌") + '（<span class="rz2003-chg up">▲ 红涨</span> <span class="rz2003-chg dn">▼ 绿跌</span>，' + cap + "% 以上最深）；线越粗，占上一层成本越多；点带 ▾ 的格子展开或收起。" + (sim ? ' <b class="sim">测算中</b>' : "");
   for (const k of Object.keys(m.px)) { const o = $("ct-so-" + k), v = $("ct-sv-" + k); if (!o) continue; const pc = CM.what[k] || 0, p0 = m.px[k][i], u = (m.codes[k] || {}).u || "";
     o.textContent = (pc > 0 ? "+" : "") + pc + "%"; o.className = v.className = "v " + (pc > 0 ? "up" : pc < 0 ? "dn" : ""); o.className = pc > 0 ? "up" : pc < 0 ? "dn" : "";
     o.parentNode.parentNode.className = "ct-sl" + (pc > 0 ? " up" : pc < 0 ? " dn" : "");
@@ -1730,8 +1763,8 @@ function ctTable(m, val, ref){
 function ctPlay(on){
   clearInterval(CM.timer); CM.timer = 0;
   const m = CM.m, b = $("ctPlay");
-  if (on && m && $("ctRows")) { const n = m.d.length, step = Math.max(1, Math.round(n / 150)); if (ctIdx(m) >= n - 1) { CM.date = m.d[0]; ctPaint(); }
-    CM.timer = setInterval(() => { if (!$("ctRows")) return ctPlay(false); const k = Math.min(n - 1, ctIdx(CM.m) + step); CM.date = CM.m.d[k]; ctPaint(); if (k >= n - 1) ctPlay(false); }, 80); }
+  if (on && m && $("ctTree")) { const n = m.d.length, step = Math.max(1, Math.round(n / 150)); if (ctIdx(m) >= n - 1) { CM.date = m.d[0]; ctPaint(); }
+    CM.timer = setInterval(() => { if (!$("ctTree")) return ctPlay(false); const k = Math.min(n - 1, ctIdx(CM.m) + step); CM.date = CM.m.d[k]; ctPaint(); if (k >= n - 1) ctPlay(false); }, 80); }
   if (b) { b.setAttribute("aria-pressed", String(!!CM.timer)); b.textContent = CM.timer ? "❚❚ 暂停" : "▶ 回放"; }
 }
 function xlCost(m, i, j){
@@ -1760,26 +1793,33 @@ function costCard(node){
   const show = (s, x, y) => { tip.innerHTML = s._tip || ""; tip.style.display = "block"; const w = tip.offsetWidth, h = tip.offsetHeight;
     tip.style.left = Math.max(8, Math.min(innerWidth - w - 8, x + 14)) + "px"; tip.style.top = (y + h + 22 > innerHeight ? y - h - 12 : y + 16) + "px"; };
   const hide = () => { tip.style.display = "none"; };
-  document.addEventListener("mousemove", ev => { const s = ev.target.closest && ev.target.closest(".ct-s"); if (s && s._tip) show(s, ev.clientX, ev.clientY); else if (tip.style.display === "block") hide(); });
-  document.addEventListener("focusin", ev => { const s = ev.target.closest && ev.target.closest(".ct-s"); if (s && s._tip) { const r = s.getBoundingClientRect(); show(s, r.left, r.bottom - 8); } });
+  document.addEventListener("mousemove", ev => { const s = ev.target.closest && ev.target.closest(".ct-nd"); if (s && s._tip) show(s, ev.clientX, ev.clientY); else if (tip.style.display === "block") hide(); });
+  document.addEventListener("focusin", ev => { const s = ev.target.closest && ev.target.closest(".ct-nd"); if (s && s._tip) { const r = s.getBoundingClientRect(); show(s, r.left, r.bottom - 8); } });
   document.addEventListener("focusout", hide); addEventListener("scroll", hide, {passive: true}); addEventListener("hashchange", hide);
   document.addEventListener("click", ev => {
-    if (!CM.m || !$("ctRows")) return;
-    const n = ev.target.closest("[data-ct]");
-    if (n && $("view").contains(n)) { const col = n.dataset.ct, m = CM.m;
-      if (n.classList.contains("has")) { CM.sub = CM.sub === col ? "" : col; ctSubBuild(); }
-      CM.sel = col; ctDetailBuild(); ctPaint(); return; }
+    if (!CM.m || !$("ctTree")) return;
+    const n = ev.target.closest(".ct-nd");
+    if (n && $("view").contains(n)) { const col = n.dataset.ct, m = CM.m, L = m.link[col], sel = L || col; let grow = false;
+      // a node with items opens on the first click and closes when clicked again while it is the selected one
+      if (n.classList.contains("has")) { const open = L ? !CM.shut.has(col) : CM.sub === col;
+        if (!open || CM.sel === sel) { if (L) { open ? CM.shut.add(col) : CM.shut.delete(col); } else CM.sub = open ? "" : col; grow = true; } }
+      CM.sel = sel; ctDetailBuild(); if (grow) ctTreeBuild(true); else ctPaint(); return; }
     const b = ev.target.closest("[data-ctcmp]");
     if (b) { CM.cmp = b.dataset.ctcmp; b.parentNode.querySelectorAll("[data-ctcmp]").forEach(e => e.setAttribute("aria-pressed", String(e === b))); ctPaint(); return; }
     if (ev.target.closest("[data-ctplay]")) { ctPlay(!CM.timer); return; }
     const st = ev.target.closest("[data-ctstep]");
     if (st) { ctPlay(false); const m = CM.m; CM.date = m.d[Math.max(0, Math.min(m.d.length - 1, ctIdx(m) + +st.dataset.ctstep))]; ctPaint(); return; }
+    if (ev.target.closest("[data-ctlast]")) { ctPlay(false); CM.date = ""; ctPaint(); return; }
     if (ev.target.closest("[data-ctreset]")) { CM.what = {}; document.querySelectorAll("[data-ctwhat]").forEach(e => { e.value = 0; }); ctPaint(); }
   });
-  document.addEventListener("input", ev => { const t = ev.target; if (!CM.m || !t || !$("ctRows")) return;
+  document.addEventListener("input", ev => { const t = ev.target; if (!CM.m || !t || !$("ctTree")) return;
     if (t.id === "ctScrub") { ctPlay(false); CM.date = CM.m.d[+t.value]; ctPaint(); return; }
     if (t.dataset && t.dataset.ctwhat) { const v = +t.value; if (v) CM.what[t.dataset.ctwhat] = v; else delete CM.what[t.dataset.ctwhat]; ctPaint(); } });
-  document.addEventListener("change", ev => { if (CM.m && ev.target.matches && ev.target.matches("[data-ctpass]")) { CM.pass = ev.target.checked; ctPaint(); } });
+  document.addEventListener("change", ev => { const t = ev.target; if (!CM.m || !t.matches) return;
+    if (t.matches("[data-ctpass]")) { CM.pass = t.checked; ctPaint(); }
+    // a picked day that has no data (weekend, holiday) lands on the last day before it
+    else if (t.id === "ctDay" && t.value) { const m = CM.m; let k = 0; m.d.forEach((d, x) => { if (d <= t.value) k = x; }); ctPlay(false); CM.date = m.d[k]; ctPaint(); } });
+  let rt = 0; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { if ($("ctTree")) ctLinks(); }, 150); });
   document.addEventListener("toggle", ev => { if (ev.target.id === "ctTab" && ev.target.open) ctPaint(); }, true);
 }
 
