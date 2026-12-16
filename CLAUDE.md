@@ -15,6 +15,7 @@
 | `data/key_ryantey2003.json` | 用密码包好的数据钥匙（PBKDF2-SHA256 600,000 次 → AES-GCM），没有原始钥匙 |
 | `data/library_ryantey2003.enc` | 全部条目：JSON → gzip → AES-GCM |
 | `data/page_<名字>_ryantey2003.enc` | 用同一把钥匙加密的独立页面和数据：`storage-teardown`（储能拆解平台，整页 HTML）、`trade-flow`（光伏贸易流向，整页 HTML）、`pv-projects`（光伏终端项目库，整页 HTML）、`ess-atlas`（储能研究图谱，整页 HTML）、`chain-knowledge`（产业链核心数据，JSON）、`chain-data`（各环节 SMM 价格、指标、工艺与材料，JSON）、`fin-pv`（A 股光伏上市公司财报，JSON）、`trade-tendata` / `trade-gtt`（腾道 / GTT 贸易明细，按列压缩的 JSON `{cfg, dict, cols}`，网站自己画平台）。明文原稿在私有仓库 `site-pages/` |
+| `data/cost_ryantey2003.enc`、`data/trade/` | 成本库、贸易库的加密数据（同一把钥匙），由每小时同步写在这里：两个网站从 `/ryanzzy-research/data/` 读（同一个 ryanzy21.github.io），定时任务只需推本仓库。不是本站用的，不要删 |
 | `tests/test_site_ryantey2003.py` | 浏览器测试，自带测试密码和测试数据，不碰 `data/` |
 | `.github/workflows/site-test_ryantey2003.yml` | 每次推送自动跑测试 |
 
