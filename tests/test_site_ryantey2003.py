@@ -36,6 +36,14 @@ ITEMS = [
     {"id": "t-meet", "title": "客户拜访小结", "type": "meeting", "sector": "pvess", "summary": "会议", "date": "2026-11-20", "region": ["印尼"]},
     {"id": "t-cellmeet", "title": "储能电芯客户交流", "type": "meeting", "sector": "ess", "summary": "314Ah 出货", "date": "2026-11-18"},
     {"id": "t-cellnote", "title": "储能电芯出货格局", "type": "note", "sector": "ess", "summary": "314Ah 份额", "date": "2026-11-17"},
+    # trade data packs: the source is in the title, the segments only inside the tables (so no chain counts move)
+    {"id": "t-gtt", "title": "GTT 月度贸易数据（测试）", "type": "data", "sector": "other", "date": "2026-12-12", "period": "2026-10", "tags": ["GTT"],
+     "metrics": [{"l": "光伏组件（HS 854143）中国出口", "v": "2,291,257,202", "u": "美元", "d": "2026-10"}],
+     "tables": [{"title": "光伏组件（HS 854143）中国出口前十目的地（2026-10）", "cols": ["排名", "目的地", "金额（百万美元）"], "rows": [["1", "沙特阿拉伯", "344.7"], ["2", "荷兰", "257.5"]]},
+                {"title": "多晶硅（HS 280461）中国出口前十目的地（2026-10）", "cols": ["排名", "目的地", "金额（百万美元）"], "rows": [["1", "土耳其", "11.8"]]}]},
+    {"id": "t-tendata", "title": "腾道数据包（测试）", "type": "data", "sector": "other", "date": "2026-12-13", "tags": ["腾道"],
+     "metrics": [{"l": "碳酸锂 2025 年进口 / 出口", "v": "31.0 / 31.1", "u": "亿美元"}],
+     "tables": [{"title": "进口：按海关编码汇总（全球）", "cols": ["海关编码", "品名", "金额（百万美元）"], "rows": [["854143", "光伏组件", "34,826"], ["283691", "碳酸锂", "3,100"]]}]},
 ]
 KNOW = {"generator": RT2003 + "-chain-knowledge", "updated": "2026-12-10", "nodes": {
     "ess:cell": {"head": "314Ah 占比测试", "mix": [{"title": "储能电芯规格占比（测试）", "unit": "%", "parts": [{"n": "314Ah", "v": 70}, {"n": "280Ah", "v": 20}, {"n": "587Ah", "v": 5}],
@@ -662,6 +670,36 @@ class SiteTest(unittest.TestCase):
             self.assertGreater(main["width"], view - 2, w)  # no empty band on a wide screen
             self.assertEqual(p.evaluate("document.documentElement.scrollWidth"), w)
             p.close()
+
+    def test_trade_data(self):
+        # 贸易数据 sits right above 财报分析: sources open into segments; a segment page shows only that segment's part of each pack
+        p = self.page(); p.goto(self.srv.url)
+        self.unlock(p)
+        nav = p.inner_text("#nav")
+        self.assertTrue(nav.find("储能产业链") < nav.find("贸易数据") < nav.find("财报分析"), nav)
+        kids = [t.strip() for t in p.locator('#nav [data-fold="trade"] .kids a').all_inner_texts()]
+        self.assertEqual(kids, ["腾道", "组件", "锂盐", "GTT", "多晶硅", "组件", "SMM 海关数据", "组件"])
+        p.goto(self.srv.url + "#/x"); p.wait_for_timeout(400)
+        self.assertEqual(p.locator(".rz2003-segs .seg").count(), 3)
+        p.goto(self.srv.url + "#/x/tendata/lithium"); p.wait_for_timeout(400)
+        view = p.inner_text("#view")
+        self.assertIn("碳酸锂", view)
+        self.assertIn("31.0 / 31.1", view)
+        self.assertNotIn("光伏组件", view)  # rows of other segments stay out
+        p.goto(self.srv.url + "#/x/gtt/module"); p.wait_for_timeout(400)
+        view = p.inner_text("#view")
+        self.assertIn("沙特阿拉伯", view)
+        self.assertNotIn("土耳其", view)
+        self.assertEqual([t.strip() for t in p.locator(".rz2003-subnav a").all_inner_texts()][:2], ["腾道 · 组件", "SMM 海关数据 · 组件"])
+        self.assertEqual(p.evaluate("getComputedStyle(document.querySelector('#view .rz2003-tw td:nth-child(3)')).textAlign"), "right")  # numbers on the right
+        self.assertEqual(p.inner_text("#crumb").replace("\n", ""), "首页/贸易数据/GTT/组件")
+        with p.expect_download(timeout=30000) as d:
+            p.click(".rz2003-head .rz2003-xlb")
+        book = read_xlsx(d.value.path())
+        self.assertIn("要点", book)
+        p.goto(self.srv.url + "#/x/smm/module"); p.wait_for_timeout(400)
+        self.assertGreaterEqual(p.locator("#view .rz2003-sc").count(), 2)  # the SMM export series as charts
+        self.assertEqual(p.errors, [])
 
     def test_excel_export(self):
         # every page with data downloads a real .xlsx: numbers stay numbers, dates stay dates, the file carries the watermark

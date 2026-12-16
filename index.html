@@ -917,6 +917,9 @@ input::placeholder,textarea::placeholder{color:var(--ink-3);opacity:1}
 .rz2003-xl[disabled],.rz2003-xlb[disabled]{opacity:.65;cursor:progress}
 #view .rz2003-xl > span,#view .rz2003-xlb > span,#zoom .rz2003-xlb > span{color:inherit;font-size:inherit;font-weight:inherit}
 @media print{.rz2003-xl,.rz2003-xlb,.rz2003-xbar{display:none}}
+/* ryantey2003 · trade data pages: a table's own heading sits close above it */
+.rz2003-xth{margin:1.4rem 0 .2rem;font-size:1rem}
+.rz2003-tw th.txt{text-align:left}
 </style>
 <div class="rz2003-ai" id="aiPanel" role="dialog" aria-modal="false" aria-labelledby="aiT" data-ryantey2003="ask-ai">
   <div class="hd"><span class="av" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M11 3l1.9 5.4L18.3 10l-5.4 1.9L11 17.3l-1.9-5.4L3.7 10l5.4-1.6Z"/><path d="M18.4 14.6l.8 2.1 2.1.8-2.1.8-.8 2.1-.8-2.1-2.1-.8 2.1-.8Z"/></svg></span>
@@ -1223,6 +1226,8 @@ function navHtml(){
   let h = link("#/", "资料库首页") + link("#/r", "最近更新") + '<a href="#" data-ai="1"><em>' + String(++i).padStart(2, "0") + "</em><span>问资料库（AI）</span></a>";
   const chainPages = ch => Object.entries(PAGES).filter(([, pg]) => pg.chain === ch.k && !pg.node).map(([k, pg]) => kid("#/p/" + k, pg.n, "pg")).join("");
   h += "<h4>产业链</h4>" + CHAINS.map(ch => fold(ch.k, link("#/c/" + ch.k, ch.n), chainPages(ch) + ch.nodes.map(nd => nodeKid(ch, nd)).join(""), "rz2003-chain")).join("") +
+    (() => { const srcs = TRADE_SRC.map(src => [src, tradeSegs(src)]).filter(([, g]) => g.length);  // ryantey2003 · 贸易数据: source → segments
+      return srcs.length ? fold("trade", link("#/x", "贸易数据"), srcs.map(([src, g]) => fold("trade:" + src.k, kid("#/x/" + src.k, src.n), g.map(sg => kid("#/x/" + src.k + "/" + sg.k, sg.n, "sub")).join(""))).join(""), "rz2003-chain") : ""; })() +
     (S.fin ? fold("fin", link("#/f", "财报分析"), (() => { const chs = FIN_CH.filter(([k]) => finChainStages(k).length);
       return chs.map(([k, label]) => (chs.length > 1 ? '<span class="rz2003-navlab">' + esc(label) + "</span>" : "") + finChainStages(k).map(z => kid("#/f/" + encodeURIComponent(z.n), z.n)).join("")).join(""); })(), "rz2003-chain") : "");
   h += "<h4>国家与地区</h4>" + link("#/g", "国家与地区") + (cn ? link("#/g/CHN", "中国") : "") + link("#/g/@overseas", "海外市场") + link("#/g/@none", "未标地区");
@@ -1351,6 +1356,128 @@ function finCompanyView(t){
 function finCard(node){
   const zs = finStages(node); if (!zs.length) return "";
   return '<a class="rz2003-fcard" href="#/f/' + encodeURIComponent(zs[0].n) + '" data-ryantey2003="fin-card"><b>上市公司财报 →</b><span>' + zs.map(z => esc(z.n) + " " + finCos(z.n).length + " 家").join(" · ") + "</span></a>";
+}
+
+/* ---------- trade data ----------
+   ryantey2003 · 贸易数据, above 财报分析: three sources, each opening into value-chain segments.
+   腾道 and GTT are data packs in the library (type data; title, tags or origin name the source): a segment page shows the
+   pack's headline figures and tables about that segment (by heading, HS code column or product name). SMM 海关数据 are the
+   chain-data indicators under an import / export heading, matched to the segment by name. New packs show up by themselves. */
+const TRADE_SRC = [
+  {k: "tendata", n: "腾道", full: "腾道（Tendata）", re: /腾道|tendata/i, lead: "企业级报关 / 提单明细：分国别、分进出口商，月度。"},
+  {k: "gtt", n: "GTT", full: "GTT（Global Trade Tracker）", re: /\bGTT\b|global ?trade ?tracker/i, lead: "各国官方海关统计（含镜像数据）：按 HS 编码、分国别，月度。"},
+  {k: "smm", n: "SMM 海关数据", full: "SMM 海关数据", lead: "SMM 整理的中国海关进出口：总量与分国别，月度。"},
+];
+// segment order follows the chains; first match wins for indicators, so the narrower ones come first
+const TRADE_SEG = [
+  {k: "silicon", n: "工业硅", chain: "pv", node: "pv:silicon", hs: ["280469"], re: /工业硅|金属硅|metallurgical silicon/i},
+  {k: "poly", n: "多晶硅", chain: "pv", node: "pv:poly", hs: ["280461"], re: /多晶硅|polysilicon/i},
+  {k: "wafer", n: "硅片", chain: "pv", node: "pv:wafer", hs: ["381800"], re: /硅片|wafers?\b/i},
+  {k: "cell", n: "电池片", chain: "pv", node: "pv:cell", hs: ["854142"], re: /电池片|光伏电池|solar cells?\b/i},
+  {k: "module", n: "组件", chain: "pv", node: "pv:module", hs: ["854143"], re: /组件|(?:solar|pv) modules?/i},
+  {k: "aux", n: "辅材", chain: "pv", node: "pv:aux", hs: [], re: /光伏玻璃|银粉|银浆|胶膜|焊带|边框/},
+  {k: "inverter", n: "逆变器", chain: "pv", node: "pv:bos", hs: ["850440"], re: /逆变器|变流器|inverters?/i},
+  {k: "ore", n: "锂矿", chain: "ess", node: "ess:lithium", hs: ["253090"], re: /锂精矿|锂辉石|锂矿|spodumene/i},
+  {k: "lithium", n: "锂盐", chain: "ess", node: "ess:lithium", hs: ["283691", "282520", "283329"], re: /碳酸锂|氢氧化锂|硫酸锂|锂盐|lithium (?:carbonate|hydroxide)/i},
+  {k: "material", n: "电池材料", chain: "ess", node: "ess:material", hs: [], re: /正极|前驱体|三元|磷酸铁锂|四氧化三钴|六氟磷酸锂|电解液|隔膜|负极/},
+  {k: "battery", n: "锂电池", chain: "ess", node: "ess:cell", hs: ["850760"], re: /锂离子蓄电池|锂离子电池|锂电池|lithium[- ]ion batter/i},
+];
+const segHit = (sg, t) => { t = String(t || ""); return sg.hs.some(h => t.includes(h)) || sg.re.test(t); };
+const tradeEntries = src => src.re ? S.items.filter(x => x.type === "data" && src.re.test([x.title, x.en, x.origin, x.publisher, x.topic, arr(x.tags).join(" ")].join(" "))).sort(byDate) : [];
+const tradeNotes = src => src.re ? S.items.filter(x => x.type !== "data" && src.re.test([x.title, x.origin, arr(x.tags).join(" ")].join(" "))).sort(byDate) : [];
+// every Markdown table of an entry's text, with the heading above it
+function mdTables(body){
+  const out = [], lines = String(body || "").split(/\r?\n/); let head = "", i = 0;
+  const cells = r => r.trim().replace(/^\|/, "").replace(/\|$/, "").split("|").map(c => c.trim());
+  const isRule = r => r.length && r.every(c => /^:?-{2,}:?$/.test(c));
+  while (i < lines.length) {
+    const l = lines[i++], m = l.match(/^#{1,6}\s+(.*)/);
+    if (m) { head = m[1].trim(); continue; }
+    if (/^\s*\|/.test(l)) { const rows = [cells(l)]; while (i < lines.length && /^\s*\|/.test(lines[i])) rows.push(cells(lines[i++]));
+      const hasHead = rows.length > 1 && isRule(rows[1]); out.push({title: head, cols: hasHead ? rows[0] : null, rows: rows.filter((r, k) => !(hasHead && k < 2) && !isRule(r))}); }
+  }
+  return out;
+}
+// what one data pack says about one segment: headline figures, and tables (whole when the heading names the segment, else its rows)
+function tradePick(x, sg){
+  const hit = t => segHit(sg, t), tabs = [];
+  const take = (title, cols, rows) => {
+    if (hit(title)) { tabs.push({title, cols, rows}); return; }
+    const hc = cols ? cols.findIndex(c => /海关编码|HS|编码|品名|产品|商品/i.test(c)) : -1;
+    const keep = rows.filter(r => (hc >= 0 && hit(r[hc])) || hit(r.slice(0, 2).join(" ")));
+    if (keep.length) tabs.push({title, cols, rows: keep});
+  };
+  mdTables(x.body).forEach(t => take(t.title, t.cols, t.rows));
+  arr(x.tables).forEach(t => take(t.title || "", arr(t.cols).map(String), arr(t.rows).map(r => arr(r).map(c => String(c ?? "")))));
+  return {metrics: arr(x.metrics).filter(m => hit(m.l) || hit(m.d)), tabs};
+}
+function smmTrade(sg){
+  if (!S.cd) return [];
+  const seen = new Set(), out = [];
+  for (const key of Object.keys(S.cd.nodes)) for (const z of cdSubs(key)) for (const r of arr(z.series)) {
+    if (!/进出口|进口|出口/.test(r.m || "") || seen.has(r.id || r.n)) continue;
+    if (TRADE_SEG.find(s => s.re.test(r.n)) !== sg) continue;  // each indicator in one segment only
+    seen.add(r.id || r.n); out.push(r);
+  }
+  return out;
+}
+function tradeSegs(src){
+  if (src.k === "smm") return TRADE_SEG.filter(sg => smmTrade(sg).length);
+  const es = tradeEntries(src);
+  return TRADE_SEG.filter(sg => es.some(x => { const p = tradePick(x, sg); return p.tabs.length || p.metrics.length; }));
+}
+// a pack's table: text columns on the left, number columns on the right, each heading over its own column
+function tradeTable(cols, rows){
+  const n = Math.max(cols ? cols.length : 0, ...rows.map(r => r.length)), isNum = v => XL2003.num(v) !== undefined;
+  const txt = [...Array(n).keys()].map(j => { const v = rows.map(r => r[j]).filter(c => c != null && String(c).trim() && !/^[—–-]+$/.test(String(c).trim())); return j === 0 || v.filter(isNum).length < v.length * .6; });
+  return '<div class="rz2003-tw"><table>' + (cols ? "<thead><tr>" + [...Array(n).keys()].map(j => "<th" + (txt[j] ? ' class="txt"' : "") + ">" + inline(cols[j] || "") + "</th>").join("") + "</tr></thead>" : "") +
+    "<tbody>" + rows.map(r => "<tr>" + [...Array(n).keys()].map(j => "<td" + (txt[j] ? ' class="txt"' : "") + ">" + inline(r[j] ?? "") + "</td>").join("") + "</tr>").join("") + "</tbody></table></div>";
+}
+const segChain = sg => (CHAINS.find(c => c.k === sg.chain) || {}).c || "var(--blue)";
+
+function tradeHome(){
+  const avail = TRADE_SRC.map(src => new Set(tradeSegs(src).map(sg => sg.k)));
+  let h = '<div class="rz2003-head"><h1>贸易数据</h1><span class="count">' + TRADE_SRC.length + " 个来源</span></div>" +
+    '<p class="rz2003-note">腾道、GTT 和 SMM 海关数据，按产业链环节看进出口：总量、分国别、分企业。点来源或环节进去，表格都能导出 Excel。</p>';
+  h += '<section class="rz2003-segs" data-ryantey2003="trade-sources"><div class="grid">' + TRADE_SRC.map((src, i) => '<a class="seg" href="#/x/' + src.k + '" style="--c:var(--blue)"><span class="no">' + String(i + 1).padStart(2, "0") +
+    "</span><b>" + esc(src.full) + "</b><small>" + esc(src.lead) + '</small><span class="subs">' + (avail[i].size ? TRADE_SEG.filter(sg => avail[i].has(sg.k)).map(sg => esc(sg.n)).join(" · ") : "还没有数据") + "</span>" +
+    '<span class="cnt">' + (src.re ? tradeEntries(src).length + " 份数据包 · " : "") + avail[i].size + " 个环节</span></a>").join("") + "</div></section>";
+  h += '<div class="rz2003-sec"><h2>环节 × 来源</h2></div><div class="rz2003-tw" data-noxl><table><thead><tr><th>环节</th>' + TRADE_SRC.map(s => "<th>" + esc(s.n) + "</th>").join("") + "</tr></thead><tbody>" +
+    TRADE_SEG.filter(sg => avail.some(a => a.has(sg.k))).map(sg => '<tr><td class="txt">' + esc((sg.chain === "pv" ? "光伏 · " : "储能 · ") + sg.n) + "</td>" +
+      TRADE_SRC.map((src, i) => "<td>" + (avail[i].has(sg.k) ? '<a href="#/x/' + src.k + "/" + sg.k + '">查看 →</a>' : '<span style="color:var(--ink-3)">—</span>') + "</td>").join("") + "</tr>").join("") + "</tbody></table></div>";
+  const packs = TRADE_SRC.flatMap(tradeEntries);
+  if (packs.length) h += '<div class="rz2003-sec"><h2>数据包</h2><span>' + packs.length + " 份</span></div>" + cards(packs);
+  return h;
+}
+function tradeSource(src){
+  const segs = tradeSegs(src), es = tradeEntries(src), notes = tradeNotes(src);
+  let h = '<div class="rz2003-head"><h1>' + esc(src.full) + '</h1><span class="count">' + segs.length + " 个环节</span></div><p class=\"rz2003-note\">" + esc(src.lead) + "</p>";
+  if (!segs.length) h += '<div class="rz2003-empty">资料库里还没有' + esc(src.n) + "的数据。把数据包存进资料库（类型选「数据集」，标题或标签写上「" + esc(src.n) + "」），下一次同步后就会出现在这里。</div>";
+  else h += '<section class="rz2003-segs" data-ryantey2003="trade-segs"><div class="grid">' + segs.map((sg, i) => { const c = segChain(sg);
+    const what = src.k === "smm" ? smmTrade(sg).length + " 组数据" : (() => { let t = 0, m = 0; es.forEach(x => { const p = tradePick(x, sg); t += p.tabs.length; m += p.metrics.length; }); return [t && t + " 张表", m && m + " 个数字"].filter(Boolean).join(" · "); })();
+    return '<a class="seg" href="#/x/' + src.k + "/" + sg.k + '" style="--c:' + c + '"><span class="no">' + String(i + 1).padStart(2, "0") + "</span><b>" + esc(sg.n) + "</b><small>" + (sg.chain === "pv" ? "光伏" : "储能") + (sg.hs.length ? " · HS " + esc(sg.hs.join(" / ")) : "") + '</small><span class="cnt">' + esc(what) + "</span></a>"; }).join("") + "</div></section>";
+  if (es.length) h += '<div class="rz2003-sec"><h2>数据包</h2><span>' + es.length + " 份</span></div>" + cards(es);
+  if (notes.length) h += '<div class="rz2003-sec"><h2>相关说明</h2></div>' + cards(notes);
+  return h;
+}
+function tradeSegment(src, sg){
+  const other = TRADE_SRC.filter(s => s !== src && tradeSegs(s).includes(sg)), c = segChain(sg), sheets = [];
+  let body = "", n = 0;
+  if (src.k === "smm") {
+    const list = smmTrade(sg); n = list.length;
+    if (list.length) { body += '<section class="rz2003-cd" style="--c:' + c + '" data-ryantey2003="trade-smm"><div class="hd"><h2>' + esc(sg.n) + "进出口</h2><span>" + list.length + " 组数据</span></div>" + seriesGroups(list) + "</section>" + cdSource(); sheets.push(...xlSeries(list, "")); }
+  } else for (const x of tradeEntries(src)) {
+    const p = tradePick(x, sg); if (!p.tabs.length && !p.metrics.length) continue;
+    n += p.tabs.length;
+    body += '<div class="rz2003-sec"><h2><a href="#/e/' + encodeURIComponent(x.id) + '">' + esc(x.title) + "</a></h2><span>" + esc([x.period || x.date, x.updated && x.updated !== x.date ? "更新 " + x.updated : ""].filter(Boolean).join(" · ")) + "</span></div>";
+    if (p.metrics.length) { body += '<div class="rz2003-metrics">' + p.metrics.map(m => '<div class="rz2003-metric"><div class="l">' + esc(m.l) + '</div><div class="v">' + esc(m.v) + (m.u ? "<small>" + esc(m.u) + "</small>" : "") + "</div>" + (m.d ? '<div class="d">' + esc(m.d) + "</div>" : "") + "</div>").join("") + "</div>";
+      sheets.push({name: "要点", rows: [["项目", "数值", "单位", "说明"], ...p.metrics.map(m => { const v = XL2003.num(m.v); return [m.l || "", v === undefined ? m.v : v, m.u || "", m.d || ""]; })]}); }
+    for (const t of p.tabs) { body += (t.title ? '<h3 class="rz2003-xth">' + esc(t.title) + "</h3>" : "") + tradeTable(t.cols, t.rows); sheets.push({name: t.title || "数据表", rows: [t.cols || [], ...t.rows.map(r => r.map(v => { const q = XL2003.num(v); return q === undefined ? v : q; }))].filter(r => r.length)}); }
+  }
+  let h = '<div class="rz2003-head"><h1>' + esc(src.n + " · " + sg.n) + '</h1><span class="count">' + n + (src.k === "smm" ? " 组数据" : " 张表") + "</span>" + (sheets.length ? xlBtn(() => ({title: src.n + " " + sg.n + " 贸易数据", src: src.full, sheets})) : "") + "</div>" +
+    '<p class="rz2003-note">' + esc(src.lead) + (src.k === "smm" ? "" : " 下面摘自资料库里的数据包，标题点进去看全文和口径。") + "</p>";
+  if (other.length) h += '<nav class="rz2003-subnav" aria-label="其他来源"><span>也看</span>' + other.map(s => '<a class="rz2003-chip" href="#/x/' + s.k + "/" + sg.k + '">' + esc(s.n + " · " + sg.n) + "</a>").join("") + '<a class="rz2003-chip pg" href="#/n/' + sg.node + '">' + esc(nodeLabel(sg.node)) + " 产业链 →</a></nav>";
+  return h + (body || '<div class="rz2003-empty">这个来源还没有' + esc(sg.n) + "的数据。</div>");
 }
 
 /* ---------- chain knowledge ----------
@@ -2075,6 +2202,13 @@ function route(){
     else if (S.fin.stages.some(z => z.n === arg)) { h = finStageView(arg); crumb = [["财报分析", "#/f"], [arg]]; }
     else h = '<div class="rz2003-empty">找不到这家公司或环节。<br><br><a href="#/f">回到财报分析</a></div>';
     nav = co ? "#/f/" + encodeURIComponent(c.s) : arg && S.fin.stages.some(z => z.n === arg) ? "#/f/" + encodeURIComponent(arg) : "#/f"; page = "f"; }
+  else if (kind === "x") {
+    const [sk, gk] = arg.split("/"), src = TRADE_SRC.find(z => z.k === sk), sg = TRADE_SEG.find(z => z.k === gk);
+    if (!sk) { h = tradeHome(); crumb = [["贸易数据"]]; nav = "#/x"; }
+    else if (src && !gk) { h = tradeSource(src); crumb = [["贸易数据", "#/x"], [src.n]]; nav = "#/x/" + sk; }
+    else if (src && sg) { h = tradeSegment(src, sg); crumb = [["贸易数据", "#/x"], [src.n, "#/x/" + sk], [sg.n]]; nav = "#/x/" + sk + "/" + gk; }
+    else { h = '<div class="rz2003-empty">找不到这部分贸易数据。<br><br><a href="#/x">回到贸易数据</a></div>'; crumb = [["贸易数据", "#/x"]]; nav = "#/x"; }
+    page = "x"; }
   else if (kind === "t" && TYPES[arg]) { h = listView(TYPES[arg].n, S.items.filter(x => x.type === arg), "", ""); crumb = [["资料类型"], [TYPES[arg].n]]; nav = "#/t/" + arg; }
   else if (kind === "g" && !arg) { h = geoView(); crumb = [["国家与地区"]]; nav = "#/g"; }
   else if (kind === "g") {
@@ -2095,10 +2229,11 @@ function route(){
   document.body.dataset.page = page;
   $("crumb").innerHTML = crumb.length ? '<a href="#/">首页</a>' + crumb.map(([t, href]) => "<i>/</i>" + (href ? '<a href="' + href + '">' + esc(t) + "</a>" : "<span>" + esc(t) + "</span>")).join("") : "<span>资料库首页</span>";
   for (const a of $("nav").querySelectorAll("[data-nav]")) { if (a.dataset.nav === nav) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); }
-  const inCh = (nav.match(/^#\/[cn]\/([a-z]+)/) || [])[1] || (nav.startsWith("#/f") ? "fin" : "") || (kind === "p" && PAGES[arg] ? PAGES[arg].chain : "");
+  const inCh = (nav.match(/^#\/[cn]\/([a-z]+)/) || [])[1] || (nav.startsWith("#/f") ? "fin" : "") || (nav.startsWith("#/x") ? "trade" : "") || (kind === "p" && PAGES[arg] ? PAGES[arg].chain : "");
   for (const c of $("nav").querySelectorAll(".rz2003-chain")) c.classList.toggle("in", c.dataset.chain === inCh);
   if (inCh) openFold(inCh, true);
   if (kind === "n" && arg.includes(":")) openFold(arg, true);
+  if (kind === "x" && arg) openFold("trade:" + arg.split("/")[0], true);
   if (kind !== "q") { $("q").value = ""; window.scrollTo(0, 0); }
   menu(false);
   if (page === "p") showPage(arg);
