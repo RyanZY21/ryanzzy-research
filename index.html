@@ -2237,8 +2237,8 @@ function niceMax(v){ if (v <= 0) return 1; const p = Math.pow(10, Math.floor(Mat
 function frame(el, H){ const W = Math.max(320, el.clientWidth || 600); return {W, H, L: 58, R: 12, T: 10, B: 26}; }
 function axes(f, max, fmt, labels){
   let s = ""; for (let k = 0; k <= 4; k++) { const y = f.T + (f.H - f.T - f.B) * (1 - k / 4); s += '<line class="gl" x1="' + f.L + '" x2="' + (f.W - f.R) + '" y1="' + y + '" y2="' + y + '"/><text x="' + (f.L - 6) + '" y="' + (y + 4) + '" text-anchor="end">' + fmt(max * k / 4) + "</text>"; }
-  const n = labels.length, bw = (f.W - f.L - f.R) / Math.max(1, n), step = Math.max(1, Math.ceil(n / Math.floor((f.W - f.L - f.R) / 54)));
-  labels.forEach((l, i) => { if (i % step === 0 || i === n - 1 && n - 1 - Math.floor((n - 1) / step) * step >= step / 2) s += '<text x="' + (f.L + bw * (i + .5)) + '" y="' + (f.H - 6) + '" text-anchor="middle">' + esc(l) + "</text>"; });
+  const n = labels.length, bw = (f.W - f.L - f.R) / Math.max(1, n), step = Math.max(1, Math.ceil(n / Math.max(1, Math.floor((f.W - f.L - f.R) / 66))));
+  labels.forEach((l, i) => { if ((n - 1 - i) % step === 0) s += '<text x="' + (f.L + bw * (i + .5)) + '" y="' + (f.H - 6) + '" text-anchor="middle">' + esc(l) + "</text>"; });
   return s;
 }
 function columns(el, labels, vals, opt){
@@ -2338,31 +2338,48 @@ const HOME = () => TD ? (F.d === "0" ? "dst" : "org") : "r";    // 申报一方
 const VUNIT = () => "美元";
 
 /* ---------- 总量趋势 ---------- */
+/* ryantey2003 · months whose WEIGHT is still short. Sources that carry weight (Korea, the EU, Chile…) report later than the ones
+   that only carry value (China's statistics have no weight at all), so the value of a month can look complete while its tonnes
+   are a fraction. Same rule as the builder's incomplete(): walking back from the newest month, a month is flagged while the
+   sources that have reported weight for it covered under 85% of the weight they averaged over the six months before. */
+function kgShort(ms){
+  const flag = new Set(); if (TD ? F.s !== "" : F.r !== "") return flag;
+  const who = TD ? C.s : C.r, tab = new Map();
+  for (const i of FIDX) { if (!(C.kg[i] > 0)) continue; let a = tab.get(C.m[i]); if (!a) tab.set(C.m[i], a = new Map()); a.set(who[i], (a.get(who[i]) || 0) + C.kg[i]); }
+  for (let j = ms.length - 1; j >= Math.max(0, ms.length - 6); j--) {
+    const prior = ms.slice(Math.max(0, j - 6), j); if (prior.length < 3) break;
+    const typ = new Map(); prior.forEach(m => (tab.get(m) || new Map()).forEach((v, w) => typ.set(w, (typ.get(w) || 0) + v / prior.length)));
+    let tot = 0, got = 0; const cur = tab.get(ms[j]) || new Map(); typ.forEach((v, w) => { tot += v; if (cur.get(w) > 0) got += v; });
+    if (tot > 0 && got / tot < 0.85) flag.add(ms[j]); else break;
+  }
+  return flag;
+}
 function tTrend(p){
   const ms = monthsIn(), by = aggBy(C.m), lab = ms.map(m => YM[m]), g = m => by.get(m) || {v: 0, kg: 0, n: 0, pv: 0, pk: 0};
   const vs = ms.map(m => g(m).v), ks = ms.map(m => g(m).kg / 1000), ps = ms.map(m => price(g(m).pv, g(m).pk));
   const cp = DIMS[CP()], top = sorted(aggBy(cp.col())).slice(0, 10), t = totals();
+  const kq = kgShort(ms);
   let rows = ""; for (let j = ms.length - 1; j >= 0; j--) { const m = ms[j], o = g(m), pv = j > 0 ? g(ms[j - 1]) : null, py = prevYear(m), y = py >= 0 ? by.get(py) : null;
-    rows += "<tr><td class=t>" + YM[m] + (PARTIAL.has(m) ? '<span style="color:var(--warn)">（数据未齐）</span>' : "") + '</td><td class=n>' + money(o.v) + "</td><td class=n>" + ton(o.kg) + "</td><td class=n>" + pfmt(price(o.pv, o.pk)) + "</td><td>" + sgn(pv && pv.v ? (o.v - pv.v) / pv.v : null) + "</td><td>" + sgn(y && y.v ? (o.v - y.v) / y.v : null) + "</td></tr>"; }
+    rows += "<tr><td class=t>" + YM[m] + (PARTIAL.has(m) ? '<span style="color:var(--warn)">（数据未齐）</span>' : "") + '</td><td class=n>' + money(o.v) + "</td><td class=n>" + ton(o.kg) + (kq.has(m) ? '<span style="color:var(--warn)">（未齐）</span>' : "") + "</td><td class=n>" + pfmt(price(o.pv, o.pk)) + "</td><td>" + sgn(!PARTIAL.has(m) && pv && pv.v ? (o.v - pv.v) / pv.v : null) + "</td><td>" + sgn(!PARTIAL.has(m) && y && y.v ? (o.v - y.v) / y.v : null) + "</td></tr>"; }   // no change on a month that is still being filled in
   p.innerHTML = '<div class="row"><div class="card"><h3>月度金额' + xb("trend") + '</h3><div class="sub">申报金额，美元' + (ms.some(m => PARTIAL.has(m)) ? "；浅色 = 数据未齐（部分数据源 / 申报国还没报）" : "") + '</div><div class="chart" id="ti-c1"></div></div>' +
-    '<div class="card"><h3>月度重量</h3><div class="sub">吨' + (TD ? "；部分数据源没有重量（如中国海关统计、越南、印度），重量偏低" : "") + '</div><div class="chart" id="ti-c2"></div></div></div>' +
+    '<div class="card"><h3>月度重量</h3><div class="sub">吨' + (TD ? "；部分数据源没有重量（如中国海关统计、越南、印度），重量偏低" : "") + (kq.size || ms.some(m => PARTIAL.has(m)) ? "；浅色 = 重量未齐（报重量的数据源还没报到这个月，不是真的下降）" : "") + '</div><div class="chart" id="ti-c2"></div></div></div>' +
     '<div class="row"><div class="card"><h3>月度单价</h3><div class="sub">美元/千克 = 金额 ÷ 重量，只算两者都有的记录' + (hsIn().length > 1 ? "；每个产品一条线" : "") + (/^(854143|854142)$/.test(HS[+String(F.h).split(",")[0]]) ? "；组件、电池片按重量算的单价只能看趋势，不等于美元/瓦" : "") + '</div><div class="chart" id="ti-c3"></div></div>' +
     '<div class="card"><h3>' + cp.n + " 前十</h3><div class=sub>筛选期合计，点一行按它筛选</div><div class=tw><table><thead><tr><th class=t>" + cp.n + "</th><th>金额</th><th>占比</th><th>重量</th><th>单价</th></tr></thead><tbody>" +
     top.map(([k, o]) => '<tr class="click" data-k="' + k + '"><td class=t>' + esc(cp.name(k)) + "</td><td class=n>" + money(o.v) + "</td><td class=n>" + pct(t.v ? o.v / t.v : 0) + '<span class="bar" style="width:' + Math.max(2, (t.v ? o.v / t.v : 0) * 90) + 'px"></span></td><td class=n>' + ton(o.kg) + "</td><td class=n>" + pfmt(price(o.pv, o.pk)) + "</td></tr>").join("") + "</tbody></table></div></div></div>" +
     '<div class="card"><h3>月度明细（新月份在上）</h3><div class="sub">环比、同比按金额</div><div class="tw" style="max-height:380px"><table><thead><tr><th class=t>月份</th><th>金额</th><th>重量</th><th>单价 美元/千克</th><th>环比</th><th>同比</th></tr></thead><tbody>' + rows + "</tbody></table></div></div>";
-  const pm = ms.map(m => PARTIAL.has(m)), m0 = ms[0], v = VAL(), per = new Map();
+  const pm = ms.map(m => PARTIAL.has(m)), pk2 = ms.map(m => PARTIAL.has(m) || kq.has(m)), m0 = ms[0], v = VAL(), per = new Map();
   for (const i of FIDX) { const h = C.h[i]; let a = per.get(h); if (!a) per.set(h, a = ms.map(() => ({v: 0, kg: 0, pv: 0, pk: 0})));
     const o = a[C.m[i] - m0]; o.v += v[i]; o.kg += C.kg[i]; if (v[i] > 0 && C.kg[i] > 0 && !C.bad[i]) { o.pv += v[i]; o.pk += C.kg[i]; } }
   const ph = hsIn().filter(h => per.has(h));
   if (ph.length > 1) {   // several products: each in its own colour, stacked; unit prices one line per product (a mixed average means nothing)
     const ser = f => ph.map(h => ({n: hsShort(h), c: hsCol(h), y: per.get(h).map(f)}));
     stack($("ti-c1"), lab, ser(o => o.v), {label: "月度金额（分产品）", fmt: moneyS, dim: pm});
-    stack($("ti-c2"), lab, ser(o => o.kg / 1000), {label: "月度重量（分产品）", fmt: v => tonS(v * 1000), dim: pm});
+    stack($("ti-c2"), lab, ser(o => o.kg / 1000), {label: "月度重量（分产品）", fmt: v => tonS(v * 1000), dim: pk2});
     lines($("ti-c3"), lab, ser(o => price(o.pv, o.pk)), {label: "月度单价（分产品）"});
     const lg = legend(ser(() => 0)); ["ti-c1", "ti-c2", "ti-c3"].forEach(id => $(id).insertAdjacentHTML("afterend", lg));
   } else {
     columns($("ti-c1"), lab, vs, {label: "月度金额", fmt: moneyS, dim: pm, tipFmt: i => money(vs[i]) + (pm[i] ? "<br>数据未齐" : "")});
-    columns($("ti-c2"), lab, ks, {label: "月度重量", fmt: v => tonS(v * 1000), dim: pm, tipFmt: i => ton(ks[i] * 1000) + (pm[i] ? "<br>数据未齐" : "")});
+    columns($("ti-c2"), lab, ks, {label: "月度重量", fmt: v => tonS(v * 1000), dim: pk2, tipFmt: i => ton(ks[i] * 1000) + (pk2[i] ? "<br>重量未齐" : "")});
     lines($("ti-c3"), lab, [{n: "单价 美元/千克", y: ps, c: "var(--pc)"}], {label: "月度单价"});
   }
   p.querySelectorAll("tr.click").forEach(tr => tr.onclick = () => setF(CP(), tr.dataset.k));
