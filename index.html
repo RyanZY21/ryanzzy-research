@@ -66,7 +66,7 @@ a{color:var(--blue)}
 .rz2003-slogan{font:400 .5em/1.3 var(--f-serif);letter-spacing:.16em;color:var(--ink-2)}
 .rz2003-foot-acts{display:flex;gap:.4rem}
 /* ryantey2003 · trade intelligence (贸易数据 → 腾道 / GTT), scoped to .rz2003-ti */
-:root{--s1:light-dark(#2B78D6,#6AA6F2);--s2:light-dark(#E9772F,#F0955C);--s3:light-dark(#12A98C,#4CC7AE);--s4:light-dark(#DDA01A,#E3B955);--s5:light-dark(#DB6C9B,#EC8FB4);--s6:light-dark(#3E9B4F,#72C283);--s7:light-dark(#6F56D9,#A99AF0);--s8:light-dark(#DE4F4C,#EE827F);--s0:light-dark(#A9B0BA,#62748C)}
+:root{--s1:light-dark(#2B78D6,#6AA6F2);--s2:light-dark(#E9772F,#F0955C);--s3:light-dark(#12A98C,#4CC7AE);--s4:light-dark(#DDA01A,#E3B955);--s5:light-dark(#2A9CC2,#5EC4E4);--s6:light-dark(#A9683F,#D6996F);--s7:light-dark(#6F56D9,#A99AF0);--s8:light-dark(#DE4F4C,#EE827F);--s0:light-dark(#A9B0BA,#62748C)}
 .rz2003-ti .num,.rz2003-ti td.n{font-variant-numeric:tabular-nums}
 .rz2003-ti svg rect.part{fill-opacity:.22;stroke-width:1.2;stroke-dasharray:4 3}  /* 数据未齐 */
 .rz2003-ti .ti-filters{display:flex;flex-wrap:wrap;gap:.7rem .8rem;align-items:flex-end;padding:1rem 1.1rem;background:var(--surface);border:1px solid var(--line);border-radius:8px}
@@ -2034,7 +2034,7 @@ const CFG = RAW.cfg, TD = CFG.kind === "tendata";
 /* ryantey2003 · trade intelligence app. One file, no network: data is gzip+base64 in #dat. */
 const PAL = ["var(--s1)", "var(--s2)", "var(--s3)", "var(--s4)", "var(--s5)", "var(--s6)", "var(--s7)", "var(--s8)"], OTHER = "var(--s0)";
 /* ryantey2003 · one fixed colour per product on every tab of both platforms (组件 blue, 电池片 orange, 硅片 teal, 多晶硅 gold,
-   逆变器 red, 锂电池 purple, 碳酸锂 pink, 氢氧化锂 green; 硫酸锂, the ninth and smallest, grey). The order was run through the
+   逆变器 red, 锂电池 purple, 碳酸锂 sky blue, 氢氧化锂 terracotta (pink and green until 2026-12-23); 硫酸锂, the ninth and smallest, grey). The order was run through the
    dataviz palette check, light and dark, for every stacking order the site draws (all products, 腾道's five, 锂盐's three). */
 const PCOL = {"280461": "var(--s4)", "381800": "var(--s3)", "854142": "var(--s2)", "854143": "var(--s1)", "850440": "var(--s8)",
   "850760": "var(--s7)", "283691": "var(--s5)", "282520": "var(--s6)", "283329": "var(--s0)"};
