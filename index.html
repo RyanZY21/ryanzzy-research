@@ -66,8 +66,9 @@ a{color:var(--blue)}
 .rz2003-slogan{font:400 .5em/1.3 var(--f-serif);letter-spacing:.16em;color:var(--ink-2)}
 .rz2003-foot-acts{display:flex;gap:.4rem}
 /* ryantey2003 · trade intelligence (贸易数据 → 腾道 / GTT), scoped to .rz2003-ti */
-:root{--s1:light-dark(#257de0,#338ced);--s2:light-dark(#f47230,#e76624);--s3:light-dark(#00b894,#00a888);--s4:light-dark(#f2a600,#d28e05);--s5:light-dark(#ee7fac,#e24d8b);--s6:light-dark(#008a17,#0aac23);--s7:light-dark(#6a4ce2,#9887ef);--s8:light-dark(#ec4647,#eb6263);--s0:light-dark(#A9B0BA,#4E5F7A)}
+:root{--s1:light-dark(#2B78D6,#6AA6F2);--s2:light-dark(#E9772F,#F0955C);--s3:light-dark(#12A98C,#4CC7AE);--s4:light-dark(#DDA01A,#E3B955);--s5:light-dark(#DB6C9B,#EC8FB4);--s6:light-dark(#3E9B4F,#72C283);--s7:light-dark(#6F56D9,#A99AF0);--s8:light-dark(#DE4F4C,#EE827F);--s0:light-dark(#A9B0BA,#62748C)}
 .rz2003-ti .num,.rz2003-ti td.n{font-variant-numeric:tabular-nums}
+.rz2003-ti svg rect.part{fill-opacity:.22;stroke-width:1.2;stroke-dasharray:4 3}  /* 数据未齐 */
 .rz2003-ti .ti-filters{display:flex;flex-wrap:wrap;gap:.7rem .8rem;align-items:flex-end;padding:1rem 1.1rem;background:var(--surface);border:1px solid var(--line);border-radius:8px}
 .rz2003-ti .fg{display:flex;flex-direction:column;gap:.2rem;min-width:0}
 .rz2003-ti .fg label{font-size:.78rem;color:var(--ink-3);font-weight:600}
@@ -2248,7 +2249,7 @@ function columns(el, labels, vals, opt){
   opt = opt || {}; const f = frame(el, opt.h || 240), max = niceMax(Math.max(0, ...vals.map(v => v || 0))), bw = (f.W - f.L - f.R) / Math.max(1, labels.length);
   let s = '<svg viewBox="0 0 ' + f.W + " " + f.H + '" role="img" aria-label="' + esc(opt.label || "柱状图") + '">' + axes(f, max, opt.fmt || moneyS, labels);
   vals.forEach((v, i) => { const hgt = (f.H - f.T - f.B) * (Math.max(0, v || 0) / max), x = f.L + bw * i + Math.max(1, bw * .14), w = Math.max(2, bw * .72), y = f.H - f.B - hgt;
-    s += '<rect data-i="' + i + '" x="' + x + '" y="' + y + '" width="' + w + '" height="' + Math.max(0, hgt) + '" rx="2" fill="' + (opt.color || "var(--pc,var(--s1))") + '"' + (opt.dim && opt.dim[i] ? ' opacity=".4"' : "") + "/>";
+    s += '<rect data-i="' + i + '" x="' + x + '" y="' + y + '" width="' + w + '" height="' + Math.max(0, hgt) + '" rx="2" fill="' + (opt.color || "var(--pc,var(--s1))") + '"' + (opt.dim && opt.dim[i] ? ' class="part" stroke="' + (opt.color || "var(--pc,var(--s1))") + '"' : "") + "/>";
     s += '<rect data-i="' + i + '" x="' + (f.L + bw * i) + '" y="' + f.T + '" width="' + bw + '" height="' + (f.H - f.T - f.B) + '" fill="transparent"/>'; });
   el.innerHTML = s + "</svg>";
   el.onmousemove = e => { const r = e.target.closest("rect[data-i]"); if (!r) return hideTip(); const i = +r.dataset.i; showTip(e, "<b>" + esc(labels[i]) + "</b><br>" + (opt.tipFmt ? opt.tipFmt(i) : esc((opt.fmt || moneyS)(vals[i])))); };
@@ -2277,7 +2278,7 @@ function stack(el, labels, series, opt){
   let s = '<svg viewBox="0 0 ' + f.W + " " + f.H + '" role="img" aria-label="' + esc(opt.label || "堆叠柱状图") + '">' + axes(f, max, share ? (v => Math.round(v * 100) + "%") : (opt.fmt || moneyS), labels);
   for (let i = 0; i < n; i++) { let acc = 0; const x = f.L + bw * i + Math.max(1, bw * .12), w = Math.max(2, bw * .76);
     series.forEach((se, j) => { const v = (se.y[i] || 0) / (share ? (tot[i] || 1) : 1); if (v <= 0) return; const h = (f.H - f.T - f.B) * v / max, y = f.H - f.B - (f.H - f.T - f.B) * (acc + v) / max;
-      s += '<rect data-i="' + i + '" x="' + x + '" y="' + (y + 1) + '" width="' + w + '" height="' + Math.max(0, h - 2) + '" fill="' + se.c + '"' + (opt.dim && opt.dim[i] ? ' opacity=".4"' : "") + "/>"; acc += v; });
+      s += '<rect data-i="' + i + '" x="' + x + '" y="' + (y + 1) + '" width="' + w + '" height="' + Math.max(0, h - 2) + '" fill="' + se.c + '"' + (opt.dim && opt.dim[i] ? ' class="part" stroke="' + se.c + '"' : "") + "/>"; acc += v; });
     s += '<rect data-i="' + i + '" x="' + (f.L + bw * i) + '" y="' + f.T + '" width="' + bw + '" height="' + (f.H - f.T - f.B) + '" fill="transparent"/>'; }
   el.innerHTML = s + "</svg>";
   el.onmousemove = e => { const r = e.target.closest("rect[data-i]"); if (!r) return hideTip(); const i = +r.dataset.i;
@@ -2364,8 +2365,8 @@ function tTrend(p){
   const kq = kgShort(ms);
   let rows = ""; for (let j = ms.length - 1; j >= 0; j--) { const m = ms[j], o = g(m), pv = j > 0 ? g(ms[j - 1]) : null, py = prevYear(m), y = py >= 0 ? by.get(py) : null;
     rows += "<tr><td class=t>" + YM[m] + (PARTIAL.has(m) ? '<span style="color:var(--warn)">（数据未齐）</span>' : "") + '</td><td class=n>' + money(o.v) + "</td><td class=n>" + ton(o.kg) + (kq.has(m) ? '<span style="color:var(--warn)">（未齐）</span>' : "") + "</td><td class=n>" + pfmt(price(o.pv, o.pk)) + "</td><td>" + sgn(!PARTIAL.has(m) && pv && pv.v ? (o.v - pv.v) / pv.v : null) + "</td><td>" + sgn(!PARTIAL.has(m) && y && y.v ? (o.v - y.v) / y.v : null) + "</td></tr>"; }   // no change on a month that is still being filled in
-  p.innerHTML = '<div class="row"><div class="card"><h3>月度金额' + xb("trend") + '</h3><div class="sub">申报金额，美元' + (ms.some(m => PARTIAL.has(m)) ? "；浅色 = 数据未齐（部分数据源 / 申报国还没报）" : "") + '</div><div class="chart" id="ti-c1"></div></div>' +
-    '<div class="card"><h3>月度重量</h3><div class="sub">吨' + (TD ? "；部分数据源没有重量（如中国海关统计、越南、印度），重量偏低" : "") + (kq.size || ms.some(m => PARTIAL.has(m)) ? "；浅色 = 重量未齐（报重量的数据源还没报到这个月，不是真的下降）" : "") + '</div><div class="chart" id="ti-c2"></div></div></div>' +
+  p.innerHTML = '<div class="row"><div class="card"><h3>月度金额' + xb("trend") + '</h3><div class="sub">申报金额，美元' + (ms.some(m => PARTIAL.has(m)) ? "；虚线浅色 = 数据未齐（部分数据源 / 申报国还没报）" : "") + '</div><div class="chart" id="ti-c1"></div></div>' +
+    '<div class="card"><h3>月度重量</h3><div class="sub">吨' + (TD ? "；部分数据源没有重量（如中国海关统计、越南、印度），重量偏低" : "") + (kq.size || ms.some(m => PARTIAL.has(m)) ? "；虚线浅色 = 重量未齐（报重量的数据源还没报到这个月，不是真的下降）" : "") + '</div><div class="chart" id="ti-c2"></div></div></div>' +
     '<div class="row"><div class="card"><h3>月度单价</h3><div class="sub">美元/千克 = 金额 ÷ 重量，只算两者都有的记录' + (hsIn().length > 1 ? "；每个产品一条线" : "") + (/^(854143|854142)$/.test(HS[+String(F.h).split(",")[0]]) ? "；组件、电池片按重量算的单价只能看趋势，不等于美元/瓦" : "") + '</div><div class="chart" id="ti-c3"></div></div>' +
     '<div class="card"><h3>' + cp.n + " 前十</h3><div class=sub>筛选期合计，点一行按它筛选</div><div class=tw><table><thead><tr><th class=t>" + cp.n + "</th><th>金额</th><th>占比</th><th>重量</th><th>单价</th></tr></thead><tbody>" +
     top.map(([k, o]) => '<tr class="click" data-k="' + k + '"><td class=t>' + esc(cp.name(k)) + "</td><td class=n>" + money(o.v) + "</td><td class=n>" + pct(t.v ? o.v / t.v : 0) + '<span class="bar" style="width:' + Math.max(2, (t.v ? o.v / t.v : 0) * 90) + 'px"></span></td><td class=n>' + ton(o.kg) + "</td><td class=n>" + pfmt(price(o.pv, o.pk)) + "</td></tr>").join("") + "</tbody></table></div></div></div>" +

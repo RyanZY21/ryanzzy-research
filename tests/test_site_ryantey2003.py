@@ -782,7 +782,7 @@ class SiteTest(unittest.TestCase):
         self.assertEqual(p.inner_text("#crumb").replace("\n", ""), "首页/贸易数据/GTT/组件")
         self.assertEqual(p.get_attribute('#nav a[href="#/x/gtt/module"]', "aria-current"), "page")
         self.assertEqual(p.locator("#ti-chips .chip .pd").count(), 1)
-        self.assertEqual(p.evaluate("getComputedStyle(document.getElementById('ti-panel')).getPropertyValue('--pc').trim()"), "light-dark(#257de0,#338ced)")  # 组件 = the first palette colour
+        self.assertEqual(p.evaluate("getComputedStyle(document.getElementById('ti-panel')).getPropertyValue('--pc').trim()"), "light-dark(#2B78D6,#6AA6F2)")  # 组件 = the first palette colour
         p.click('#ti-nav .tab[data-t="matrix"]'); p.wait_for_timeout(150)
         self.assertIn("荷兰", p.inner_text("#ti-panel"))
         p.goto(self.srv.url + "#/x/tendata/lithium"); p.wait_for_timeout(600)
