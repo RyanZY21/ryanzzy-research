@@ -286,6 +286,10 @@ class SiteTest(unittest.TestCase):
         self.assertEqual(libs["research"].get_attribute("aria-current"), "page")
         self.assertEqual(libs["trade"].get_attribute("href"), "https://ryanzy21.github.io/ryanzzy-trade/")
         self.assertEqual(libs["cost"].get_attribute("href"), "https://ryanzy21.github.io/ryanzzy-cost/")
+        # the library's own seal, tab icon and title; the other two carry their own colours in the switcher
+        self.assertEqual(p.inner_text("[data-ryantey2003=sign]").replace("\n", ""), "知知识库")
+        self.assertIn("%E7%9F%A5", p.get_attribute("link[rel=icon]", "href")); self.assertTrue(p.title().startswith("知识库"))
+        self.assertEqual(len({p.evaluate("k => getComputedStyle(document.querySelector('#libs [data-lib=' + k + ']'), '::before').backgroundColor", k) for k in ("trade", "cost")}), 2)
         self.assertIsNone(libs["cost"].get_attribute("target"))
         saved = json.loads(p.evaluate("sessionStorage.getItem('rz2003-session-key')"))
         self.assertEqual(saved["kid"], "testkid00001")
