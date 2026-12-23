@@ -13,6 +13,7 @@ import hashlib
 import http.server
 import json
 import os
+import re
 import shutil
 import tempfile
 import threading
@@ -96,6 +97,16 @@ TRADE_GTT = '{"generator": "ryantey2003-trade-intel", "cfg": {"kind": "gtt", "ti
 
 # ryantey2003 · the cost block, as tools/cost_model_ryantey2003.py builds it from its test workbook: TOPCon 210R, BC 210R and storage, three days
 CD["cost"] = json.loads('{"unit":"元/W","source":"m.xlsx","models":[{"k":"210r","n":"TOPCon 210R","u":"元/W","chain":"pv","calc":"recorded","note":"","d":["2026-12-15","2026-12-16","2026-12-17"],"hist":"2026-12-16","cols":{"C":{"n":"硅料价格","v":[35.0,36.0,40.0],"f":"P(\\"SMM-PV-PS-004\\")"},"D":{"n":"硅料单耗","v":[0.02,0.02,0.02]},"E":{"n":"硅料成本","v":[0.056,0.0576,0.064],"f":"C*D*CB"},"P":{"n":"拉棒环节人工成本","v":[0.006,0.006,0.006]},"S":{"n":"拉棒环节","v":[0.062,0.0636,0.07],"f":"E+P"},"AJ":{"n":"硅片利润","v":[0.022,0.0254,0.019],"f":"AK-AL"},"AK":{"n":"硅片价格","v":[0.09,0.095,0.095],"f":"P(\\"SMM-PV-WF-003\\")/10.0"},"AL":{"n":"硅片总成本","v":[0.068,0.0696,0.076],"f":"S+P"},"AZ":{"n":"电池片利润","v":[0.174,0.179,0.199],"f":"BA-BB"},"BA":{"n":"电池片价格","v":[0.27,0.28,0.3],"f":"P(\\"SMM-PV-CL-003\\")"},"BB":{"n":"电池片总成本","v":[0.096,0.101,0.101],"f":"AK+P"},"BX":{"n":"组件总成本","v":[0.276,0.286,0.306],"f":"BA+P"},"BY":{"n":"组件利润","v":[0.434,0.434,0.444],"f":"BZ-BX"},"BZ":{"n":"组件价格","v":[0.71,0.72,0.75],"f":"P(\\"SMM-PV-ZJ-003\\")"},"CB":{"n":"硅料系数","v":[0.08,0.08,0.08],"f":"0.08"}},"kids":{"S":["E","P"],"AL":["S","P"],"BB":["AK","P"],"BX":["BA","P"]},"drv":{"AK":[],"BA":[],"E":["C","D","CB"]},"link":{"AK":"AL","BA":"BB"},"root":"BX","trunk":[],"hold":{},"seq":["C","AK","BA","BZ","CB","E","BB","BX","S","AZ","BY","AL","AJ"],"px":{"SMM-PV-CL-003":[0.27,0.28,0.3],"SMM-PV-PS-004":[35.0,36.0,40.0],"SMM-PV-WF-003":[0.9,0.95,0.95],"SMM-PV-ZJ-003":[0.71,0.72,0.75]},"stages":[{"k":"wafer","n":"硅片","cost":"AL","price":"AK","profit":"AJ"},{"k":"cell","n":"电池片","cost":"BB","price":"BA","profit":"AZ"},{"k":"module","n":"组件","cost":"BX","price":"BZ","profit":"BY"}],"codes":{"SMM-PV-CL-003":{"n":"TOPCon 电池片 210R","u":"元"},"SMM-PV-PS-004":{"n":"N型多晶硅价格指数","u":"元"},"SMM-PV-WF-003":{"n":"N型硅片 210R","u":"元"},"SMM-PV-ZJ-003":{"n":"TOPCon 210R 组件","u":"元"}}},{"k":"bc210r","n":"BC 210R","u":"元/W","chain":"pv","calc":"computed","note":"你成本模型里的结构表（工作表6，电池片-组件一体化）：硅片按 SMM 市场价买进，电池片和组件自己做。价格换成每天的 SMM 价格（表里手填的银浆、靶材等保持表里的数），按现在的单耗把 2025 年以来每天都算出来。","d":["2026-12-15","2026-12-16","2026-12-17"],"hist":"","cols":{"M5":{"n":"硅片","v":[0.0913706,0.0964467,0.0964467],"f":"M6/M7"},"M6":{"n":"N型硅片单价（含税，元/片）","v":[0.9,0.95,0.95],"f":"(P(\\"SMM-PV-WF-003\\"))"},"M7":{"n":"单片瓦数（W/片）","v":[9.85,9.85,9.85]},"M8":{"n":"电池片非硅成本","v":[0.0293461,0.0293461,0.0293461],"f":"M9+M10"},"K9":{"n":"化学试剂价格","v":[0.07,0.07,0.07]},"L9":{"n":"化学试剂单耗","v":[9.67,9.67,9.67]},"M9":{"n":"化学试剂","v":[0.00723888,0.00723888,0.00723888],"f":"K9/L9"},"K10":{"n":"主栅银价格","v":[10596.4,10596.4,10596.4]},"L10":{"n":"主栅银单耗","v":[20.55,20.55,20.55]},"M10":{"n":"主栅银","v":[0.0221072,0.0221072,0.0221072],"f":"K10*L10/1000000/M7"},"M20":{"n":"电池片制造成本","v":[0.120717,0.125793,0.125793],"f":"M5+M8"},"M22":{"n":"组件非硅成本","v":[0.1488,0.15075,0.15075],"f":"M23+M24"},"K23":{"n":"铝边框价格","v":[22000.0,22500.0,22500.0],"f":"(P(\\"SMM-AL-EX-001\\"))"},"L23":{"n":"铝边框单耗","v":[0.0039,0.0039,0.0039]},"M23":{"n":"铝边框","v":[0.0858,0.08775,0.08775],"f":"K23*L23/1000"},"K24":{"n":"背面玻璃价格","v":[15.0,15.0,15.0],"f":"12+3.0"},"L24":{"n":"背面玻璃单耗","v":[0.0042,0.0042,0.0042]},"M24":{"n":"背面玻璃","v":[0.063,0.063,0.063],"f":"K24*L24"},"M34":{"n":"组件制造成本","v":[0.269517,0.276543,0.276543],"f":"M20+M22"},"M35":{"n":"组件三费","v":[0.013,0.013,0.013]},"M36":{"n":"组件完全成本","v":[0.282517,0.289543,0.289543],"f":"M34+M35"},"PZ":{"n":"组件市场价","v":[0.76,0.76,0.77],"f":"P(\\"SMM-PV-ZJ-011\\")"},"FZ":{"n":"组件利润","v":[0.477483,0.470457,0.480457],"f":"PZ-M36"}},"kids":{"M8":["M9","M10"],"M20":["M5","M9","M10"],"M22":["M23","M24"],"M34":["M20","M22"],"M36":["M20","M23","M24","M35"]},"drv":{"M10":["K10","L10","M7"],"M24":["K24","L24"],"M5":["M6","M7"],"M23":["K23","L23"],"M9":["K9","L9"]},"link":{},"root":"M36","trunk":["M20"],"hold":{},"seq":["M6","M9","M10","K23","K24","PZ","M5","M8","M23","M24","M20","M22","M34","M36","FZ"],"px":{"SMM-AL-EX-001":[22000.0,22500.0,22500.0],"SMM-PV-WF-003":[0.9,0.95,0.95],"SMM-PV-ZJ-011":[0.76,0.76,0.77]},"stages":[{"k":"cell","n":"电池片","cost":"M20","price":null,"profit":null},{"k":"module","n":"组件","cost":"M36","price":"PZ","profit":"FZ"}],"codes":{"SMM-AL-EX-001":{"n":"光伏边框","u":"元"},"SMM-PV-WF-003":{"n":"N型硅片 210R","u":"元"},"SMM-PV-ZJ-011":{"n":"BC 210R 组件","u":"元"}}},{"k":"ess-314","n":"储能 314Ah","u":"元/Wh","chain":"ess","calc":"computed","note":"储能系统按 0.5C（2 小时）算：直流侧电池舱用 SMM 5MWh 国内价，PCS 用 SMM 集中式 2.5 MW 价（元/W ÷ 2）。电池舱里电芯用 SMM 314Ah 储能电芯价，其余是电池舱价减电芯价。电芯成本用 SMM 314Ah 理论成本，按你储能拆解平台的单耗（每 GWh 用多少吨材料）乘 SMM 每天的材料价拆开，差额（壳体、结构件、制造费用、折旧等）放在「其他」。变压器、EMS、施工没有 SMM 价格，不在里面。","d":["2026-12-15","2026-12-16","2026-12-17"],"hist":"","cols":{"SYS":{"n":"储能系统（2 小时，直流舱 + PCS）","v":[0.49,0.49,0.5],"f":"DCP+PCSW"},"DCP":{"n":"直流侧电池舱","v":[0.44,0.44,0.45],"f":"P(\\"SMM-LB-ES-002\\")"},"DCC":{"n":"直流侧电池舱","v":[0.44,0.44,0.45],"f":"CELP+OTH"},"OTH":{"n":"舱内其他（PACK 结构件、BMS、温控、消防、舱体、线缆、集成）","v":[0.1,0.1,0.1],"f":"DCP-CELP"},"PCSW":{"n":"PCS（集中式 2.5 MW，按 2 小时折到元/Wh）","v":[0.05,0.05,0.05],"f":"P(\\"SMM-LB-PCS-002\\")/HRS"},"HRS":{"n":"储能时长（小时）","v":[2.0,2.0,2.0]},"CELP":{"n":"电芯","v":[0.34,0.34,0.35],"f":"P(\\"SMM-LB-ES-005\\")"},"CELC":{"n":"电芯成本（SMM 314Ah 理论成本）","v":[0.3,0.3,0.31],"f":"CAT+ANO+ELY+SEP+CUF+ALF+COTH"},"CELF":{"n":"电芯利润","v":[0.04,0.04,0.04],"f":"CELP-CELC"},"THEO":{"n":"SMM 314Ah 理论成本","v":[0.3,0.3,0.31],"f":"P(\\"a12799232\\")"},"GWH":{"n":"每 GWh 的瓦时数","v":[1000000000.0,1000000000.0,1000000000.0]},"QLFP":{"n":"磷酸铁锂单耗（t/GWh）","v":[2200.0,2200.0,2200.0]},"QLCE":{"n":"每吨磷酸铁锂耗碳酸锂（t）","v":[0.245,0.245,0.245]},"QGR":{"n":"人造石墨单耗（t/GWh）","v":[1025.0,1025.0,1025.0]},"QEL":{"n":"电解液单耗（t/GWh）","v":[1300.0,1300.0,1300.0]},"QLP":{"n":"六氟磷酸锂单耗（t/GWh）","v":[155.0,155.0,155.0]},"QSEP":{"n":"隔膜单耗（m²/GWh）","v":[14500000.0,14500000.0,14500000.0]},"QCU":{"n":"铜箔单耗（t/GWh）","v":[575.0,575.0,575.0]},"QAL":{"n":"铝箔单耗（t/GWh）","v":[350.0,350.0,350.0]},"CAT":{"n":"正极（磷酸铁锂）","v":[0.088,0.0902,0.0924],"f":"LIX+FEP"},"LIX":{"n":"锂（碳酸锂）","v":[0.04312,0.045815,0.04851],"f":"P(\\"SMM-Li-LC-001\\")*QLCE*QLFP/GWH"},"FEP":{"n":"磷酸铁及加工","v":[0.04488,0.044385,0.04389],"f":"P(\\"SMM-BM-LFP-005\\")*QLFP/GWH-LIX"},"ANO":{"n":"负极（人造石墨）","v":[0.0205,0.0205,0.0205],"f":"P(\\"SMM-BM-AM-005\\")*QGR/GWH"},"ELY":{"n":"电解液","v":[0.0338,0.0338,0.0338],"f":"LPF+SOL"},"LPF":{"n":"六氟磷酸锂","v":[0.01085,0.01085,0.01085],"f":"P(\\"SMM-BM-EL-003\\")*QLP/GWH"},"SOL":{"n":"溶剂及添加剂","v":[0.02295,0.02295,0.02295],"f":"P(\\"SMM-BM-EL-001\\")*QEL/GWH-LPF"},"SEP":{"n":"隔膜","v":[0.0174,0.0174,0.0174],"f":"P(\\"SMM-BM-SE-007\\")*QSEP/GWH"},"CUF":{"n":"铜箔","v":[0.06325,0.0644,0.066125],"f":"CUM+CUP"},"CUM":{"n":"铜","v":[0.05175,0.0529,0.054625],"f":"P(\\"SMM-CU-RC-001\\")*QCU/GWH"},"CUP":{"n":"铜箔加工费","v":[0.0115,0.0115,0.0115],"f":"P(\\"SMM-CU-CF-001\\")*QCU/GWH"},"ALF":{"n":"铝箔","v":[0.0119,0.0119,0.0119],"f":"P(\\"SMM-AL-AS-012\\")*QAL/GWH"},"COTH":{"n":"其他（壳体、结构件、制造、折旧）","v":[0.06515,0.0618,0.067875],"f":"THEO-CAT-ANO-ELY-SEP-CUF-ALF"}},"kids":{"SYS":["DCP","PCSW"],"DCC":["CELP","OTH"],"CELC":["CAT","ANO","ELY","SEP","CUF","ALF","COTH"],"CAT":["LIX","FEP"],"ELY":["LPF","SOL"],"CUF":["CUM","CUP"]},"drv":{"COTH":["THEO","ANO","SEP","ALF"],"CELP":[],"SEP":["QSEP","GWH"],"ALF":["QAL","GWH"],"PCSW":["HRS"],"ANO":["QGR","GWH"],"LIX":["QLCE","QLFP","GWH"],"SOL":["QEL","GWH","LPF"],"DCP":[],"LPF":["QLP","GWH"],"CUP":["QCU","GWH"],"FEP":["QLFP","GWH","LIX"],"OTH":["DCP","CELP"],"CUM":["QCU","GWH"]},"link":{"DCP":"DCC","CELP":"CELC"},"root":"SYS","trunk":[],"hold":{"COTH":["a12799232"],"OTH":["SMM-LB-ES-002"],"FEP":["SMM-BM-LFP-005"],"SOL":["SMM-BM-EL-001"]},"seq":["DCP","PCSW","CELP","THEO","LIX","ANO","LPF","SEP","CUM","CUP","ALF","SYS","OTH","FEP","SOL","CUF","DCC","CAT","ELY","COTH","CELC","CELF"],"px":{"SMM-AL-AS-012":[34000.0,34000.0,34000.0],"SMM-BM-AM-005":[20000.0,20000.0,20000.0],"SMM-BM-EL-001":[26000.0,26000.0,26000.0],"SMM-BM-EL-003":[70000.0,70000.0,70000.0],"SMM-BM-LFP-005":[40000.0,41000.0,42000.0],"SMM-BM-SE-007":[1.2,1.2,1.2],"SMM-CU-CF-001":[20000.0,20000.0,20000.0],"SMM-CU-RC-001":[90000.0,92000.0,95000.0],"SMM-LB-ES-002":[0.44,0.44,0.45],"SMM-LB-ES-005":[0.34,0.34,0.35],"SMM-LB-PCS-002":[0.1,0.1,0.1],"SMM-Li-LC-001":[80000.0,85000.0,90000.0],"a12799232":[0.3,0.3,0.31]},"stages":[{"k":"cell","n":"电芯","cost":"CELC","price":"CELP","profit":"CELF"},{"k":"cabin","n":"直流侧电池舱","cost":"DCC","price":"DCP","profit":null},{"k":"system","n":"储能系统","cost":"SYS","price":null,"profit":null}],"codes":{"SMM-AL-AS-012":{"n":"SMM-AL-AS-012","u":"元"},"SMM-BM-AM-005":{"n":"SMM-BM-AM-005","u":"元"},"SMM-BM-EL-001":{"n":"SMM-BM-EL-001","u":"元"},"SMM-BM-EL-003":{"n":"SMM-BM-EL-003","u":"元"},"SMM-BM-LFP-005":{"n":"SMM-BM-LFP-005","u":"元"},"SMM-BM-SE-007":{"n":"SMM-BM-SE-007","u":"元"},"SMM-CU-CF-001":{"n":"SMM-CU-CF-001","u":"元/吨"},"SMM-CU-RC-001":{"n":"SMM 1#电解铜","u":"元/吨"},"SMM-LB-ES-002":{"n":"直流侧电池舱 5MWh（国内）","u":"元"},"SMM-LB-ES-005":{"n":"方形铁锂储能电芯 314Ah","u":"元"},"SMM-LB-PCS-002":{"n":"集中式 PCS 2500kW","u":"元"},"SMM-Li-LC-001":{"n":"电池级碳酸锂","u":"元/吨"},"a12799232":{"n":"314Ah 储能电芯理论成本","u":"元"}}}]}')
+# the storage tree comes twice: 含税 and, every money figure / 1.13, 不含税
+def without_vat(m):
+    x = json.loads(json.dumps(m)); x.update(k=m["k"] + "-ex", tax="不含税")
+    for c in x["cols"].values():
+        if "f" in c:
+            c["f"] = re.sub(r'(P\("[^"]+"\))', r"\1/1.13", c["f"]); c["v"] = [v / 1.13 for v in c["v"]]
+    return x
+
+
+ESS = CD["cost"]["models"][-1]; ESS.update(tax="含税", cn={"1.13": "增值税"}); CD["cost"]["models"].append(without_vat(ESS))
 
 
 def grouped_model(bc):
@@ -976,7 +987,8 @@ class SiteTest(unittest.TestCase):
         p.goto(self.srv.url + "#/k/ess-314"); p.wait_for_timeout(600)
         self.assertEqual(p.inner_text("#crumb").replace("\n", ""), "首页/储能产业链/储能成本拆解")
         self.assertEqual(p.locator('[aria-label="型号"]').count(), 0)
-        self.assertIn("储能成本拆解", p.inner_text(".rz2003-head h1"))
+        self.assertEqual([(e.inner_text(), e.get_attribute("aria-current")) for e in p.locator('[aria-label="口径"] a').all()], [("含税", "true"), ("不含税", None)])
+        self.assertIn("储能成本拆解", p.inner_text(".rz2003-head h1")); self.assertIn("储能 314Ah · 含税 · 元/Wh", p.inner_text(".rz2003-head .count"))
         root = txt("#ct-n-0-SYS")
         self.assertIn("0.5000", root); self.assertIn("储能系统成本 0.5000 元/Wh", txt("#ctRes"))  # 0.45 cabin + 0.1 元/W PCS over 2 hours
         self.assertEqual(p.locator("#ctTree .ct-lv").count(), 4)  # system → cabin, PCS → cell, the rest → the cell's items
@@ -996,7 +1008,32 @@ class SiteTest(unittest.TestCase):
             p.click(".rz2003-head .rz2003-xlb")
         book = read_xlsx(d.value.path())
         self.assertEqual(book["成本树"][0][2], "元/Wh")
+        # 不含税: the same tree, day and assumption, every figure / 1.13; the sliders keep SMM's own quotes
+        p.click('[aria-label="口径"] a >> text="不含税"'); p.wait_for_timeout(700)
+        self.assertTrue(p.url.endswith("#/k/ess-314-ex")); self.assertIn("储能 314Ah · 不含税 · 元/Wh", p.inner_text(".rz2003-head .count"))
+        self.assertIn("现在是不含税", p.inner_text(".ct-top"))
+        self.assertEqual(p.inner_text("#crumb").replace("\n", ""), "首页/储能产业链/储能成本拆解")
+        self.assertIn("成本 0.2786 ▲ 0.0043 市场价 0.3140 ▲ 0.0043 利润 +0.0354", txt("#ct-n-2-CELP"))   # (0.31 + 0.004851) / 1.13, (0.35 + 0.004851) / 1.13
+        self.assertIn("储能系统成本 0.4468 元/Wh", txt("#ctRes"))
+        p.click("[data-ctreset]"); p.wait_for_timeout(300)
+        self.assertIn("储能系统成本 0.4425 元/Wh", txt("#ctRes")); self.assertIn("0.35 元", txt('[id="ct-sv-SMM-LB-ES-005"]'))
+        p.click("#ct-n-3-SEP"); p.wait_for_timeout(300)
+        self.assertIn("÷ 增值税 1.13", txt("#ctF"))
+        with p.expect_download(timeout=30000) as d:
+            p.click(".rz2003-head .rz2003-xlb")
+        self.assertIn("不含税", d.value.suggested_filename)
+        self.assertAlmostEqual(read_xlsx(d.value.path())["成本树"][1][2], 0.5 / 1.13)
         self.assertEqual(p.errors, [])
+
+    def test_cost_tree_before_tax_versions(self):
+        # chain data from before the two versions: one storage tree, no switch
+        old = json.loads(json.dumps(CD)); old["cost"]["models"].pop(); old["cost"]["models"][-1].pop("tax"); iv = os.urandom(12)
+        box = json.dumps({"generator": RT2003 + "-research-site", "v": 1, "kid": "testkid00001", "iv": b64(iv),
+                          "ct": b64(AESGCM(self.raw).encrypt(iv, gzip.compress(json.dumps(old, ensure_ascii=False).encode()), None))})
+        p = self.page(); p.route("**/page_chain-data_*", lambda r: r.fulfill(body=box, content_type="application/json")); p.goto(self.srv.url); self.unlock(p)
+        p.goto(self.srv.url + "#/k/ess-314"); p.wait_for_timeout(600)
+        self.assertEqual(p.locator('[aria-label="口径"]').count(), 0); self.assertIn("储能 314Ah · 元/Wh", p.inner_text(".rz2003-head .count"))
+        self.assertNotIn("含税", p.inner_text(".ct-top > p")); self.assertEqual(p.errors, [])
 
     def test_cost_tree_layout(self):
         # small items of a kind share a node; the tree fits the page (no scroll box of its own), with the sliders beside it on a laptop
@@ -1037,7 +1074,7 @@ class SiteTest(unittest.TestCase):
             return {cut, page: document.documentElement.scrollWidth - document.documentElement.clientWidth, scroll: getComputedStyle(t).overflowX}; }"""
         for w, h in ((1920, 947), (1440, 900), (1280, 720), (1024, 768), (390, 844)):
             p.set_viewport_size({"width": w, "height": h}); p.wait_for_timeout(350)
-            for hash_ in ("#/k/hjt210", "#/k/ess-314"):
+            for hash_ in ("#/k/hjt210", "#/k/ess-314", "#/k/ess-314-ex"):
                 p.goto(self.srv.url + hash_); p.wait_for_timeout(400)
                 f = p.evaluate(fits)
                 self.assertEqual((f["cut"], f["scroll"]), (0, "visible"), (w, hash_)); self.assertLessEqual(f["page"], 0, (w, hash_))
