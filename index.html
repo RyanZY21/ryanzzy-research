@@ -1584,20 +1584,23 @@ function ctChg(v){   // two decimals: cost items move by fractions of a percent
 // a change in 元/W, red when it rises, green when it falls (ryantey2003)
 const ctDelta = v => v == null ? "—" : Math.abs(v) < 5e-5 ? '<span class="rz2003-chg">0</span>' : '<span class="rz2003-chg ' + (v > 0 ? "up" : "dn") + '">' + (v > 0 ? "▲ " : "▼ ") + ctFmt(Math.abs(v)) + "</span>";
 const ctPriceName = (m, code) => (m.codes[code] || {n: code}).n;
-const ctShort = n => n.replace(/^光伏/, "").replace(/成本$/, "").replace(/^(?:电池片|组件|拉棒|切片)环节(?=.)/, "").replace(/价格$/, "").replace(/^([^+]+)\+.+$/, "$1等").replace(/（[^）]*）$/, "") || n;
+const ctShort = n => n.replace(/^光伏/, "").replace(/成本$/, "").replace(/^(?:硅片|电池片|组件|拉棒|切片)环节(?=.)/, "").replace(/价格$/, "").replace(/^([^+]+)\+.+$/, "$1等").replace(/（[^）]*）$/, "") || n;
 const ctTok = f => f.match(/P\("[^"]+"\)|[A-Z][A-Z0-9_]*|\d+(?:\.\d+)?(?:[eE][-+]?\d+)?|[-+*/()]/g) || [];
 const ctU = m => (m && m.u) || "元/W";
 const ctTrunk = (m, k) => !!(m.link[k] || arr(m.trunk).includes(k));   // a stage node that opens by default
 const CT_CHAIN = {pv: {t: "光伏组件成本拆解", c: "光伏产业链"}, ess: {t: "储能成本拆解", c: "储能产业链"}};
 const ctIsP = t => t.startsWith('P("');   // a price, not column P
+// a number inside a formula: small consumptions keep three digits (0.00000645), so the printed sum gives the printed result
+const ctNum = v => v == null ? "—" : v && Math.abs(v) < .01 ? (Math.abs(v) < 1e-6 ? v.toPrecision(3) : v.toFixed(2 - Math.floor(Math.log10(Math.abs(v))))) : Math.abs(v) >= 100 ? ctFmt(v) : String(+v.toPrecision(5));
 // a formula in words and in numbers: 硅料价格 × 硅料单耗 × 硅料系数 = 35.62 × 0.02 × 0.0795
 function ctFormula(m, col, i, val, px){
   const f = m.cols[col] && m.cols[col].f; if (!f) return null;
   val = val || (k => ctV(m, k, i)); px = px || (c => m.px[c] ? m.px[c][i] : null);
   const tok = ctTok(f), op = {"*": " × ", "/": " ÷ ", "+": " + ", "-": " − "};
-  const words = tok.map(t => op[t] || (ctIsP(t) ? ctPriceName(m, t.slice(3, -2)) : /^[A-Z]/.test(t) ? (m.cols[t] ? m.cols[t].n : t) : /[()]/.test(t) ? t : "系数 " + (+t).toPrecision(4))).join("");
-  const nums = tok.map(t => op[t] || (ctIsP(t) ? fmtV(px(t.slice(3, -2))) : /^[A-Z]/.test(t) ? ctFmt(val(t)) : /[()]/.test(t) ? t : (+t).toPrecision(4))).join("");
-  return {words, nums};
+  const words = tok.map(t => op[t] || (ctIsP(t) ? ctPriceName(m, t.slice(3, -2)) : /^[A-Z]/.test(t) ? (m.cols[t] ? m.cols[t].n : t) : /[()]/.test(t) ? t : ((m.cn || {})[String(+t)] || "系数") + " " + ctNum(+t))).join("");
+  const now = ctEval(m, i, {})[col], was = ctV(m, col, i), old = !m.kids[col] && now != null && was != null && Math.abs(now - was) > Math.max(2e-4, Math.abs(was) * .01);
+  const nums = tok.map(t => op[t] || (ctIsP(t) ? fmtV(px(t.slice(3, -2))) : /^[A-Z]/.test(t) ? ctNum(val(t)) : /[()]/.test(t) ? t : ctNum(+t))).join("");
+  return {words, nums, old};   // old: this day used other inputs, so today's formula does not give its number
 }
 // the model's formulas over one day, with some SMM prices replaced; fix = columns held at a given value
 function ctEval(m, i, over, fix){
@@ -1769,7 +1772,7 @@ function ctPaint(){
   // the selected item
   const col = CM.sel && m.cols[CM.sel] ? CM.sel : m.root, c = m.cols[col], f = ctFormula(m, col, i, val, px), L = m.link[col], F = $("ctF");
   if (F) { $("ctDetNow").textContent = ctFmt(val(col)) + " " + ctU(m) + " · " + m.d[i] + (sim ? " · 测算" : "");
-    F.innerHTML = f ? "<span>" + esc(c.n) + " = " + esc(f.words) + "</span><span>= " + esc(f.nums) + " = <b>" + ctFmt(val(col)) + "</b></span>" :
+    F.innerHTML = f ? "<span>" + esc(c.n) + " = " + esc(f.words) + "</span><span>= " + esc(f.nums) + " = <b>" + ctFmt(val(col)) + "</b></span>" + (f.old && !sim ? '<span>这一天用的是当时的单耗，上面是现在的公式。</span>' : "") :
       L ? "<span>" + esc(c.n) + " 是 SMM 市场价。往下一行就是" + esc(m.cols[L].n) + "：" + ctFmt(val(L)) + " " + ctU(m) + "。</span>" :
       m.kids[col] ? "<span>" + esc(c.n) + " = " + m.kids[col].map(k => esc(m.cols[k].n)).join(" + ") + "</span>" : "<span>表里填的数（没有对应的 SMM 价格），沿用最后一行；变了要在 Excel 里改。</span>";
     document.querySelectorAll("#ctDetail .ct-cur").forEach((e, n) => { const ds = CM.charts[n] || [], k = ds.indexOf(m.d[i]); e.hidden = k < 0; if (k >= 0) e.style.left = ((50 + 338 * (k + .5) / ds.length) / 4).toFixed(2) + "%"; }); }

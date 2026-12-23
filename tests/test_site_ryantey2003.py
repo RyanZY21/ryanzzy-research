@@ -699,7 +699,7 @@ class SiteTest(unittest.TestCase):
         self.assertFalse(p.is_visible("#side")); self.assertFalse(p.is_visible(".rz2003-grip"))
         self.assertLess(p.locator(".rz2003-pane").bounding_box()["x"], 2)  # the page takes the whole width
         self.assertTrue(p.is_visible("#menuBtn")); self.assertTrue(p.is_visible(".rz2003-bar-logo"))
-        p.reload(); self.unlock(p)
+        p.reload(); p.wait_for_selector("#app:not([hidden])", timeout=15000)  # the per-tab key opens it again by itself
         self.assertFalse(p.is_visible("#side"))  # remembered on this device
         p.click("#menuBtn"); p.wait_for_timeout(200)  # ≡ in the top bar brings it back
         self.assertTrue(p.is_visible("#side")); self.assertFalse(p.is_visible(".rz2003-bar-logo"))
@@ -822,7 +822,7 @@ class SiteTest(unittest.TestCase):
         p.click("#ct-n-4-E"); p.wait_for_timeout(400)
         det = p.inner_text('[data-ryantey2003="cost-detail"]')
         self.assertIn("硅料价格 × 硅料单耗 × 硅料系数", det)
-        self.assertIn("= 40.000 × 0.0200 × 0.0800 = 0.0640", det)
+        self.assertIn("= 40 × 0.02 × 0.08 = 0.0640", det)
         self.assertIn("驱动价格 · N型多晶硅价格指数", det)
         # 联动测算: poly +25% (40 → 50) lifts 硅片 cost by 0.016; passed through, it reaches 组件
         self.assertEqual(p.locator("[data-ctwhat]").count(), 4)
