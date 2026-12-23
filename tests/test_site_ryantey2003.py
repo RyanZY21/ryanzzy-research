@@ -98,6 +98,32 @@ TRADE_GTT = '{"generator": "ryantey2003-trade-intel", "cfg": {"kind": "gtt", "ti
 CD["cost"] = json.loads('{"unit":"元/W","source":"m.xlsx","models":[{"k":"210r","n":"TOPCon 210R","u":"元/W","chain":"pv","calc":"recorded","note":"","d":["2026-12-15","2026-12-16","2026-12-17"],"hist":"2026-12-16","cols":{"C":{"n":"硅料价格","v":[35.0,36.0,40.0],"f":"P(\\"SMM-PV-PS-004\\")"},"D":{"n":"硅料单耗","v":[0.02,0.02,0.02]},"E":{"n":"硅料成本","v":[0.056,0.0576,0.064],"f":"C*D*CB"},"P":{"n":"拉棒环节人工成本","v":[0.006,0.006,0.006]},"S":{"n":"拉棒环节","v":[0.062,0.0636,0.07],"f":"E+P"},"AJ":{"n":"硅片利润","v":[0.022,0.0254,0.019],"f":"AK-AL"},"AK":{"n":"硅片价格","v":[0.09,0.095,0.095],"f":"P(\\"SMM-PV-WF-003\\")/10.0"},"AL":{"n":"硅片总成本","v":[0.068,0.0696,0.076],"f":"S+P"},"AZ":{"n":"电池片利润","v":[0.174,0.179,0.199],"f":"BA-BB"},"BA":{"n":"电池片价格","v":[0.27,0.28,0.3],"f":"P(\\"SMM-PV-CL-003\\")"},"BB":{"n":"电池片总成本","v":[0.096,0.101,0.101],"f":"AK+P"},"BX":{"n":"组件总成本","v":[0.276,0.286,0.306],"f":"BA+P"},"BY":{"n":"组件利润","v":[0.434,0.434,0.444],"f":"BZ-BX"},"BZ":{"n":"组件价格","v":[0.71,0.72,0.75],"f":"P(\\"SMM-PV-ZJ-003\\")"},"CB":{"n":"硅料系数","v":[0.08,0.08,0.08],"f":"0.08"}},"kids":{"S":["E","P"],"AL":["S","P"],"BB":["AK","P"],"BX":["BA","P"]},"drv":{"AK":[],"BA":[],"E":["C","D","CB"]},"link":{"AK":"AL","BA":"BB"},"root":"BX","trunk":[],"hold":{},"seq":["C","AK","BA","BZ","CB","E","BB","BX","S","AZ","BY","AL","AJ"],"px":{"SMM-PV-CL-003":[0.27,0.28,0.3],"SMM-PV-PS-004":[35.0,36.0,40.0],"SMM-PV-WF-003":[0.9,0.95,0.95],"SMM-PV-ZJ-003":[0.71,0.72,0.75]},"stages":[{"k":"wafer","n":"硅片","cost":"AL","price":"AK","profit":"AJ"},{"k":"cell","n":"电池片","cost":"BB","price":"BA","profit":"AZ"},{"k":"module","n":"组件","cost":"BX","price":"BZ","profit":"BY"}],"codes":{"SMM-PV-CL-003":{"n":"TOPCon 电池片 210R","u":"元"},"SMM-PV-PS-004":{"n":"N型多晶硅价格指数","u":"元"},"SMM-PV-WF-003":{"n":"N型硅片 210R","u":"元"},"SMM-PV-ZJ-003":{"n":"TOPCon 210R 组件","u":"元"}}},{"k":"bc210r","n":"BC 210R","u":"元/W","chain":"pv","calc":"computed","note":"你成本模型里的结构表（工作表6，电池片-组件一体化）：硅片按 SMM 市场价买进，电池片和组件自己做。价格换成每天的 SMM 价格（表里手填的银浆、靶材等保持表里的数），按现在的单耗把 2025 年以来每天都算出来。","d":["2026-12-15","2026-12-16","2026-12-17"],"hist":"","cols":{"M5":{"n":"硅片","v":[0.0913706,0.0964467,0.0964467],"f":"M6/M7"},"M6":{"n":"N型硅片单价（含税，元/片）","v":[0.9,0.95,0.95],"f":"(P(\\"SMM-PV-WF-003\\"))"},"M7":{"n":"单片瓦数（W/片）","v":[9.85,9.85,9.85]},"M8":{"n":"电池片非硅成本","v":[0.0293461,0.0293461,0.0293461],"f":"M9+M10"},"K9":{"n":"化学试剂价格","v":[0.07,0.07,0.07]},"L9":{"n":"化学试剂单耗","v":[9.67,9.67,9.67]},"M9":{"n":"化学试剂","v":[0.00723888,0.00723888,0.00723888],"f":"K9/L9"},"K10":{"n":"主栅银价格","v":[10596.4,10596.4,10596.4]},"L10":{"n":"主栅银单耗","v":[20.55,20.55,20.55]},"M10":{"n":"主栅银","v":[0.0221072,0.0221072,0.0221072],"f":"K10*L10/1000000/M7"},"M20":{"n":"电池片制造成本","v":[0.120717,0.125793,0.125793],"f":"M5+M8"},"M22":{"n":"组件非硅成本","v":[0.1488,0.15075,0.15075],"f":"M23+M24"},"K23":{"n":"铝边框价格","v":[22000.0,22500.0,22500.0],"f":"(P(\\"SMM-AL-EX-001\\"))"},"L23":{"n":"铝边框单耗","v":[0.0039,0.0039,0.0039]},"M23":{"n":"铝边框","v":[0.0858,0.08775,0.08775],"f":"K23*L23/1000"},"K24":{"n":"背面玻璃价格","v":[15.0,15.0,15.0],"f":"12+3.0"},"L24":{"n":"背面玻璃单耗","v":[0.0042,0.0042,0.0042]},"M24":{"n":"背面玻璃","v":[0.063,0.063,0.063],"f":"K24*L24"},"M34":{"n":"组件制造成本","v":[0.269517,0.276543,0.276543],"f":"M20+M22"},"M35":{"n":"组件三费","v":[0.013,0.013,0.013]},"M36":{"n":"组件完全成本","v":[0.282517,0.289543,0.289543],"f":"M34+M35"},"PZ":{"n":"组件市场价","v":[0.76,0.76,0.77],"f":"P(\\"SMM-PV-ZJ-011\\")"},"FZ":{"n":"组件利润","v":[0.477483,0.470457,0.480457],"f":"PZ-M36"}},"kids":{"M8":["M9","M10"],"M20":["M5","M9","M10"],"M22":["M23","M24"],"M34":["M20","M22"],"M36":["M20","M23","M24","M35"]},"drv":{"M10":["K10","L10","M7"],"M24":["K24","L24"],"M5":["M6","M7"],"M23":["K23","L23"],"M9":["K9","L9"]},"link":{},"root":"M36","trunk":["M20"],"hold":{},"seq":["M6","M9","M10","K23","K24","PZ","M5","M8","M23","M24","M20","M22","M34","M36","FZ"],"px":{"SMM-AL-EX-001":[22000.0,22500.0,22500.0],"SMM-PV-WF-003":[0.9,0.95,0.95],"SMM-PV-ZJ-011":[0.76,0.76,0.77]},"stages":[{"k":"cell","n":"电池片","cost":"M20","price":null,"profit":null},{"k":"module","n":"组件","cost":"M36","price":"PZ","profit":"FZ"}],"codes":{"SMM-AL-EX-001":{"n":"光伏边框","u":"元"},"SMM-PV-WF-003":{"n":"N型硅片 210R","u":"元"},"SMM-PV-ZJ-011":{"n":"BC 210R 组件","u":"元"}}},{"k":"ess-314","n":"储能 314Ah","u":"元/Wh","chain":"ess","calc":"computed","note":"储能系统按 0.5C（2 小时）算：直流侧电池舱用 SMM 5MWh 国内价，PCS 用 SMM 集中式 2.5 MW 价（元/W ÷ 2）。电池舱里电芯用 SMM 314Ah 储能电芯价，其余是电池舱价减电芯价。电芯成本用 SMM 314Ah 理论成本，按你储能拆解平台的单耗（每 GWh 用多少吨材料）乘 SMM 每天的材料价拆开，差额（壳体、结构件、制造费用、折旧等）放在「其他」。变压器、EMS、施工没有 SMM 价格，不在里面。","d":["2026-12-15","2026-12-16","2026-12-17"],"hist":"","cols":{"SYS":{"n":"储能系统（2 小时，直流舱 + PCS）","v":[0.49,0.49,0.5],"f":"DCP+PCSW"},"DCP":{"n":"直流侧电池舱","v":[0.44,0.44,0.45],"f":"P(\\"SMM-LB-ES-002\\")"},"DCC":{"n":"直流侧电池舱","v":[0.44,0.44,0.45],"f":"CELP+OTH"},"OTH":{"n":"舱内其他（PACK 结构件、BMS、温控、消防、舱体、线缆、集成）","v":[0.1,0.1,0.1],"f":"DCP-CELP"},"PCSW":{"n":"PCS（集中式 2.5 MW，按 2 小时折到元/Wh）","v":[0.05,0.05,0.05],"f":"P(\\"SMM-LB-PCS-002\\")/HRS"},"HRS":{"n":"储能时长（小时）","v":[2.0,2.0,2.0]},"CELP":{"n":"电芯","v":[0.34,0.34,0.35],"f":"P(\\"SMM-LB-ES-005\\")"},"CELC":{"n":"电芯成本（SMM 314Ah 理论成本）","v":[0.3,0.3,0.31],"f":"CAT+ANO+ELY+SEP+CUF+ALF+COTH"},"CELF":{"n":"电芯利润","v":[0.04,0.04,0.04],"f":"CELP-CELC"},"THEO":{"n":"SMM 314Ah 理论成本","v":[0.3,0.3,0.31],"f":"P(\\"a12799232\\")"},"GWH":{"n":"每 GWh 的瓦时数","v":[1000000000.0,1000000000.0,1000000000.0]},"QLFP":{"n":"磷酸铁锂单耗（t/GWh）","v":[2200.0,2200.0,2200.0]},"QLCE":{"n":"每吨磷酸铁锂耗碳酸锂（t）","v":[0.245,0.245,0.245]},"QGR":{"n":"人造石墨单耗（t/GWh）","v":[1025.0,1025.0,1025.0]},"QEL":{"n":"电解液单耗（t/GWh）","v":[1300.0,1300.0,1300.0]},"QLP":{"n":"六氟磷酸锂单耗（t/GWh）","v":[155.0,155.0,155.0]},"QSEP":{"n":"隔膜单耗（m²/GWh）","v":[14500000.0,14500000.0,14500000.0]},"QCU":{"n":"铜箔单耗（t/GWh）","v":[575.0,575.0,575.0]},"QAL":{"n":"铝箔单耗（t/GWh）","v":[350.0,350.0,350.0]},"CAT":{"n":"正极（磷酸铁锂）","v":[0.088,0.0902,0.0924],"f":"LIX+FEP"},"LIX":{"n":"锂（碳酸锂）","v":[0.04312,0.045815,0.04851],"f":"P(\\"SMM-Li-LC-001\\")*QLCE*QLFP/GWH"},"FEP":{"n":"磷酸铁及加工","v":[0.04488,0.044385,0.04389],"f":"P(\\"SMM-BM-LFP-005\\")*QLFP/GWH-LIX"},"ANO":{"n":"负极（人造石墨）","v":[0.0205,0.0205,0.0205],"f":"P(\\"SMM-BM-AM-005\\")*QGR/GWH"},"ELY":{"n":"电解液","v":[0.0338,0.0338,0.0338],"f":"LPF+SOL"},"LPF":{"n":"六氟磷酸锂","v":[0.01085,0.01085,0.01085],"f":"P(\\"SMM-BM-EL-003\\")*QLP/GWH"},"SOL":{"n":"溶剂及添加剂","v":[0.02295,0.02295,0.02295],"f":"P(\\"SMM-BM-EL-001\\")*QEL/GWH-LPF"},"SEP":{"n":"隔膜","v":[0.0174,0.0174,0.0174],"f":"P(\\"SMM-BM-SE-007\\")*QSEP/GWH"},"CUF":{"n":"铜箔","v":[0.06325,0.0644,0.066125],"f":"CUM+CUP"},"CUM":{"n":"铜","v":[0.05175,0.0529,0.054625],"f":"P(\\"SMM-CU-RC-001\\")*QCU/GWH"},"CUP":{"n":"铜箔加工费","v":[0.0115,0.0115,0.0115],"f":"P(\\"SMM-CU-CF-001\\")*QCU/GWH"},"ALF":{"n":"铝箔","v":[0.0119,0.0119,0.0119],"f":"P(\\"SMM-AL-AS-012\\")*QAL/GWH"},"COTH":{"n":"其他（壳体、结构件、制造、折旧）","v":[0.06515,0.0618,0.067875],"f":"THEO-CAT-ANO-ELY-SEP-CUF-ALF"}},"kids":{"SYS":["DCP","PCSW"],"DCC":["CELP","OTH"],"CELC":["CAT","ANO","ELY","SEP","CUF","ALF","COTH"],"CAT":["LIX","FEP"],"ELY":["LPF","SOL"],"CUF":["CUM","CUP"]},"drv":{"COTH":["THEO","ANO","SEP","ALF"],"CELP":[],"SEP":["QSEP","GWH"],"ALF":["QAL","GWH"],"PCSW":["HRS"],"ANO":["QGR","GWH"],"LIX":["QLCE","QLFP","GWH"],"SOL":["QEL","GWH","LPF"],"DCP":[],"LPF":["QLP","GWH"],"CUP":["QCU","GWH"],"FEP":["QLFP","GWH","LIX"],"OTH":["DCP","CELP"],"CUM":["QCU","GWH"]},"link":{"DCP":"DCC","CELP":"CELC"},"root":"SYS","trunk":[],"hold":{"COTH":["a12799232"],"OTH":["SMM-LB-ES-002"],"FEP":["SMM-BM-LFP-005"],"SOL":["SMM-BM-EL-001"]},"seq":["DCP","PCSW","CELP","THEO","LIX","ANO","LPF","SEP","CUM","CUP","ALF","SYS","OTH","FEP","SOL","CUF","DCC","CAT","ELY","COTH","CELC","CELF"],"px":{"SMM-AL-AS-012":[34000.0,34000.0,34000.0],"SMM-BM-AM-005":[20000.0,20000.0,20000.0],"SMM-BM-EL-001":[26000.0,26000.0,26000.0],"SMM-BM-EL-003":[70000.0,70000.0,70000.0],"SMM-BM-LFP-005":[40000.0,41000.0,42000.0],"SMM-BM-SE-007":[1.2,1.2,1.2],"SMM-CU-CF-001":[20000.0,20000.0,20000.0],"SMM-CU-RC-001":[90000.0,92000.0,95000.0],"SMM-LB-ES-002":[0.44,0.44,0.45],"SMM-LB-ES-005":[0.34,0.34,0.35],"SMM-LB-PCS-002":[0.1,0.1,0.1],"SMM-Li-LC-001":[80000.0,85000.0,90000.0],"a12799232":[0.3,0.3,0.31]},"stages":[{"k":"cell","n":"电芯","cost":"CELC","price":"CELP","profit":"CELF"},{"k":"cabin","n":"直流侧电池舱","cost":"DCC","price":"DCP","profit":null},{"k":"system","n":"储能系统","cost":"SYS","price":null,"profit":null}],"codes":{"SMM-AL-AS-012":{"n":"SMM-AL-AS-012","u":"元"},"SMM-BM-AM-005":{"n":"SMM-BM-AM-005","u":"元"},"SMM-BM-EL-001":{"n":"SMM-BM-EL-001","u":"元"},"SMM-BM-EL-003":{"n":"SMM-BM-EL-003","u":"元"},"SMM-BM-LFP-005":{"n":"SMM-BM-LFP-005","u":"元"},"SMM-BM-SE-007":{"n":"SMM-BM-SE-007","u":"元"},"SMM-CU-CF-001":{"n":"SMM-CU-CF-001","u":"元/吨"},"SMM-CU-RC-001":{"n":"SMM 1#电解铜","u":"元/吨"},"SMM-LB-ES-002":{"n":"直流侧电池舱 5MWh（国内）","u":"元"},"SMM-LB-ES-005":{"n":"方形铁锂储能电芯 314Ah","u":"元"},"SMM-LB-PCS-002":{"n":"集中式 PCS 2500kW","u":"元"},"SMM-Li-LC-001":{"n":"电池级碳酸锂","u":"元/吨"},"a12799232":{"n":"314Ah 储能电芯理论成本","u":"元"}}}]}')
 
 
+def grouped_model(bc):
+    """ryantey2003 · a second made-in-house model (HJT 210) from the BC one, with small items that share a node: two glasses, 人工 / 折旧 / 其他 / 三费, and a zero 背板."""
+    m = json.loads(json.dumps(bc)); m.update(k="hjt210", n="HJT 210"); days = len(m["d"])
+    for k, n, v in (("M25", "正面玻璃", .05), ("M30", "背板", 0), ("M31", "人工", .008), ("M32", "折旧", .025), ("M33", "其他", .012)):
+        m["cols"][k] = {"n": n, "v": [v] * days}
+    add = ["M25", "M30", "M31", "M32", "M33"]
+    m["cols"]["M22"]["f"] += "".join("+" + k for k in add)
+    for k in ("M22", "M34", "M36", "FZ"):
+        m["cols"][k]["v"] = [round(v + (-.095 if k == "FZ" else .095), 6) for v in m["cols"][k]["v"]]
+    m["kids"]["M22"] += add; m["kids"]["M36"] += add
+    return m
+
+
+def early_model(top):
+    """ryantey2003 · TOPCon 183 from the 210R one, with a silver paste SMM had no price for on the first day (as 2025-01 to 2025-11 in the real data): the cost was recorded, the formula cannot be worked out."""
+    m = json.loads(json.dumps(top)); m.update(k="183", n="TOPCon 183"); code = "SMM-PV-SP-005"
+    m["cols"]["KS"] = {"n": "正面银浆价格", "f": 'P("%s")' % code, "v": [9000, 9600, 10000]}; m["cols"]["BS"] = {"n": "正面银浆成本", "f": "KS*0.000005", "v": [.05, .048, .05]}
+    m["cols"]["BB"].update(f="AK+P+BS", v=[round(a + b, 6) for a, b in zip(m["cols"]["BB"]["v"], m["cols"]["BS"]["v"])]); m["cols"]["AZ"]["v"] = [round(a - b, 6) for a, b in zip(m["cols"]["AZ"]["v"], m["cols"]["BS"]["v"])]
+    m["kids"]["BB"].append("BS"); m["drv"]["BS"] = ["KS"]; m["seq"] = ["KS", "BS"] + m["seq"]; m["px"][code] = [None, 9600, 10000]; m["codes"][code] = {"n": "TOPCon 正面细栅银浆", "u": "元/千克"}
+    return m
+
+
+CD["cost"]["models"].insert(2, grouped_model(CD["cost"]["models"][1]))
+CD["cost"]["models"].insert(1, early_model(CD["cost"]["models"][0]))
+
+
 def make_data(folder, page=False):
     """Write data/ in the same format as tools/build_site_ryantey2003.py, with PASSWORD (and a whole page when page=True)."""
     raw, salt, wrap_iv, iv = os.urandom(32), os.urandom(16), os.urandom(12), os.urandom(12)
@@ -802,15 +828,18 @@ class SiteTest(unittest.TestCase):
         self.assertEqual(p.locator("#ctTree .ct-lv").count(), 4)  # the trunk is open: 组件, its items, 电池片's, 硅片's
         root = txt("#ct-n-0-BX")
         self.assertIn("组件", root); self.assertIn("0.3060", root); self.assertIn("6.99%", root)  # vs the day before: 0.306 / 0.286
-        self.assertIn("市场价 0.7500", root)
+        self.assertIn("市场价 0.7500", root); self.assertIn("利润 +0.4440", root)
         self.assertEqual(p.locator('#ctTree .ct-lv[data-of="BX"] .ct-nd').count(), 2)  # 电池片 (bought at its price) + 人工
         cell = txt("#ct-n-1-BA")
         self.assertIn("电池片", cell); self.assertIn("98%", cell); self.assertIn("市场价 0.3000", cell); self.assertIn("成本 0.1010", cell)
         self.assertIn("up", p.get_attribute("#ct-n-1-BA", "class"))  # 0.28 → 0.30: tinted red
         tops = p.evaluate("['ct-n-0-BX','ct-n-1-BA','ct-n-2-AK','ct-n-3-S'].map(i => document.getElementById(i).getBoundingClientRect().top)")
         self.assertEqual(tops, sorted(tops)); self.assertGreater(tops[1] - tops[0], 60)  # top to bottom
+        mids = p.evaluate("['ct-n-0-BX','ct-n-1-BA','ct-n-2-AK','ct-n-3-S'].map(i => { const r = document.getElementById(i).getBoundingClientRect(); return r.left + r.width / 2; })")
+        self.assertLess(max(mids) - min(mids), 1.5)  # one straight trunk
+        self.assertNotIn("不变", p.inner_text("#ctTree")); self.assertNotIn("持平", p.inner_text("#ctTree"))  # an unchanged item carries no mark
         # every item hangs from its parent by a branch; the bigger share gets the thicker one
-        self.assertEqual(p.locator("#ctLinks path").count(), 6)
+        self.assertEqual(p.locator("#ctLinks path.br").count(), 6)
         w = p.evaluate("['ct-p-1-BA','ct-p-1-P'].map(i => parseFloat(document.getElementById(i).style.strokeWidth))")
         self.assertGreater(w[0], w[1] * 2)
         self.assertIn("up", p.get_attribute("#ct-p-1-BA", "class") or "")
@@ -818,28 +847,45 @@ class SiteTest(unittest.TestCase):
         p.click("#ct-n-3-S"); p.wait_for_timeout(1000)
         self.assertEqual(p.locator('#ctTree .ct-lv[data-of="S"] .ct-nd').count(), 2)
         self.assertEqual(p.get_attribute("#ct-n-3-S", "aria-expanded"), "true")
-        self.assertEqual(p.locator("#ctLinks path").count(), 8)
+        self.assertEqual(p.locator("#ctLinks path.br").count(), 8)
         p.click("#ct-n-4-E"); p.wait_for_timeout(400)
         det = p.inner_text('[data-ryantey2003="cost-detail"]')
         self.assertIn("硅料价格 × 硅料单耗 × 硅料系数", det)
         self.assertIn("= 40 × 0.02 × 0.08 = 0.0640", det)
         self.assertIn("驱动价格 · N型多晶硅价格指数", det)
-        # 联动测算: poly +25% (40 → 50) lifts 硅片 cost by 0.016; passed through, it reaches 组件
+        # 联动测算 (Ryan 2026-12-23: 拉动原料，最终要联动到组件成本): poly +25% (40 → 50) adds 0.016 to 硅料 and, by default, to every stage above it
         self.assertEqual(p.locator("[data-ctwhat]").count(), 4)
+        self.assertTrue(p.is_checked("[data-ctpass]"))
         p.fill('[data-ctwhat="SMM-PV-PS-004"]', "25"); p.wait_for_timeout(500)
         self.assertIn("▲ 0.0160", txt("#ct-n-4-E"))
-        self.assertIn("成本 0.0920 ▲ 0.0160", txt("#ct-n-2-AK"))
-        self.assertNotIn("▲", txt("#ct-n-0-BX"))
-        self.assertIn("测算中", p.inner_text("#ctLeg"))
-        # rises are red, falls green (Ryan: 涨价、跌价用颜色标注): the moved price, its slider, the node and its branch
+        self.assertIn("成本 0.0920 ▲ 0.0160 市场价 0.1110 ▲ 0.0160", txt("#ct-n-2-AK"))
+        self.assertIn("成本 0.1170 ▲ 0.0160 市场价 0.3160 ▲ 0.0160", txt("#ct-n-1-BA"))
+        root = txt("#ct-n-0-BX")
+        self.assertIn("成本 0.3220 ▲ 0.0160", root)
+        self.assertIn("市场价 0.7500 利润 +0.4280 ▼ 0.0160", root)  # nobody buys 组件 further down: its price stays, its profit shrinks
+        res = txt("#ctRes")
+        self.assertIn("组件成本 0.3220 元/W ▲ 0.0160（+5.23%）", res); self.assertIn("利润 +0.4440 → +0.4280", res)
+        for k in ("4-E", "3-S", "2-AK", "1-BA"):  # the whole way up the tree is red
+            self.assertIn("up", p.get_attribute("#ct-p-" + k, "class").split(), k)
+        self.assertNotIn("up", p.get_attribute("#ct-p-1-P", "class").split())
+        self.assertIn("测算比当天", p.inner_text("#ctLeg"))
+        # rises are red, falls green (Ryan: 涨价、跌价用颜色标注): the moved price, its slider, the node; 硅片's own price follows its cost
         self.assertGreater(p.locator("#ct-n-4-E .rz2003-chg.up").count(), 0)
         self.assertEqual(p.get_attribute("#ct-so-SMM-PV-PS-004", "class"), "up")
         self.assertIn("up", p.get_attribute("#ct-sv-SMM-PV-PS-004", "class"))
-        self.assertIn("up", p.get_attribute("#ct-p-4-E", "class") or "")
         self.assertIn("40 → 50", p.inner_text('[data-ryantey2003="cost-sim"]'))
-        p.check("[data-ctpass]"); p.wait_for_timeout(500)
-        root = txt("#ct-n-0-BX")
-        self.assertIn("▲ 0.0160", root); self.assertIn("0.3220", root)
+        self.assertIn("0.95 → 1.11", txt("#ct-sv-SMM-PV-WF-003")); self.assertEqual(p.inner_text("#ct-so-SMM-PV-WF-003"), "跟成本")
+        # a price the reader moves is taken as moved: what is above it no longer follows the cost below
+        p.fill('[data-ctwhat="SMM-PV-CL-003"]', "-10"); p.wait_for_timeout(300)
+        self.assertIn("成本 0.2760 ▼ 0.0300", txt("#ct-n-0-BX")); self.assertIn("电池片按你定的价算", txt("#ctRes"))
+        p.fill('[data-ctwhat="SMM-PV-CL-003"]', "0"); p.wait_for_timeout(300)
+        # market prices held: the change ends at 硅片, and the page says so
+        p.uncheck("[data-ctpass]"); p.wait_for_timeout(500)
+        self.assertIn("成本 0.0920 ▲ 0.0160 市场价 0.0950 利润 +0.0030 ▼ 0.0160", txt("#ct-n-2-AK"))
+        self.assertNotIn("▲", txt("#ct-n-0-BX")); self.assertNotIn("▲", txt("#ct-n-1-BA"))
+        self.assertIn("硅片按市场价卖，变化停在这里", txt("#ctRes"))
+        p.check("[data-ctpass]"); p.wait_for_timeout(300)
+        self.assertIn("成本 0.3220 ▲ 0.0160", txt("#ct-n-0-BX"))
         p.click("[data-ctreset]"); p.wait_for_timeout(400)
         self.assertNotIn("▲ 0.0160", txt("#ct-n-2-AK"))
         self.assertEqual(p.input_value('[data-ctwhat="SMM-PV-PS-004"]'), "0")
@@ -881,6 +927,28 @@ class SiteTest(unittest.TestCase):
         self.assertEqual(p.get_attribute('[data-ryantey2003="cost-card"]', "href"), "#/k/210r/module")
         self.assertEqual(p.errors, [])
 
+    def test_cost_tree_older_days(self):
+        # a day on which SMM had no price for one item (银浆 before 2025-12): the item keeps the day's recorded cost and a raw material still reaches 组件
+        p = self.page(); p.goto(self.srv.url)
+        self.unlock(p)
+        txt = lambda sel: " ".join(p.inner_text(sel).split())
+        p.goto(self.srv.url + "#/k/183"); p.wait_for_timeout(500)
+        p.fill("#ctDay", "2026-12-15"); p.wait_for_timeout(300)
+        self.assertIn("成本 0.1460", txt("#ct-n-1-BA")); self.assertIn("当天没有价格", txt("#ct-sv-SMM-PV-SP-005"))
+        p.fill('[data-ctwhat="SMM-PV-PS-004"]', "25"); p.wait_for_timeout(300)          # 0.056 × 25% = 0.014
+        self.assertIn("成本 0.1600 ▲ 0.0140", txt("#ct-n-1-BA")); self.assertIn("成本 0.2900 ▲ 0.0140", txt("#ct-n-0-BX"))
+        self.assertIn("0.0500", txt("#ct-n-2-BS")); self.assertNotIn("▲", txt("#ct-n-2-BS"))
+        self.assertIn("组件成本 0.2900 元/W ▲ 0.0140", txt("#ctRes"))
+        # that day's 银浆 does not follow from today's formula (9000 × 0.000005): said with or without a moved price
+        p.click("#ct-n-2-BS"); p.wait_for_timeout(200)
+        self.assertIn("当时的单耗", txt("#ctF"))
+        # a price that only this model has does not put another model into 测算
+        p.click("[data-ctreset]"); p.click("[data-ctlast]"); p.fill('[data-ctwhat="SMM-PV-SP-005"]', "20"); p.wait_for_timeout(200)
+        self.assertIn("▲ 0.0100", txt("#ct-n-0-BX")); self.assertIn("测算比当天", txt("#ctLeg"))
+        p.click('[aria-label="型号"] a:has-text("TOPCon 210R")'); p.wait_for_timeout(500)
+        self.assertIn("较前一日", txt("#ctLeg")); self.assertFalse(p.is_visible("[data-ctreset]"))
+        self.assertEqual(p.errors, [])
+
     def test_cost_tree_bc_and_storage(self):
         # BC (structure sheet: the cell stage is made in house, opens by default, has no market price) and storage (元/Wh,
         # its own page under 储能产业链; a dearer lithium carbonate raises the cell because the residuals stay put)
@@ -889,7 +957,7 @@ class SiteTest(unittest.TestCase):
         txt = lambda sel: " ".join(p.inner_text(sel).split())
         p.goto(self.srv.url + "#/k/bc210r/module"); p.wait_for_timeout(600)
         self.assertEqual(p.inner_text("#crumb").replace("\n", ""), "首页/光伏产业链/组件成本拆解/BC 210R")
-        self.assertEqual(p.locator('[aria-label="型号"] a').all_inner_texts(), ["TOPCon 210R", "BC 210R"])  # storage is not a PV model
+        self.assertEqual(p.locator('[aria-label="型号"] a').all_inner_texts(), ["TOPCon 210R", "TOPCon 183", "BC 210R", "HJT 210"])  # storage is not a PV model
         self.assertEqual(p.locator("#ctTree .ct-lv").count(), 3)  # 组件, its items with 电池片 open, 电池片's items
         root = txt("#ct-n-0-M36")
         self.assertIn("0.2895", root); self.assertIn("市场价 0.7700", root); self.assertIn("利润 +0.4805", root)
@@ -897,6 +965,9 @@ class SiteTest(unittest.TestCase):
         self.assertIn("电池片", cell); self.assertIn("成本", cell); self.assertNotIn("市场价", cell)  # SMM has no BC cell price
         self.assertEqual(p.get_attribute("#ct-n-1-M20", "aria-expanded"), "true")
         self.assertEqual(p.locator('#ctTree .ct-lv[data-of="M20"] .ct-nd').count(), 3)  # 硅片, 化学试剂, 主栅银
+        self.assertEqual(p.locator("[data-ctpass]").count(), 0)  # made in house: a dearer wafer is in 组件's cost at once, nothing to pass on
+        p.fill('[data-ctwhat="SMM-PV-WF-003"]', "10"); p.wait_for_timeout(300)
+        self.assertIn("▲ 0.0096", txt("#ct-n-0-M36")); p.click("[data-ctreset]")
         p.click("#ct-n-1-M20"); p.wait_for_timeout(300); p.click("#ct-n-1-M20"); p.wait_for_timeout(300)  # select, then close
         self.assertEqual(p.locator("#ctTree .ct-lv").count(), 2)
         p.goto(self.srv.url + "#/n/ess:cell"); p.wait_for_timeout(400)
@@ -907,7 +978,7 @@ class SiteTest(unittest.TestCase):
         self.assertEqual(p.locator('[aria-label="型号"]').count(), 0)
         self.assertIn("储能成本拆解", p.inner_text(".rz2003-head h1"))
         root = txt("#ct-n-0-SYS")
-        self.assertIn("0.5000 元/Wh", root)                     # 0.45 cabin + 0.1 元/W PCS over 2 hours
+        self.assertIn("0.5000", root); self.assertIn("储能系统成本 0.5000 元/Wh", txt("#ctRes"))  # 0.45 cabin + 0.1 元/W PCS over 2 hours
         self.assertEqual(p.locator("#ctTree .ct-lv").count(), 4)  # system → cabin, PCS → cell, the rest → the cell's items
         self.assertIn("市场价 0.3500", txt("#ct-n-2-CELP")); self.assertIn("成本 0.3100", txt("#ct-n-2-CELP"))
         p.click("#ct-n-3-CAT"); p.wait_for_timeout(900)
@@ -915,14 +986,90 @@ class SiteTest(unittest.TestCase):
         self.assertIn("0.0485", txt("#ct-n-4-LIX"))              # 90,000 元/t × 0.245 × 2,200 t/GWh
         p.fill('[data-ctwhat="SMM-Li-LC-001"]', "10"); p.wait_for_timeout(500)
         self.assertIn("▲ 0.0049", txt("#ct-n-3-CAT"))
-        self.assertIn("成本 0.3149", txt("#ct-n-2-CELP"))          # the cell's cost moves with lithium
+        self.assertIn("成本 0.3149 ▲ 0.0049 市场价 0.3549 ▲ 0.0049 利润 +0.0400", txt("#ct-n-2-CELP"))  # the cell's cost, then its price …
+        self.assertIn("市场价 0.4549 ▲ 0.0049", txt("#ct-n-1-DCP"))    # … the cabin's …
+        self.assertIn("0.5049 ▲ 0.0049", txt("#ct-n-0-SYS"))           # … and the system
+        p.uncheck("[data-ctpass]"); p.wait_for_timeout(500)
         self.assertNotIn("▲", txt("#ct-n-0-SYS"))
-        p.check("[data-ctpass]"); p.wait_for_timeout(500)
-        self.assertIn("▲ 0.0049", txt("#ct-n-0-SYS"))           # passed through the cell and cabin prices
+        p.check("[data-ctpass]"); p.wait_for_timeout(300)
         with p.expect_download(timeout=30000) as d:
             p.click(".rz2003-head .rz2003-xlb")
         book = read_xlsx(d.value.path())
         self.assertEqual(book["成本树"][0][2], "元/Wh")
+        self.assertEqual(p.errors, [])
+
+    def test_cost_tree_layout(self):
+        # small items of a kind share a node; the tree fits the page (no scroll box of its own), with the sliders beside it on a laptop
+        # and below it on a phone, where the tree becomes one column
+        p = self.page(); p.goto(self.srv.url)
+        self.unlock(p)
+        txt = lambda sel: " ".join(p.inner_text(sel).split())
+        p.set_viewport_size({"width": 1440, "height": 900})
+        p.goto(self.srv.url + "#/k/hjt210"); p.wait_for_timeout(600)
+        names = lambda: p.locator('#ctTree .ct-lv[data-of="M36"] .ct-nd.leaf .n').all_inner_texts()
+        self.assertEqual(sorted(names()), sorted(["玻璃", "铝边框", "制造及三费"]))  # 背板 is zero and left out
+        self.assertIn("0.1130", txt("#ct-n-1-G4_M36"))  # 0.063 + 0.05
+        self.assertIn("0.0580", txt("#ct-n-1-G5_M36"))  # 0.008 + 0.025 + 0.012 + 0.013
+        p.hover("#ct-n-1-G5_M36"); p.wait_for_timeout(500)
+        tip = p.inner_text(".ct-tip")
+        for w in ("人工", "折旧", "其他", "三费"):
+            self.assertIn(w, tip)
+        p.click("#ct-n-1-G5_M36"); p.wait_for_timeout(300)
+        self.assertIn("制造及三费", p.inner_text('[data-ryantey2003="cost-detail"] h2'))
+        p.click("[data-ctall]"); p.wait_for_timeout(900)
+        self.assertEqual(sorted(names()), sorted(["正面玻璃", "背面玻璃", "铝边框", "人工", "折旧", "其他", "组件三费"]))
+        self.assertEqual(p.inner_text("[data-ctall]"), "合并小项")
+        p.click("[data-ctall]"); p.wait_for_timeout(900)
+        self.assertEqual(len(names()), 3)
+        # the merged nodes are for the page: the workbook keeps the model's own items
+        # 明细表 lists every item of 组件, 电池片 included: the shares add up to 100%
+        p.click("#ctTab summary"); p.wait_for_timeout(200)
+        rows = p.evaluate("[...document.querySelectorAll('#ctTabBody tbody tr')].map(r => [r.className, ...[...r.cells].map(c => c.innerText.trim())])")
+        part = rows[1:[k for k, r in enumerate(rows) if r[0] == "g"][1]]
+        self.assertIn("电池片制造成本", [r[1] for r in part]); self.assertAlmostEqual(sum(float(r[3].rstrip("%")) for r in part), 100, delta=.5)
+        p.click("#ctTab summary")
+        with p.expect_download(timeout=30000) as d:
+            p.click(".rz2003-head .rz2003-xlb")
+        book = read_xlsx(d.value.path())
+        self.assertNotIn("制造及三费", json.dumps(book, ensure_ascii=False))
+        self.assertAlmostEqual(book["成本树"][1][2], 0.384543)
+        fits = """() => { const t = document.getElementById('ctTree'), r = t.getBoundingClientRect(), cut = [...t.querySelectorAll('.ct-nd')].filter(e => { const q = e.getBoundingClientRect(); return q.left < r.left - 1 || q.right > r.right + 1; }).length;
+            return {cut, page: document.documentElement.scrollWidth - document.documentElement.clientWidth, scroll: getComputedStyle(t).overflowX}; }"""
+        for w, h in ((1920, 947), (1440, 900), (1280, 720), (1024, 768), (390, 844)):
+            p.set_viewport_size({"width": w, "height": h}); p.wait_for_timeout(350)
+            for hash_ in ("#/k/hjt210", "#/k/ess-314"):
+                p.goto(self.srv.url + hash_); p.wait_for_timeout(400)
+                f = p.evaluate(fits)
+                self.assertEqual((f["cut"], f["scroll"]), (0, "visible"), (w, hash_)); self.assertLessEqual(f["page"], 0, (w, hash_))
+            box = lambda sel: p.locator(sel).bounding_box()
+            tree, sim = box("#ctTree"), box(".ct-sim")
+            if w >= 1280:
+                self.assertLess(sim["x"] + sim["width"], tree["x"] + 1); self.assertLess(abs(sim["y"] - tree["y"]), 4)
+            else:
+                self.assertGreater(sim["y"], tree["y"] + tree["height"])
+        self.assertEqual(p.locator("#ctLinks").is_visible(), False)  # the phone's column draws no bands
+        # the bands follow the tree when only the sidebar changes: the trunk band still starts under 组件's middle
+        p.set_viewport_size({"width": 1440, "height": 900}); p.goto(self.srv.url + "#/k/hjt210"); p.wait_for_timeout(600)
+        off = """() => { const n = document.getElementById('ct-n-0-M36').getBoundingClientRect(), b = document.getElementById('ct-p-1-M20').getBoundingClientRect(); return Math.abs(n.left + n.width / 2 - b.left - b.width / 2); }"""
+        self.assertLess(p.evaluate(off), 2)
+        wide = p.locator("#ctTree").bounding_box()["width"]
+        p.click("#sideFold"); p.wait_for_timeout(700)
+        self.assertGreater(p.locator("#ctTree").bounding_box()["width"], wide + 50); self.assertLess(p.evaluate(off), 2)
+        # a reopened row's bands end on its items; the keyboard focus stays on the card that was closed and opened
+        p.focus("#ct-n-1-M20"); p.keyboard.press("Enter"); p.wait_for_timeout(200); p.keyboard.press("Enter"); p.wait_for_timeout(300)
+        self.assertEqual(p.locator('#ctTree .ct-lv[data-of="M20"]').count(), 0); self.assertEqual(p.evaluate("document.activeElement.id"), "ct-n-1-M20")
+        p.keyboard.press("Enter"); p.wait_for_timeout(1100)
+        gap = p.evaluate("""() => Math.max(...[...document.querySelectorAll('#ctTree .ct-lv[data-of="M20"] .ct-nd')].map(e => { const b = document.getElementById('ct-p-' + e.id.slice(5)), q = b.getPointAtLength(b.getTotalLength()), t = document.getElementById('ctTree').getBoundingClientRect().top; return Math.abs(q.y + t - e.getBoundingClientRect().top); }))""")
+        self.assertLess(gap, 1.5)
+        # the sliders stay under the pointer while the result above them changes
+        for hash_ in ("#/k/210r", "#/k/ess-314", "#/k/183"):
+            p.goto(self.srv.url + hash_); p.wait_for_timeout(500)
+            moved = p.evaluate("""() => [...document.querySelectorAll('[data-ctwhat]')].map(e => { const y = () => e.getBoundingClientRect().top + scrollY, a = y(); let m = 0;
+                for (const v of [1, 30, -30, 0]) { e.value = v; e.dispatchEvent(new Event('input', {bubbles: true})); m = Math.max(m, Math.abs(y() - a)); } return m; })""")
+            self.assertLess(max(moved), 1, hash_)
+        # a tooltip that was only brushed never opens
+        box = p.locator("#ct-n-1-P").bounding_box(); p.mouse.move(box["x"] + 20, box["y"] + 20); p.wait_for_timeout(60); p.mouse.move(4, 4); p.wait_for_timeout(500)
+        self.assertFalse(p.is_visible(".ct-tip"))
         self.assertEqual(p.errors, [])
 
     def test_excel_export(self):
