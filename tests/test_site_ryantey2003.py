@@ -72,6 +72,44 @@ CD = {"generator": RT2003 + "-chain-data", "updated": "2026-12-10", "source": "S
                                     [("小国%d" % j, 0.01 * (j + 1)) for j in range(8)])]}]},
     "ess:system": {"subs": [], "proc": {"src": "储能拆解平台", "levels": [{"v": "5.016 MWh", "n": "储能系统", "m": "含 12 个电池簇"}, {"v": "418 kWh", "n": "电池簇", "m": ""}]}}},
     "flow_note": "温度是该工序的典型区间（测试）"}
+# the 电力市场 topic: SMM series under power:* and the hand-kept rules page (site-pages/power-market_ryantey2003.json in the private repo)
+DAYS = ["2026-%02d-%02d" % (m, d) for m in (10, 11, 12) for d in range(1, 29)][:80]
+CD["nodes"].update({
+    "power:spot": {"subs": [{"n": "现货均价", "series": [], "prices": [
+        {"c": "T-PW-1", "n": "山东 · 日前市场发电侧均价", "s": "电力交易中心现货市场", "u": "元/兆瓦时", "d": DAYS[-1], "v": 400, "m1": 5.0, "m3": None, "p": [[d, 200 if i < 50 else 400] for i, d in enumerate(DAYS)]},
+        {"c": "T-PW-2", "n": "山东 · 实时市场发电侧均价", "s": "", "u": "元/兆瓦时", "d": DAYS[-1], "v": -20, "m1": None, "m3": None, "p": [[d, 300 - i] for i, d in enumerate(DAYS[:-1])] + [[DAYS[-1], -20]]},
+        {"c": "T-PW-3", "n": "内蒙古 · 发电侧实时加权电价", "s": "", "u": "元/兆瓦时", "d": DAYS[-1], "v": 290, "m1": 1.0, "m3": 2.0, "p": [[d, 290] for d in DAYS]}]}]},
+    "power:tou": {"subs": [
+        {"n": "分时电价", "prices": [], "series": [{"id": "tz%d" % i, "n": z + " · " + k, "u": "元/千瓦时", "f": "月", "k": "line", "m": z, "p": [["2026-11", v - .01], ["2026-12", v]] + ([["2027-01", .9]] if (z, k) == ("陕西榆林", "高峰") else [["2027-01", 0]] if (z, k) == ("山东", "深谷") else [])}
+                                               for z, vs in (("山东", (1.2139, 1.0599, .7001, .3404, .2377)), ("广东（珠三角六市）", (1.4452, 1.1617, .6948, .2812, None)), ("陕西榆林", (None, .8177, .5898, .3619, None)))
+                                               for i, (k, v) in enumerate(zip(("尖峰", "高峰", "平段", "低谷", "深谷"), vs)) if v]},
+        {"n": "峰谷价差", "series": [], "prices": [{"c": "T-PW-4", "n": "山东 · 一般工商业 1–10kV 峰谷价差", "s": "", "u": "元/千瓦时", "d": "2026-12", "v": .9762, "m1": 8.1, "m3": 1.0, "p": [["2026-11", .9], ["2026-12", .9762]]}]}]},
+    "power:mech": {"subs": [{"n": "光伏机制电价", "series": [], "prices": [{"c": "T-PW-5", "n": "江苏 · 光伏机制电价竞价结果", "s": "", "u": "元/千瓦时", "d": "2026", "v": .36, "m1": None, "m3": None, "p": [["2026", .36]]}]}]},
+    "power:supply": {"subs": [{"n": "新能源消纳", "prices": [], "series": [{"id": "ab%d" % i, "n": "光伏并网消纳率 · " + z, "u": "%", "f": "月", "k": "line", "m": "光伏并网消纳率（分地区）", "p": [["2026-02", v + 1], ["2026-03", v]]}
+                                                                     for i, (z, v) in enumerate((("山东", 96.2), ("河北", 90.0), ("甘肃", 82.5), ("蒙西", 90.8)))]}]}})
+PM_SRC = {"q": "测试原文摘录，原文摘录原文摘录原文摘录", "url": "https://example.com/pm", "pub": "测试来源", "d": "2026-12-01"}
+PM = {"generator": RT2003 + "-power-market", "updated": "2026-12-24",
+      "docs": [dict(PM_SRC, g="现货", t="电力现货市场基本规则（测试）", no="测试〔2023〕1 号", org="测试机构", d0="2023-09-07", st="已执行", pt=["现货要点一", "现货要点二"]),
+               dict(PM_SRC, g="容量电价", t="容量电价机制通知（测试）", org="测试机构", d0="2026-01-27", eff="2026-01-30", st="已执行", pt=["容量要点"]),
+               dict(PM_SRC, g="新能源上网电价", t="新能源上网电价市场化改革（测试）", org="测试机构", d0="2025-01-27", st="已执行", pt=["机制电价要点"]),
+               dict(PM_SRC, g="中长期", t="未公开的签约通知（测试）", org="测试机构", d0="", st="已执行", pt=["签约要点"])],
+      "spot": [dict(PM_SRC, p="山东", st="正式运行", since="2024-06-17", floor=-100, cap=1500, bidfloor=-80, bidcap=1300, mode="新能源报量报价", note="限价测试备注", q2="第二条摘录第二条摘录第二条摘录", url2="https://example.com/pm2", d2="2026-09-11"),
+               dict(PM_SRC, p="江苏", st="连续结算试运行", since="2025-09", floor=200, cap=600), dict(PM_SRC, p="北京", st="未启动")],
+      "traded": [dict(PM_SRC, t="全国市场交易电量测试句")],
+      "cap": [dict(PM_SRC, p="山东", st="征求意见", std=343, tax="含税", eff="2027-01-01", who="煤电 独立储能", note="未见正式文件"),
+              dict(PM_SRC, p="甘肃", st="已执行", std=330, hours=6, factor=.8953, aux=1.74, eff="2026-01-01", who="煤电 独立储能"), dict(PM_SRC, p="北京", st="未见省级文件"),
+              dict(PM_SRC, p="西藏", st="已印发", eff=2027, alt='"><script>window.__pw=2</scr' + 'ipt>', who='<img src=x onerror="window.__pw=3">')],
+      "coal": [dict(PM_SRC, p="山东", v=165)],
+      "mech": [dict(PM_SRC, p="山东", y=2026, tech="光伏", price=.261, vol=39.46, st="已出结果"), dict(PM_SRC, p="山东", y=2026, batch="深远海", tech="海上风电", price=.38, st="已出结果"),
+               dict(PM_SRC, p="山东", y=2025, tech="光伏", price=.225, lo=.123, hi=.35, vol=12.48, years=10, proj=1175, st="已出结果"), dict(PM_SRC, p="山东", y=2026, tech="风电", price=.31, vol=112.91, st="已出结果"),
+               # the file is written by hand from web text: nothing in it may become markup, and a field of the wrong type must not stop a page
+               dict(PM_SRC, p="西藏", y=2026, batch=2026, tech='<img src=x onerror="window.__pw=1">', price="<b>9</b>", vol="x", st="已出结果")],
+      "stock": [dict(PM_SRC, p="山东", t="存量机制电价测试句")],
+      "tou": [dict(PM_SRC, p="山东", t="低谷测试第一行\n深谷测试第二行", eff="2026-10-01", st="已执行")],
+      "retail": [dict(PM_SRC, p="山东", t="零售测试句", eff="2027-01-01", st="已印发")],
+      "anc": [dict(PM_SRC, p="山东", t="调频测试句", st="征求意见")],
+      "green": [dict(PM_SRC, t="绿证测试句")],
+      "over": [{"c": "DE", "n": "德国", "mk": "EPEX", "how": "日前拍卖测试", "pv": "负电价测试", "ess": "套利测试", "next": "容量市场测试", "ev": [dict(PM_SRC, f="how"), dict(PM_SRC, f="pv", ws=1, pub="检索来源", url="https://example.com/ws")]}]}
 # every icon the private repo's flow data may use (its tools/build_chain_data_ryantey2003.py FLOW_ICONS); the page must draw each one
 FLOW_ICONS = ["arc", "bag", "bandsaw", "bath", "bell", "cell", "chamber", "chips", "chunk", "coater", "column", "container", "crusher", "drum", "dryer",
               "fbr", "frame", "glass", "granule", "grid", "heap", "inverter", "kiln", "ladle", "laser", "melt", "mixer", "panel", "pond", "press", "print", "puller",
@@ -155,7 +193,7 @@ def make_data(folder, page=False):
     if page:
         for name, body in (("storage-teardown", PAGE_HTML), ("pv2027", PAGE_HTML.replace("拆解台测试页", "光伏2027测试页")), ("trade-tendata", TRADE_TD), ("trade-gtt", TRADE_GTT),
                            ("chain-knowledge", json.dumps(KNOW, ensure_ascii=False)), ("fin-pv", json.dumps(FIN, ensure_ascii=False)),
-                           ("chain-data", json.dumps(CD, ensure_ascii=False))):
+                           ("chain-data", json.dumps(CD, ensure_ascii=False)), ("power-market", json.dumps(PM, ensure_ascii=False))):
             piv = os.urandom(12)
             with open(os.path.join(folder, "data", "page_" + name + "_" + RT2003 + ".enc"), "w") as f:
                 json.dump({"generator": RT2003 + "-research-site", "v": 1, "kid": key["kid"], "iv": b64(piv),
@@ -304,14 +342,18 @@ class SiteTest(unittest.TestCase):
         self.assertTrue(p.is_visible("#app"))
         self.assertIn(str(len(ITEMS)), p.inner_text("#stats"))
         view = p.inner_text("#view")
-        # AIDC and 电力 sit right after 系统集成 in the storage chain
+        # AIDC sits right after 系统集成 in the storage chain; electricity is a line of its own after both chains
         i_sys = view.find("系统集成")
-        i_aidc, i_power, i_tender = view.find("AIDC", i_sys), view.find("电力", i_sys), view.find("招标与项目", i_sys)
-        self.assertTrue(0 <= i_sys < i_aidc < i_power < i_tender, view[:600])
+        i_aidc, i_tender, i_power = view.find("AIDC", i_sys), view.find("招标与项目", i_sys), view.find("现货市场", i_sys)
+        self.assertTrue(0 <= i_sys < i_aidc < i_tender < i_power, view[:600])
         p.goto(self.srv.url + "#/n/ess:aidc"); p.wait_for_timeout(500)
         self.assertIn("AIDC 备电方案", p.inner_text("#view"))
-        p.goto(self.srv.url + "#/n/ess:power"); p.wait_for_timeout(500)
+        p.goto(self.srv.url + "#/n/power:spot"); p.wait_for_timeout(500)
         self.assertIn("电力现货价差", p.inner_text("#view"))
+        for old in ("#/n/ess:power", "#/n/pv:power/2"):  # the two old 电力 segments lead to the topic
+            p.goto(self.srv.url + old); p.wait_for_timeout(500)
+            self.assertTrue(p.url.endswith("#/c/power"), p.url)
+            self.assertEqual(p.inner_text("#view h1"), "电力市场")
         self.assertEqual(p.errors, [])
 
     def test_library_switcher_and_session_key(self):
@@ -401,14 +443,19 @@ class SiteTest(unittest.TestCase):
         self.assertIn("AIDC 备电方案", p.inner_text("#view"))
         self.assertEqual(p.get_attribute('#nav a[aria-current="page"]', "href"), "#/n/ess:aidc")
         p.click('#nav [data-tog="ess"]'); p.wait_for_timeout(100)  # fold it again by hand
-        self.assertFalse(p.is_visible('#nav a[href="#/n/ess:power"]'))
+        self.assertFalse(p.is_visible('#nav a[href="#/n/ess:tender"]'))
         p.goto(self.srv.url + "#/n/pv:cell"); p.wait_for_timeout(400)  # the chain you are in opens by itself
         self.assertTrue(p.is_visible('#nav a[href="#/n/pv:cell"]'))
         self.assertEqual(p.get_attribute('#nav a[aria-current="page"]', "href"), "#/n/pv:cell")
         self.assertIn("in", p.get_attribute('#nav .rz2003-chain[data-chain="pv"]', "class"))
-        self.assertEqual(p.locator('#nav .rz2003-chain[data-chain="pv"] .kids a.kid:not(.sub):not(.pg)').count(), 11)  # eleven segments, 电力 included (plus the whole-chain page line)
+        self.assertEqual(p.locator('#nav .rz2003-chain[data-chain="pv"] .kids a.kid:not(.sub):not(.pg)').count(), 10)  # ten segments (plus the whole-chain page line); 电力 is its own line now
+        self.assertEqual([t.strip() for t in p.locator('#nav .rz2003-chain[data-chain="power"] .kids a.kid:not(.sub)').all_inner_texts()],
+                         ["按省份查", "市场规则", "发电与消纳", "现货市场", "中长期与零售", "新能源机制电价", "分时电价", "容量与辅助服务", "绿电绿证", "海外电力市场"])
         nav = p.inner_text("#nav")
-        self.assertTrue(nav.find("储能产业链") < nav.find("财报分析") < nav.find("资料类型") < nav.find("未归入环节"), nav)  # 财报 after the chains, 未归入 at the bottom
+        # the two chains lead the directory (01, 02), then 电力市场; home, latest and the assistant come after them
+        self.assertEqual([p.inner_text('#nav a[data-nav="#/c/%s"] em' % k) for k in ("pv", "ess", "power")], ["01", "02", "03"])
+        self.assertTrue(0 <= nav.find("光伏产业链") < nav.find("储能产业链") < nav.find("财报分析") < nav.find("资料库首页") < nav.find("最近更新") < nav.find("国家与地区"), nav)
+        self.assertTrue(nav.find("储能产业链") < nav.find("电力市场") < nav.find("财报分析") < nav.find("资料类型") < nav.find("未归入环节"), nav)  # 财报 after the chains, 未归入 at the bottom
         p.goto(self.srv.url + "#/n/pv:aux/1"); p.wait_for_timeout(600)  # a segment opens to its sub-industries; a sub link jumps to its section
         self.assertEqual(p.get_attribute('#nav a[aria-current="page"]', "href"), "#/n/pv:aux/1")
         self.assertEqual([t.strip() for t in p.locator('#nav .rz2003-fold[data-fold="pv:aux"] a.sub').all_inner_texts()], ["光伏玻璃", "银浆"])
@@ -468,7 +515,7 @@ class SiteTest(unittest.TestCase):
         self.assertEqual(calls[0]["output_config"], {"effort": "low"})  # quick by default; 设置 › 回答速度 raises it
         self.assertEqual(calls[0]["cache_control"], {"type": "ephemeral"})
         self.assertEqual(set(calls[0]["tools"][2]["input_schema"]["properties"]), {"node", "sub", "query"})
-        self.assertEqual([t["name"] for t in calls[0]["tools"]], ["search_library", "read_entry", "chain_node", "fin_companies", "trade_data"])
+        self.assertEqual([t["name"] for t in calls[0]["tools"]], ["search_library", "read_entry", "chain_node", "power_market", "fin_companies", "trade_data"])
         result = calls[1]["messages"][2]["content"][0]
         self.assertEqual(result["type"], "tool_result")
         self.assertIn("储能电芯出货格局", result["content"])  # the search ran over the decrypted entries
@@ -524,7 +571,9 @@ class SiteTest(unittest.TestCase):
         self.unlock(p)
         self.assertTrue(p.is_visible("#tick"))
         first = "#tick .grp:first-child"
-        self.assertEqual(p.locator(first + " a.t").count(), 2)  # lead price of each sub-industry in the test data
+        self.assertEqual(p.locator(first + " a.t").count(), 4)  # lead price of each sub-industry in the test data, then each province's day-ahead power price
+        self.assertEqual([t.strip() for t in p.locator(first + " a.t b").all_inner_texts()][2:], ["山东日前", "蒙西实时"])
+        self.assertEqual(p.get_attribute(first + " a.t >> nth=2", "href"), "#/m/%E5%B1%B1%E4%B8%9C")
         self.assertEqual(p.inner_text(first + " .ch"), "光伏")
         t = p.inner_text(first + " a.t >> nth=0")
         self.assertIn("光伏玻璃", t); self.assertIn("17", t); self.assertIn("▲4.3%", t)  # 17 vs 16.3 the period before
@@ -671,12 +720,147 @@ class SiteTest(unittest.TestCase):
         p.goto(self.srv.url + "#/n/pv:aux"); p.wait_for_timeout(500)
         self.assertEqual(p.locator(".rz2003-sgh").count(), 0)
 
+    def test_power_market(self):
+        """ryantey2003 · 电力市场 is a line of its own: a board of the 33 grid areas, every area side by side, one page per province, the rules."""
+        p = self.page(); p.goto(self.srv.url)
+        self.unlock(p)
+        self.assertIn("山东日前", p.inner_text("#tick"))   # the ticker carries each province's day-ahead price
+        p.goto(self.srv.url + "#/c/power"); p.wait_for_timeout(600)
+        self.assertEqual(p.inner_text("#view h1"), "电力市场")
+        tiles = p.locator("#pwBoard .tiles .t")
+        self.assertEqual(tiles.count(), 33)
+        self.assertEqual(p.get_attribute('#pwBoard [data-pwm][aria-pressed="true"]', "data-pwm"), "stage")
+        self.assertIn("正式", p.inner_text('#pwBoard .t[href="#/m/%E5%B1%B1%E4%B8%9C"]'))
+        side = p.inner_text("#pwBoard .side")
+        self.assertTrue(side.find("正式运行") < side.find("连续结算试运行") < side.find("未启动"), side)
+        p.click('#pwBoard [data-pwm="da"]'); p.wait_for_timeout(200)   # 30-day average of the day-ahead price; Inner Mongolia's western grid only has the real-time one
+        self.assertIn("400.0", p.inner_text('#pwBoard .t[href="#/m/%E5%B1%B1%E4%B8%9C"]'))
+        self.assertIn("290", p.inner_text('#pwBoard .t[href="#/m/%E8%92%99%E8%A5%BF"]'))
+        self.assertEqual(p.locator("#pwBoard .bars a").count(), 2)
+        p.click('#pwBoard [data-pwm="cap"]'); p.wait_for_timeout(200)   # a draft standard carries a star
+        self.assertIn("343*", p.inner_text("#pwBoard .bars")); self.assertIn("330", p.inner_text("#pwBoard .bars")); self.assertNotIn("330*", p.inner_text("#pwBoard .bars"))
+        p.click('#pwBoard [data-pwm="cap4"]'); p.wait_for_timeout(200)   # what a 4-hour battery gets: only where the rule gives the hours
+        self.assertEqual(p.locator("#pwBoard .bars a").count(), 1); self.assertIn("194", p.inner_text("#pwBoard .bars"))
+        p.click('#pwBoard [data-pwm="abs"]'); p.wait_for_timeout(200)   # SMM's 河北 covers both Hebei grids
+        for area in ("冀北", "冀南"):
+            self.assertIn("90", p.locator("#pwBoard .t", has_text=area).inner_text())
+        self.assertEqual(p.locator(".rz2003-segs .seg").count(), 8)
+        self.assertIn("八个板块", p.inner_text(".rz2003-segs"))
+        self.assertIn("全国市场交易电量测试句", p.inner_text("#view"))
+        # every area side by side; a heading sorts
+        p.click('.pw-doors a[href="#/m"]'); p.wait_for_timeout(500)
+        self.assertEqual(p.locator(".pw-cmp tbody tr").count(), 33)
+        p.click(".pw-cmp th:nth-child(4) button"); p.wait_for_timeout(200)   # 峰谷价差, largest first
+        self.assertEqual(p.inner_text(".pw-cmp tbody tr:first-child td:first-child").strip(), "山东")
+        self.assertEqual(p.get_attribute(".pw-cmp th:nth-child(4)", "aria-sort"), "descending")
+        p.focus(".pw-cmp th:nth-child(4) button"); p.keyboard.press("Enter"); p.wait_for_timeout(200)   # the keyboard sorts too
+        self.assertEqual(p.get_attribute(".pw-cmp th:nth-child(4)", "aria-sort"), "ascending")
+        self.assertEqual(p.locator(".pw-cmp").get_attribute("data-noxl"), "")   # its own export button, not the generic one that reads cells
+        self.assertEqual(p.get_attribute('#nav a[aria-current="page"]', "href"), "#/m")
+        # one province
+        p.click('.pw-cmp tbody a[href="#/m/%E5%B1%B1%E4%B8%9C"]'); p.wait_for_timeout(600)
+        self.assertEqual(p.inner_text("#view h1"), "山东电力市场")
+        kp = p.inner_text(".pw-kp")
+        for t in ("正式运行", "400.0", "0.9762", "0.2610", "0.3100", "343", "征求意见，2027-01 起", "96.2", "比前 30 天"):
+            self.assertIn(t, kp)
+        self.assertNotIn("0.38", kp)   # the deep-sea round is not the province's wind price
+        view = p.inner_text("#view")
+        for t in ("-100 ～ 1,500", "-80 ～ 1,300", "限价测试备注", "零售测试句", "存量项目：存量机制电价测试句", "低谷测试第一行", "深谷测试第二行", "调频测试句", "煤电容量电价 165", "1.2139", "0.2377", "测试来源 2026-12-01"):
+            self.assertIn(t, view)
+        self.assertEqual(p.locator(".pw-fig svg path.pl").count(), 2)   # day-ahead and real-time on one axis
+        self.assertEqual(p.locator(".pw-tar > div").count(), 5)
+        self.assertEqual(p.get_attribute('.pw-sec a.pw-src[href="https://example.com/pm"]', "target"), "_blank")
+        self.assertIn("原文：测试原文摘录", p.locator('.pw-sec a.pw-src').first.get_attribute("title"))
+        with p.expect_download() as dl:
+            p.click(".rz2003-head [data-xl]")
+        book = read_xlsx(dl.value.path())
+        self.assertIn("山东", dl.value.suggested_filename); self.assertIn("ryantey2003", dl.value.suggested_filename)
+        self.assertEqual(book["现货进展与限价"][1][:7], ["山东", "正式运行", 45460.0, -100.0, 1500.0, -80.0, 1300.0])   # 2024-06-17 as a date
+        self.assertIn(["山东", 46357.0, 1.2139], [r[:3] for r in book["分时电价"]])   # 2026-12 as a date; every month the zone has
+        self.assertEqual(len(book["分时电价"]), 3)   # header, 2026-11, 2026-12: the month with only a 0 is not a row
+        self.assertEqual(len(book["机制电价"]), 5)   # header + 山东's four rounds
+        p.select_option("#pwPick", "甘肃"); p.wait_for_timeout(500)
+        self.assertEqual(p.inner_text("#view h1"), "甘肃电力市场")
+        self.assertIn("194", p.inner_text("#pw-cap"))   # a 4-hour battery: 330 × 4 / 6 × 0.8953, less 1.74% auxiliary power
+        self.assertIn("4 小时储能 194", p.inner_text(".pw-kp"))
+        self.assertEqual(p.evaluate("document.activeElement.id"), "pwPick")   # the keyboard stays on the picker
+        # the rules
+        p.goto(self.srv.url + "#/m/rules"); p.wait_for_timeout(500)
+        self.assertEqual(p.locator(".pw-flow li").count(), 7)
+        self.assertEqual(p.locator(".pw-doc").count(), 4)
+        self.assertEqual(p.inner_text(".pw-doc:first-child h4 a"), "未公开的签约通知（测试）")   # newest first; a document without a public date sorts and shows by the day it was reported
+        self.assertIn("报道日期", p.inner_text(".pw-doc:first-child time"))
+        p.click('#pwDocs [data-pwg="现货"]'); p.wait_for_timeout(200)
+        self.assertEqual(p.locator(".pw-doc").count(), 1)
+        self.assertEqual(p.get_attribute('#nav a[aria-current="page"]', "href"), "#/m/rules")
+        # the boards carry their own tables
+        p.goto(self.srv.url + "#/n/power:tou"); p.wait_for_timeout(500)
+        rows = p.locator("#cd-0 .pw-t tbody tr")
+        self.assertEqual(rows.count(), 3)   # every price zone SMM lists, widest spread first
+        self.assertIn("珠三角六市", rows.first.inner_text())
+        self.assertIn("2026-12", rows.nth(2).inner_text()); self.assertNotIn("2027-01", p.inner_text("#cd-0"))   # a month shows once its three main periods are in; a 0 is "does not apply"
+        self.assertEqual(p.locator("#cd-0 .rz2003-sc").count(), 0)   # one table, not a chart per period
+        self.assertIn("低谷测试第一行", p.inner_text("#pw-b"))
+        p.goto(self.srv.url + "#/n/power:capacity"); p.wait_for_timeout(500)
+        view = p.inner_text("#view")
+        for t in ("各省容量电价", "343", "194", "厂用电 1.74%", "还没有看到省级文件：北京", "煤电容量电价", "调频测试句", "容量电价机制通知（测试）"):
+            self.assertIn(t, view)
+        p.goto(self.srv.url + "#/n/power:overseas"); p.wait_for_timeout(500)
+        self.assertIn("日前拍卖测试", p.inner_text(".pw-over"))
+        self.assertTrue(p.get_attribute('.pw-over a[href="https://example.com/ws"]', "title").startswith("检索摘要："))   # a search summary is not called the original wording
+        p.goto(self.srv.url + "#/n/power:spot"); p.wait_for_timeout(500)
+        self.assertIn("各省现货市场走到哪一步", p.inner_text("#view")); self.assertIn("电力现货市场基本规则（测试）", p.inner_text("#pw-docs"))
+        self.assertIn("各省现货走到哪一步、限价多少", p.inner_text("#view"))   # a plain line, not the chain's 上游 → 环节 → 下游
+        first = p.locator("#pw-a .pw-t.clamp tbody tr").first   # long text shows two lines until the row is clicked or Enter is pressed on it
+        first.click(); self.assertIn("open", first.get_attribute("class") or "")
+        first.press("Enter"); self.assertNotIn("open", first.get_attribute("class") or "")
+        # auction rounds: one year and one technology at a time
+        p.goto(self.srv.url + "#/n/power:mech"); p.wait_for_timeout(500)
+        self.assertEqual(p.get_attribute('#pwMechBox [data-pwy][aria-pressed="true"]', "data-pwy"), "2026")
+        self.assertEqual(p.locator("#pwMechBox .pw-t tbody tr").count(), 1); self.assertIn("0.2610", p.inner_text("#pwMechBox .pw-t"))
+        p.click('#pwMechBox [data-pwt="all"]'); p.wait_for_timeout(200)
+        self.assertEqual(p.locator("#pwMechBox .pw-t tbody tr").count(), 4)
+        p.click('#pwMechBox [data-pwy="all"]'); p.wait_for_timeout(200)
+        self.assertEqual(p.locator("#pwMechBox .pw-t tbody tr").count(), 5)
+        self.assertEqual(p.inner_text("#pwMechBox .pw-t tbody tr:first-child td:nth-child(4)").strip(), "0.3800")   # dearest first
+        p.goto(self.srv.url + "#/n/power:spot"); p.wait_for_timeout(400)
+        row = p.locator(".rz2003-pt tbody tr", has_text="实时市场发电侧均价").inner_text()
+        self.assertIn("-20", row); self.assertNotIn("%", row)   # no percentage change against a negative price
+        for loose, want in (("冀南", "#/m/" + "河北南网"), ("山东省", "#/m/" + "山东")):
+            p.goto(self.srv.url + "#/m/" + loose); p.wait_for_timeout(500)
+            self.assertEqual(p.evaluate("decodeURIComponent(location.hash)"), want)
+        p.goto(self.srv.url + "#/m/" + "内蒙古"); p.wait_for_timeout(500)
+        self.assertEqual(p.locator('.pw-doors a').count(), 2); self.assertEqual(p.inner_text("#view h1"), "按省份查")
+        # untrusted text in the hand-kept file never becomes markup (the 西藏 rows of the test data carry tags and a number where text belongs)
+        for h in ("#/m/" + "西藏", "#/n/power:capacity", "#/n/power:mech", "#/m"):
+            p.goto(self.srv.url + h); p.wait_for_timeout(500)
+            if h.endswith("mech"):
+                p.click('#pwMechBox [data-pwt="all"]'); p.wait_for_timeout(200)
+            self.assertEqual(p.evaluate("document.querySelectorAll('#view img[src=x], #view script').length"), 0, h)
+            self.assertIn("西藏", p.inner_text("#view"))
+        self.assertIsNone(p.evaluate("window.__pw || null"))
+        # a search for a province leads with its page; the storage chain links across
+        p.goto(self.srv.url + "#/q/" + "山东"); p.wait_for_timeout(500)
+        self.assertEqual(p.locator('.pw-doors a[href="#/m/%E5%B1%B1%E4%B8%9C"]').count(), 1)
+        p.goto(self.srv.url + "#/q/" + "山东能源集团"); p.wait_for_timeout(500)   # a company that carries a province's name is not a power-market search
+        self.assertEqual(p.locator(".pw-doors").count(), 0)
+        p.goto(self.srv.url + "#/n/ess:market"); p.wait_for_timeout(500)
+        self.assertEqual(p.locator('.pw-doors a[href="#/c/power"]').count(), 1)
+        # a phone: the board still fits
+        ph = self.page(390, 844); ph.goto(self.srv.url); self.unlock(ph)
+        ph.goto(self.srv.url + "#/m/" + "山东"); ph.wait_for_timeout(600)
+        self.assertLessEqual(ph.evaluate("document.documentElement.scrollWidth"), 390)
+        ph.goto(self.srv.url + "#/c/power"); ph.wait_for_timeout(600)
+        self.assertLessEqual(ph.evaluate("document.documentElement.scrollWidth"), 390)
+        self.assertGreaterEqual(ph.locator("#pwBoard .t").first.bounding_box()["height"], 40)
+        self.assertEqual(p.errors, []); self.assertEqual(ph.errors, [])
+
     def test_chain_data(self):
         p = self.page(); p.goto(self.srv.url)
         self.unlock(p)
         p.goto(self.srv.url + "#/c/pv"); p.wait_for_timeout(500)
         segs = p.locator(".rz2003-segs .seg")
-        self.assertEqual(segs.count(), 11)  # 工业硅 … 电力、贸易与政策
+        self.assertEqual(segs.count(), 10)  # 工业硅 … 贸易与政策
         self.assertEqual(segs.first.locator("b").first.inner_text(), "工业硅")
         aux = p.locator('.rz2003-segs .seg[href="#/n/pv:aux"]').inner_text()
         for t in ("光伏玻璃 · 银浆", "3.2mm 镀膜玻璃", "17", "2 个价格 · 2 组数据"):

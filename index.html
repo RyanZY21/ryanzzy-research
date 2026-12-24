@@ -275,6 +275,114 @@ a{color:var(--blue)}
 .ct-ch{position:relative}
 .ct-cur{position:absolute;top:7.8%;bottom:14.4%;width:1px;background:var(--ink-2);pointer-events:none;transition:left .2s linear}
 .ct-tip .f{margin-top:.25rem;padding-top:.25rem;border-top:1px solid color-mix(in srgb,currentColor 25%,transparent);font-size:12px;opacity:.9}
+/* ryantey2003 · 电力市场: province board, comparison table, rule documents, province pages */
+:root{--pow:light-dark(#6A3FA6,#C3ABF6);--pwl1:light-dark(#6A3FA6,#A68BEA);--pwl2:light-dark(#D0641A,#E08040);--pwl3:light-dark(#0E8F86,#2FB5A0);--pw0:light-dark(#EEF0F3,#15223A);--pw1:light-dark(#EDE6F8,#2A2450);--pw2:light-dark(#D6C6EE,#3F3475);--pw3:light-dark(#B59CDD,#5A4A9C);--pw4:light-dark(#7F59BC,#9480D6);--pw5:light-dark(#552D90,#C9B4F8)}
+.pw-board{margin:0 0 1.6rem;padding:1.1rem 0 1.2rem;border-top:3px solid var(--pow)}
+.pw-board .hd{display:flex;flex-wrap:wrap;align-items:center;gap:.7rem 1.2rem;margin-bottom:1rem}
+.pw-board .hd h2{margin:0;font:700 1.25rem/1.3 var(--f-body)}
+.pw-board .rz2003-chips{margin:0}
+.pw-board .bd{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:1.2rem 2.4rem;align-items:start}
+.pw-board .tiles{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px}
+.pw-board .t{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.05rem;aspect-ratio:1.32;border-radius:4px;text-decoration:none;color:var(--ink);background:var(--pw0);transition:transform .16s cubic-bezier(.23,1,.32,1),outline-color .12s;outline:2px solid transparent;outline-offset:1px}
+.pw-board .t b{font-weight:600;font-size:max(12px,.9rem);line-height:1.25;white-space:nowrap}
+.pw-board .t span{font:500 max(12px,.86rem)/1.2 var(--f-num);font-variant-numeric:tabular-nums;white-space:nowrap}
+.pw-board .t.s0{color:var(--ink-3)}
+@media (hover:hover) and (pointer:fine){.pw-board .t:hover{outline-color:var(--pow);transform:translateY(-1px)}}
+.pw-board .t:active{transform:scale(.97)}
+.pw-board .t:focus-visible{outline-color:var(--blue)}
+.pw-board .s1,.pw-tar .s1{background:var(--pw1)}.pw-board .s2,.pw-tar .s2{background:var(--pw2)}.pw-board .s3,.pw-tar .s3{background:var(--pw3)}.pw-board .s4,.pw-tar .s4{background:var(--pw4)}.pw-board .s5,.pw-tar .s5{background:var(--pw5)}
+.pw-board .t.s4,.pw-board .t.s5{color:var(--on-c)}
+.pw-board .t.old{outline:1px dashed var(--pow);outline-offset:-3px}
+.pw-board .bars em small{margin-left:.3rem;font-size:max(12px,.74rem);color:var(--ink-3)}
+.pw-board .side .sn{margin:.8rem 0 0;padding-top:.7rem;border-top:1px solid var(--grid);font-size:max(12px,.84rem);line-height:1.55;color:var(--ink-2)}
+.pw-board .lg{display:flex;align-items:center;gap:3px;margin-top:.8rem;font-size:max(12px,.8rem);color:var(--ink-2);font-variant-numeric:tabular-nums}
+.pw-board .lg i{width:1.9rem;height:.6rem;border-radius:2px}.pw-board .lg span:first-child{margin-right:.35rem}.pw-board .lg span:last-child{margin-left:.35rem}
+.pw-board .cap,.pw-tar .cap{margin:0 0 .7rem;font-size:max(12px,.84rem);line-height:1.5;color:var(--ink-2)}
+.pw-board .cap b,.pw-tar .cap b{display:block;font-size:1rem;color:var(--ink)}
+.pw-board .bars{columns:2 12rem;column-gap:1.6rem}.pw-board .bars.one{columns:1}.pw-board .bars.one a{min-height:2.1rem}
+.nw{white-space:nowrap}
+.pw-board .bars a,.pw-tar > div{display:grid;grid-template-columns:4.6em minmax(0,1fr) auto;align-items:center;gap:.5rem;min-height:1.6rem;break-inside:avoid;font-size:max(12px,.86rem);text-decoration:none;color:var(--ink)}
+.pw-board .bars a:hover span{color:var(--pow);text-decoration:underline;text-underline-offset:2px}
+.pw-board .bars i,.pw-tar i{display:block;height:.62rem;border-radius:2px;background:var(--surface-2)}
+.pw-board .bars b,.pw-tar i b{display:block;height:100%;border-radius:2px}
+.pw-board .bars b.s1,.pw-board .bars b.s2{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--pow) 45%,transparent)}
+.pw-board .bars em,.pw-tar em{font:500 max(12px,.88rem)/1 var(--f-num);font-style:normal;font-variant-numeric:tabular-nums;text-align:right;min-width:3.4em}
+.pw-board .side .g{padding:.7rem 0;border-top:1px solid var(--grid)}.pw-board .side .g:first-of-type{border-top:0;padding-top:0}
+.pw-board .side h4{display:flex;align-items:center;gap:.45rem;margin:0 0 .35rem;font-size:.95rem}
+.pw-board .side h4 i{width:.8rem;height:.8rem;border-radius:2px}.pw-board .side h4 small{font-weight:500;color:var(--ink-3)}
+.pw-board .side .g p{display:flex;flex-wrap:wrap;gap:.2rem .9rem;margin:0;font-size:.92rem}
+.pw-board .side .g a{color:var(--ink);text-decoration:none}.pw-board .side .g a:hover{color:var(--pow);text-decoration:underline;text-underline-offset:2px}
+.pw-board .side .g a small{margin-left:.3rem;font-size:max(12px,.78rem);color:var(--ink-3);font-variant-numeric:tabular-nums}
+.pw-doors{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,20rem),1fr));gap:.9rem;margin:0 0 1.6rem}
+.pw-doors .rz2003-pagecard{margin:0;border-left:1px solid var(--line)}.pw-doors .rz2003-pagecard b{color:var(--pow)}.pw-doors .rz2003-pagecard:hover{border-color:var(--pow)}
+.pw-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr));gap:.4rem 2.2rem;margin:0 0 2.2rem}
+.pw-facts > div{padding:.7rem 0;border-top:1px solid var(--line)}
+.pw-facts p,.pw-cards p{margin:0 0 .3rem;line-height:1.6}.pw-facts p.b{margin-bottom:.1rem}.pw-facts p.b b{font:600 1.35rem/1.25 var(--f-num);font-variant-numeric:tabular-nums}
+.pw-src{font-size:max(12px,.78rem);color:var(--ink-3);text-decoration:underline;text-decoration-color:var(--line-2);text-underline-offset:2px;overflow-wrap:anywhere}
+a.pw-src:hover{color:var(--blue)}
+.pw-st{display:inline-block;padding:.08rem .5rem;border-radius:4px;border:1px solid transparent;font-size:max(12px,.76rem);font-weight:600;line-height:1.5;white-space:nowrap}
+.pw-st.f{background:var(--pow);color:var(--on-c)}.pw-st.o{border-color:var(--pow);color:var(--pow)}.pw-st.w{background:var(--warn-soft);color:var(--warn);border-color:var(--warn-line)}.pw-st.n{background:var(--surface-2);color:var(--ink-2)}
+.pw-cmp th button{all:unset;cursor:pointer;font:inherit;color:inherit;border-radius:3px}.pw-cmp th button:hover{color:var(--pow)}.pw-cmp th button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.pw-cmp th[aria-sort] button::after{content:" ↓";color:var(--pow)}.pw-cmp th[aria-sort=ascending] button::after{content:" ↑"}
+.pw-cmp + .rz2003-cdsrc{margin-top:.9rem}.pw-cmp td .pw-st{font-weight:600}
+@media (min-width:1181px){.rz2003-tw.pw-cmp{overflow:visible}.pw-cmp thead th{position:sticky;top:calc(var(--rz2003-tick-h,0px) + 5.2rem);z-index:3;background:var(--surface-2)}}
+.pw-cmp th small,.pw-t th small{display:block;font-weight:500;font-size:max(12px,.74rem);color:var(--ink-3)}
+.pw-cmp td small,.pw-t td small{display:block;font-size:max(12px,.74rem);line-height:1.3;color:var(--ink-3)}
+.pw-cmp td:first-child,.pw-t td:first-child{white-space:nowrap}
+.pw-t td{vertical-align:top}.pw-t.wide td.txt{min-width:6.5em;white-space:normal;line-height:1.55}.pw-t.wide table{min-width:68rem}
+.pw-t tr.x{display:none}.pw-t.all tr.x{display:table-row}
+.pw-t.clamp tbody tr{cursor:pointer}.pw-t.clamp .cl{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.pw-t.clamp tr.open .cl{display:block}.pw-t.clamp tbody tr:focus-visible{outline:2px solid var(--blue);outline-offset:-2px}
+.pw-t .pw-src{display:block;text-decoration:none}.pw-t .pw-src .pb{display:block;max-width:11em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-decoration:underline;text-decoration-color:var(--line-2);text-underline-offset:2px}.pw-t .pw-src .nw{font-variant-numeric:tabular-nums}.pw-t .pw-src + .pw-src{margin-top:.25rem}
+.pw-filter{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1.4rem;margin:0 0 .8rem}.pw-filter .rz2003-chips{margin:0;align-items:center}.pw-filter .rz2003-chips > span{margin-right:.2rem;font-size:max(12px,.84rem);color:var(--ink-3)}.pw-filter .n{font-size:max(12px,.84rem);color:var(--ink-3)}
+.pw-kv{display:grid;grid-template-columns:9.5em minmax(0,1fr);gap:.5rem 1.2rem;max-width:64rem;margin:0 0 1.2rem;line-height:1.6}.pw-kv dt{color:var(--ink-2)}.pw-kv dd{margin:0}.pw-kv dd b{font-family:var(--f-num);font-variant-numeric:tabular-nums}
+.pw-lead{margin:-.5rem 0 1.2rem;font-size:1.05rem;font-weight:600;color:var(--pow)}
+.pw-sum{margin:1.3rem 0 0;padding-top:.9rem;border-top:1px solid var(--line);font-size:1.02rem;line-height:1.6;color:var(--ink)}
+.pw-sec .rz2003-tw{margin-bottom:1.1rem}.pw-t.wide .cl{min-width:13em}
+.rz2003-segs[data-ch=power] .grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+.pw-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,23rem),1fr));gap:.2rem 2.2rem;margin:0 0 1rem}
+.pw-cards .c{padding:.85rem 0 .8rem;border-top:1px solid var(--line)}.pw-cards .c:only-child{grid-column:1/-1;max-width:64rem}
+.pw-cards .r + .r{margin-top:.7rem;padding-top:.6rem;border-top:1px dashed var(--line)}
+.pw-cards .h{display:flex;flex-wrap:wrap;align-items:center;gap:.35rem .6rem;margin-bottom:.35rem}.pw-cards .h b{font-size:1.02rem}.pw-cards .h b a{color:var(--ink);text-decoration:none}.pw-cards .h b a:hover{color:var(--pow)}
+.pw-cards .h small{font-size:max(12px,.8rem);color:var(--ink-3);font-variant-numeric:tabular-nums}
+.pw-docs{margin-top:.8rem}
+.pw-doc{display:grid;grid-template-columns:7rem minmax(0,1fr);gap:.2rem 1rem;padding:1rem 0;border-top:1px solid var(--line)}
+.pw-doc time small{display:block;font:500 max(12px,.74rem)/1.3 var(--f-body);color:var(--ink-3)}
+.pw-doc time{font:500 .95rem/1.6 var(--f-num);font-variant-numeric:tabular-nums;color:var(--ink-2)}
+.pw-doc h4{display:flex;flex-wrap:wrap;align-items:center;gap:.35rem .7rem;margin:0;font-size:1.04rem;line-height:1.5}.pw-doc h4 a{color:var(--ink);text-decoration:none}.pw-doc h4 a:hover{color:var(--blue);text-decoration:underline;text-underline-offset:3px}
+.pw-doc > div > small{display:block;margin:.1rem 0 .35rem;font-size:max(12px,.82rem);color:var(--ink-3)}
+.pw-doc ul{margin:0;padding-left:1.1rem;max-width:62rem}.pw-doc li{margin:.15rem 0;line-height:1.6}
+.pw-flow{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:0 1.1rem;margin:0;padding:0;list-style:none;counter-reset:pw}
+.pw-flow li{position:relative;display:flex;flex-direction:column;align-items:flex-start}
+.pw-flow .w{font-size:max(12px,.82rem);color:var(--ink-2)}
+.pw-flow i{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;width:1.9rem;height:1.9rem;margin:.45rem 0 .6rem;border-radius:50%;background:var(--pow);color:var(--on-c);font:600 .95rem/1 var(--f-num)}
+.pw-flow li:not(:last-child)::after{content:"";position:absolute;left:1.9rem;right:-1.1rem;top:calc(1.35em + .45rem + .95rem);height:2px;background:var(--pow);opacity:.45}
+.pw-flow b{font-size:1.04rem}.pw-flow p{margin:.25rem 0 .45rem;font-size:max(12px,.9rem);line-height:1.6;color:var(--ink-2)}
+.pw-flow a{margin-top:auto;font-size:max(12px,.88rem);color:var(--pow);text-decoration:none}.pw-flow a:hover{text-decoration:underline;text-underline-offset:3px}
+.pw-pick{display:inline-flex;align-items:center;gap:.5rem;font-size:max(12px,.9rem);color:var(--ink-2)}
+.pw-pick select{min-height:40px;padding:0 .6rem;border:1px solid var(--line-2);border-radius:6px;background:var(--surface);color:var(--ink);font:inherit}
+.pw-kp .nil b{color:var(--ink-4)}.pw-kp .x4{font-style:normal;font-size:max(12px,.84rem);font-weight:600;color:var(--pow)}.rz2003-glance.pw-kp{grid-template-columns:repeat(7,minmax(0,1fr))}.pw-kp > div{padding:.8rem .8rem}
+.pw-fig{max-width:none;margin:0 0 1.2rem}.pw-fig .pl{fill:none;stroke-width:2;stroke-linejoin:round}.pw-fig .lgd,.pw-fig .lgd > span{display:inline-flex;flex-wrap:wrap;align-items:center;gap:.2rem .9rem}.pw-fig .lgd > span{gap:.35rem}.pw-fig .lgd i,.rz2003-zoom .lgd i{width:.9rem;height:3px;border-radius:2px}.lgd small{margin-left:.25rem;color:var(--ink-3)}
+.rz2003-zoom .lgd,.rz2003-zoom .lgd > span{display:inline-flex;flex-wrap:wrap;align-items:center;gap:.2rem .9rem}.rz2003-zoom .lgd > span{gap:.35rem}.rz2003-zoom .zlg{margin:.2rem 0 .4rem;font-size:max(12px,.9rem)}
+.rz2003-zoom .pl{fill:none;stroke-width:2.2;stroke-linejoin:round}
+.pw-two .rz2003-scs{grid-template-columns:minmax(0,1fr);margin-top:0}
+.pw-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,22rem),1fr));gap:1rem 2.4rem;align-items:start;margin-bottom:1rem}
+.pw-tar > div{min-height:2.1rem;font-size:.95rem;grid-template-columns:3em minmax(0,1fr) auto}.pw-tar i{height:1rem}.pw-tar i b{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--pow) 45%,transparent)}
+.pw-line{margin:0 0 1rem}
+.pw-over{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,27rem),1fr));gap:.4rem 2.6rem}
+.pw-over article{padding:1rem 0 .8rem;border-top:1px solid var(--line)}
+.pw-over h3{display:flex;align-items:baseline;gap:.6rem;margin:0 0 .5rem;font-size:1.1rem}.pw-over h3 small{font-size:max(12px,.82rem);font-weight:500;color:var(--ink-3)}
+.pw-over dl{display:grid;grid-template-columns:4.6em minmax(0,1fr);gap:.45rem .8rem;margin:0}.pw-over dt{font-size:max(12px,.88rem);color:var(--ink-3);line-height:1.65}.pw-over dd{margin:0;line-height:1.6}.pw-over .ev{display:flex;flex-wrap:wrap;gap:.1rem .8rem;margin-top:.15rem}.pw-over .ev > span{display:inline-flex;gap:.25rem}
+@media (max-width:1180px){.rz2003-glance.pw-kp{grid-template-columns:repeat(4,minmax(0,1fr))}.rz2003-segs[data-ch=power] .grid{grid-template-columns:repeat(2,minmax(0,1fr))}.pw-flow{grid-template-columns:repeat(4,minmax(0,1fr));gap:1.4rem 1.1rem}.pw-flow li:nth-child(4)::after{display:none}}
+@media (max-width:900px){.pw-board .bd{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:640px){.rz2003-glance.pw-kp{grid-template-columns:repeat(2,minmax(0,1fr))}.pw-kp > div:last-child:nth-child(odd){grid-column:1/-1}
+  .pw-kv{grid-template-columns:minmax(0,1fr);gap:.1rem}.pw-kv dd{margin-bottom:.6rem}
+  .pw-t td:first-child,.pw-t th:first-child,.pw-cmp td:first-child,.pw-cmp th:first-child{position:sticky;left:0;z-index:1;background:var(--surface)}.pw-t th:first-child,.pw-cmp th:first-child{background:var(--surface-2)}
+  .pw-board .side .g a,.pw-doc h4 a,.pw-flow a,a.pw-src{display:inline-flex;align-items:center;min-height:40px}.pw-t a.pw-src{display:flex;flex-direction:column;align-items:flex-start;justify-content:center}.pw-board .bars a{min-height:40px}
+  .pw-cmp td:first-child a,.pw-t td:first-child a,.pw-cards .h b a{display:inline-flex;align-items:center;min-height:40px;min-width:40px}
+  .pw-board .rz2003-chip,#pwDocs .rz2003-chip,.pw-filter .rz2003-chip,.pw-t + .rz2003-pmore{min-height:40px;padding-inline:.9rem}.rz2003-segs[data-ch=power] .grid{grid-template-columns:minmax(0,1fr)}.pw-board .tiles{gap:3px}.pw-board .t{aspect-ratio:auto;min-height:44px}.pw-board .t b,.pw-board .t span{font-size:12px;letter-spacing:-.02em}
+  .pw-doc{grid-template-columns:minmax(0,1fr)}.pw-flow{grid-template-columns:minmax(0,1fr);gap:0}
+  .pw-flow li{display:grid;grid-template-columns:1.9rem minmax(0,1fr);gap:0 .8rem;padding-bottom:1.1rem}.pw-flow i{grid-row:1/span 4;grid-column:1;margin:0}.pw-flow .w,.pw-flow b,.pw-flow p,.pw-flow a{grid-column:2}
+  .pw-flow li:not(:last-child)::after,.pw-flow li:nth-child(4)::after{display:block;left:.9rem;right:auto;top:1.9rem;bottom:0;width:2px;height:auto}}
 </style>
 <style>
 /* lock screen */
@@ -1008,7 +1116,7 @@ body.rz2003-has-tick{--rz2003-tick-h:2.2rem}
     <h1>光储·硅/锂研究</h1>
     <p>光伏与储能的价格、政策、企业动向和产业链要点，按环节和国家整理，每个工作日更新。</p>
     <ol class="rz2003-lock-feats">
-      <li><i>01</i><b>产业链要点</b><span>光伏 8 个环节、储能 9 个环节：技术路线占比、产能产量、价格与企业动向</span></li>
+      <li><i>01</i><b>产业链要点</b><span>光伏 10 个环节、储能 8 个环节，加上电力市场 8 个板块：技术路线占比、产能产量、价格与企业动向</span></li>
       <li><i>02</i><b>国家与地区</b><span>世界地图按资料覆盖着色，点国家直达当地的项目、政策与价格</span></li>
       <li><i>03</i><b>储能拆解平台</b><span>从 5 MWh 储能舱一层层拆到电芯，再追到原料</span></li>
     </ol>
@@ -1195,18 +1303,27 @@ const CHAINS = [
     {k:"bos", n:"逆变器与系统", up:"逆变器 · 支架", down:"电站", re:/逆变器|inverter|支架|跟踪支架|汇流箱|BOS|微逆|组串式/i},
     {k:"equip", n:"设备", up:"整线 · 技改", down:"各环节产能", re:/设备|整线|技改/i},
     {k:"install", n:"装机与项目", up:"开发商 · 招标", down:"并网发电", re:/装机|项目库|电站|PPA|RUPTL|PLN|开发商|招标|需求|installation/i},
-    {k:"power", n:"电力", up:"并网发电", down:"电网 · 用户", re:/电价|现货|绿电|绿证|机制电价|136 ?号文|消纳|弃光|利用率|峰谷|发电量|用电量|电力市场|power market/i},
     {k:"trade", n:"贸易与政策", up:"关税 · 本地含量", down:"海外市场", re:/出口|进口|贸易|关税|232|双反|AD\/CVD|301|ALMM|DCR|TKDN|本地含量|本土含量|政策|消费税|能效|NZIA|CBAM|原产地/i}]},
-  {k:"ess", n:"储能产业链", sub:"锂", c:"var(--ess)", lead:"从锂资源到储能电站：锂盐、四大主材、电芯、系统集成的价格与供需，再到 AIDC 与电力，以及招标、需求与市场机制。", sectors:["ess","pvess","other",""], nodes:[
+  {k:"ess", n:"储能产业链", sub:"锂", c:"var(--ess)", lead:"从锂资源到储能电站：锂盐、四大主材、电芯、系统集成的价格与供需，再到 AIDC、招标、需求与政策。", sectors:["ess","pvess","other",""], nodes:[
     {k:"lithium", n:"锂资源与锂盐", up:"锂辉石 · 盐湖", down:"正极材料", re:/碳酸锂|氢氧化锂|锂矿|锂辉石|锂云母|盐湖|锂资源|锂盐|lithium/i},
     {k:"material", n:"电池材料", up:"正负极 · 电解液", down:"电芯", re:/正极|负极|电解液|隔膜|磷酸铁锂|LFP|三元|前驱体|石墨|钠电|钠离子|六氟|铜箔|主材/i},
     {k:"cell", n:"电芯", up:"314Ah · 587Ah", down:"储能系统", re:/电芯|储能电池|动力电池|314Ah|587|588|大电芯|宁德|海辰|亿纬|比亚迪|中创新航|楚能|瑞浦|国轩|CATL|Hithium|EVE/i},
     {k:"system", n:"系统集成", up:"PCS · BMS · 液冷", down:"储能电站 · AIDC", re:/系统集成|集成商|PCS|变流器|电池舱|直流舱|构网|BMS|温控|液冷|SST|储能系统/i},
     {k:"aidc", n:"AIDC", up:"备电 · HVDC", down:"数据中心", re:/AIDC|数据中心|算力|智算|data ?cent|备电|UPS|固态变压器|SST|HVDC|服务器电源/i},
-    {k:"power", n:"电力", up:"现货 · 容量电价", down:"储能收益", re:/电力|电网|电价|现货|容量电价|调峰|调频|辅助服务|输配|特高压|发电|负荷|RUPTL|power market|grid/i},
     {k:"tender", n:"招标与项目", up:"招标 · 中标 · EPC", down:"装机", re:/招标|中标|订单|拍卖|EPC|项目/i},
     {k:"demand", n:"装机与需求", up:"大储 · 工商储", down:"出货", re:/装机|需求|工商储|户储|出货/i},
-    {k:"market", n:"政策与市场", up:"补贴 · 电价机制", down:"投资回报", re:/容量电价|现货|电价|政策|退税|REITs|电力市场|补贴|收益/i}]}];
+    {k:"market", n:"政策与市场", up:"补贴 · 电价机制", down:"投资回报", re:/容量电价|现货|电价|政策|退税|REITs|电力市场|补贴|收益/i}]},
+  // the third line: not a production chain but the market both of them sell into. #/c/power is its own page (pwHome); unit = what its nodes are called.
+  // 现货 alone also means spot commodities and 日前 also ends ordinary dates (1月15日前), so the words here are the power-market ones; acronyms match as whole words
+  {k:"power", n:"电力市场", sub:"电", unit:"个板块", segT:"八个板块", segS:"点板块看各省价格、规则和资料", c:"var(--pow)", lead:"一度电卖多少钱、按什么规则结算：现货、中长期、机制电价、分时电价、容量电价、绿电绿证，按省份查；再看海外市场。", sectors:["pv","ess","pvess","other",""], nodes:[
+    {k:"supply", n:"发电与消纳", up:"装机 · 发电", down:"电网 · 用户", re:/消纳|弃光|弃风|弃电|限电|发电量|用电量|用电负荷|电力负荷|电网投资|特高压|输配|curtail/i},
+    {k:"spot", n:"现货市场", up:"日前 · 实时", down:"出清电价", re:/现货市场|电力现货|现货电价|现货价差|现货收益|现货交易|现货套利|节点电价|日前(市场|出清|现货|电价|均价|交易)|负电价|电力市场|spot market|power market/i},
+    {k:"contract", n:"中长期与零售", up:"年度 · 月度合同", down:"用户电价", re:/中长期(合同|交易|市场|电)|零售(套餐|市场|电)|售电|代理购电|购电协议|\bPPA\b|power purchase/i},
+    {k:"mech", n:"新能源机制电价", up:"竞价 · 存量项目", down:"差价结算", re:/机制电价|136 ?号|上网电价|差价合约|\bCfD\b|feed-in/i},
+    {k:"tou", n:"分时电价", up:"尖峰 · 低谷", down:"工商业储能", re:/峰谷|分时电价|分时|尖峰|工商业电价|到户电价|time-of-use/i},
+    {k:"capacity", n:"容量与辅助服务", up:"容量电价 · 调频", down:"储能与煤电收入", re:/容量电价|容量补偿|容量市场|可靠容量|置信|辅助服务|调频|调峰|capacity (market|price|payment)/i},
+    {k:"green", n:"绿电绿证", up:"环境价值", down:"用能企业 · 出口", re:/绿电|绿证|绿色电力|消费(最低)?比重|RE100|renewable energy certificate/i},
+    {k:"overseas", n:"海外电力市场", up:"负电价 · 容量市场", down:"海外光储需求", re:/\b(ERCOT|PJM|CAISO|EPEX|AEMO|WESM|EEG|RUPTL|RESS)\b|负电价|海外电力|merchant|tolling|德国.{0,12}电价|电价.{0,12}(欧洲|德国|美国)/i}]}];
 /* Countries and regions for the map. A label in an entry's 地区 (region) field is either a country (matched by its Chinese
    name, or an alias below) or a region listed here; 全球 / 出口 and the like stay off the map. Codes are ISO alpha-3. */
 const ALIAS = {中国:"CHN", 台湾:"CHN", 中国台湾:"CHN", 香港:"CHN", 中国香港:"CHN", 澳门:"CHN", 中国澳门:"CHN", 美国:"USA", 印度:"IND",
@@ -1469,13 +1586,14 @@ function navHtml(){
   const nodeKid = (ch, nd) => { const key = ch.k + ":" + nd.k, subs = cdSubs(key);
     return subs.length > 1 || (subs.length === 1 && subs[0].n !== nd.n) ? fold(key, kid("#/n/" + key, nd.n), subs.map((z, n) => kid("#/n/" + key + "/" + n, z.n, "sub")).join("")) : kid("#/n/" + key, nd.n); };
   const other = S.items.filter(x => !x._n.length).length, cn = inCountry("CHN").length;
-  let h = link("#/", "资料库首页") + link("#/r", "最近更新") + '<a href="#" data-ai="1"><em>' + String(++i).padStart(2, "0") + "</em><span>问资料库（AI）</span></a>";
-  const chainPages = ch => Object.entries(PAGES).filter(([, pg]) => pg.chain === ch.k && !pg.node).map(([k, pg]) => kid("#/p/" + k, pg.n, "pg")).join("") + (costOf() ? (ch.k === "pv" ? kid("#/k", "组件成本拆解", "pg") : ch.k === "ess" && costOf().models.some(m => m.chain === "ess") ? kid("#/k/ess-314", "储能成本拆解", "pg") : "") : "");
-  h += "<h4>产业链</h4>" + CHAINS.map(ch => fold(ch.k, link("#/c/" + ch.k, ch.n), chainPages(ch) + ch.nodes.map(nd => nodeKid(ch, nd)).join(""), "rz2003-chain")).join("") +
+  let h = "";
+  const chainPages = ch => Object.entries(PAGES).filter(([, pg]) => pg.chain === ch.k && !pg.node).map(([k, pg]) => kid("#/p/" + k, pg.n, "pg")).join("") + (costOf() ? (ch.k === "pv" ? kid("#/k", "组件成本拆解", "pg") : ch.k === "ess" && costOf().models.some(m => m.chain === "ess") ? kid("#/k/ess-314", "储能成本拆解", "pg") : "") : "") + (ch.k === "power" ? kid("#/m", "按省份查", "pg") + kid("#/m/rules", "市场规则", "pg") : "");
+  h += "<h4>产业链与电力</h4>" + CHAINS.map(ch => fold(ch.k, link("#/c/" + ch.k, ch.n), chainPages(ch) + ch.nodes.map(nd => nodeKid(ch, nd)).join(""), "rz2003-chain")).join("") +
     (() => { const srcs = TRADE_SRC.map(src => [src, tradeSegs(src)]).filter(([, g]) => g.length);  // ryantey2003 · 贸易数据: source → products (腾道 / GTT: the platform) or segments
       return srcs.length ? fold("trade", link("#/x", "贸易数据"), srcs.map(([src, g]) => fold("trade:" + src.k, kid("#/x/" + src.k, src.n), g.map(sg => kid("#/x/" + src.k + "/" + sg.k, sg.n, "sub")).join(""))).join(""), "rz2003-chain") : ""; })() +
     (S.fin ? fold("fin", link("#/f", "财报分析"), (() => { const chs = FIN_CH.filter(([k]) => finChainStages(k).length);
       return chs.map(([k, label]) => (chs.length > 1 ? '<span class="rz2003-navlab">' + esc(label) + "</span>" : "") + finChainStages(k).map(z => kid("#/f/" + encodeURIComponent(z.n), z.n)).join("")).join(""); })(), "rz2003-chain") : "");
+  h += "<h4>资料库</h4>" + link("#/", "资料库首页") + link("#/r", "最近更新") + '<a href="#" data-ai="1"><em>' + String(++i).padStart(2, "0") + "</em><span>问资料库（AI）</span></a>";
   h += "<h4>国家与地区</h4>" + link("#/g", "国家与地区") + (cn ? link("#/g/CHN", "中国") : "") + link("#/g/@overseas", "海外市场") + link("#/g/@none", "未标地区");
   h += "<h4>资料类型</h4>" + TYPE_ORDER.filter(k => tcount(k)).map(k => link("#/t/" + k, TYPES[k].n)).join("") + (other ? link("#/n/other", "未归入环节") : "");
   return h;
@@ -2781,7 +2899,7 @@ function chainKnow(ch){
     const mix = arr(k.mix), facts = arr(k.facts), n = mix.length + facts.length;
     return '<div class="rz2003-kn"><a class="nh" href="#/n/' + key + '"><b>' + esc(nd.n) + "</b><span>全部 " + n + " 条 →</span></a>" + (mix[0] ? mixHtml(mix[0]) : "") +
       '<div class="rz2003-facts">' + facts.slice(0, mix[0] ? 3 : 4).map(factHtml).join("") + "</div></div>"; }).join("");
-  return cards ? '<section class="rz2003-know" style="--c:' + ch.c + '" data-ryantey2003="knowledge"><div class="kh"><h2>各环节核心数据</h2><span>' + (S.know.updated ? "整理 " + esc(S.know.updated) + " · " : "") + "点环节看全部</span></div><div class=\"rz2003-kgrid\">" + cards + "</div></section>" : "";
+  return cards ? '<section class="rz2003-know" style="--c:' + ch.c + '" data-ryantey2003="knowledge"><div class="kh"><h2>' + (ch.k === "power" ? "各板块核心数据" : "各环节核心数据") + '</h2><span>' + (S.know.updated ? "整理 " + esc(S.know.updated) + " · " : "") + (ch.k === "power" ? "点板块看全部" : "点环节看全部") + "</span></div><div class=\"rz2003-kgrid\">" + cards + "</div></section>" : "";
 }
 /* Entry lists under a chain or node: meeting summaries are listed apart at the bottom (their figures are already in the knowledge above). */
 function relatedHtml(list, filterType){
@@ -2800,12 +2918,12 @@ function openZoom(i){
   if (!box) { box = document.createElement("div"); box.id = "zoom"; box.className = "rz2003-zoom"; box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "true"); box.dataset.ryantey2003 = "zoom";
     box.addEventListener("click", ev => { if (ev.target === box || ev.target.closest("[data-zclose]")) closeZoom(); const c = ev.target.closest("[data-zcopy]"); if (c) copyZoom(c); });
     document.body.appendChild(box); }
-  const rows = z.rows.filter(r => r[1] != null && !isNaN(r[1])), unit = z.u ? "（" + esc(z.u) + "）" : "";
-  const tr = rows.map((r, k) => { const prev = k ? rows[k - 1][1] : null, ch = prev ? (r[1] - prev) / Math.abs(prev) * 100 : null;
+  const rows = z.cols ? z.rows : z.rows.filter(r => r[1] != null && !isNaN(r[1])), unit = z.u ? "（" + esc(z.u) + "）" : "";
+  const tr = z.cols ? rows.map(r => "<tr><td>" + esc(r[0]) + "</td>" + r.slice(1).map(v => "<td>" + (v == null ? "—" : fmtV(v)) + "</td>").join("") + "</tr>").reverse().join("") : rows.map((r, k) => { const prev = k ? rows[k - 1][1] : null, ch = prev ? (r[1] - prev) / Math.abs(prev) * 100 : null;
     return "<tr><td>" + esc(r[0]) + "</td><td>" + fmtV(r[1]) + "</td><td>" + (ch == null || !isFinite(ch) ? "—" : chgHtml(ch)) + "</td></tr>"; }).reverse().join("");
   box.innerHTML = '<div class="box"><div class="hd"><div><h3 id="zoomT">' + esc(z.t) + "</h3><span>" + esc([z.sub, z.u ? "单位：" + z.u : "", rows.length + " 期"].filter(Boolean).join(" · ")) + '</span></div>' +
     xlBtn(() => xlZoom(z)) + '<button type="button" class="rz2003-btn" data-zcopy>复制数据</button><button type="button" class="rz2003-btn" data-zclose>关闭</button></div>' +
-    '<div class="ch">' + z.svg() + '</div><div class="rz2003-tw tb"><table><thead><tr><th>期间</th><th>数值' + unit + "</th><th>较上期</th></tr></thead><tbody>" + tr + "</tbody></table></div></div>";
+    (z.lg ? '<div class="zlg">' + z.lg + "</div>" : "") + '<div class="ch">' + z.svg() + '</div><div class="rz2003-tw tb"><table><thead><tr>' + (z.cols ? "<th>期间</th>" + z.cols.map(c => "<th>" + esc(c) + unit + "</th>").join("") : "<th>期间</th><th>数值" + unit + "</th><th>较上期</th>") + "</tr></thead><tbody>" + tr + "</tbody></table></div></div>";
   const src = document.querySelector('[data-zoom="' + i + '"]'), zc = src ? getComputedStyle(src).getPropertyValue("--c").trim() : "";
   if (zc) box.style.setProperty("--zc", zc); else box.style.removeProperty("--zc");
   box.setAttribute("aria-labelledby", "zoomT"); box._z = z; box._back = document.activeElement; box.hidden = false; document.body.classList.add("rz2003-zoomed");
@@ -2813,7 +2931,7 @@ function openZoom(i){
 }
 function closeZoom(){ const box = $("zoom"); if (!box || box.hidden) return; box.hidden = true; document.body.classList.remove("rz2003-zoomed"); if (box._back && box._back.focus) box._back.focus(); }
 async function copyZoom(btn){
-  const z = $("zoom")._z, tsv = ["期间\t数值" + (z.u ? "（" + z.u + "）" : ""), ...z.rows.map(r => r[0] + "\t" + r[1])].join("\n");
+  const z = $("zoom")._z, unit = z.u ? "（" + z.u + "）" : "", tsv = (z.cols ? ["期间\t" + z.cols.map(c => c + unit).join("\t"), ...z.rows.map(r => r.map(v => v == null ? "" : v).join("\t"))] : ["期间\t数值" + unit, ...z.rows.map(r => r[0] + "\t" + r[1])]).join("\n");
   try { await navigator.clipboard.writeText(tsv); btn.textContent = "已复制"; } catch (e) { btn.textContent = "复制失败"; }
   setTimeout(() => { btn.textContent = "复制数据"; }, 1600);
 }
@@ -2922,7 +3040,9 @@ const XL2003 = (() => {
     return m[3] ? {v: +(v / 100).toPrecision(12), f: "pct"} : v;
   }
   function tableRows(table){
-    const trs = [...table.rows], grid = trs.map(tr => [...tr.cells].map(td => { const s = (td.innerText || td.textContent || "").replace(/\s*\n\s*/g, " ").trim(); return s; }));
+    const lean = !!table.closest(".pw-t"), text = e => (e.innerText || e.textContent || "").replace(/\s*\n\s*/g, " ").trim();
+    const trs = [...table.rows], grid = trs.map((tr, i) => [...tr.cells].map(td => { if (!lean || !td.querySelector("small")) return text(td);
+      const c = td.cloneNode(true), sm = [...c.querySelectorAll("small")].map(e => { const s = text(e); e.remove(); return s; }).filter(Boolean); return text(c) + (i === 0 && sm.length ? "（" + sm.join("，") + "）" : ""); }));
     const n = Math.max(0, ...grid.map(r => r.length)), keep = [...Array(n).keys()].filter(j => grid.some((r, i) => i > 0 && r[j]));
     return grid.map((r, i) => keep.map(j => { const s = r[j] == null ? "" : r[j]; if (i === 0) return s; const v = num(s); return v === undefined ? s : v; }));
   }
@@ -2969,7 +3089,7 @@ const XL_SRC = () => "价格与指标：" + ((S.cd && S.cd.source) || "SMM") + (
 function xlNode(key){
   const subs = cdSubs(key), k = knowOf(key);
   return {title: nodeLabel(key), src: XL_SRC() + (k ? "；核心数据摘自资料库条目" : ""),
-    sheets: [...xlPrices(subs), ...subs.flatMap(z => xlSeries(z.series, subs.length > 1 ? z.n : "")), ...(k ? xlKnow(k) : [])]};
+    sheets: [...xlPrices(subs), ...subs.flatMap(z => key === "power:tou" && z.n === "分时电价" ? [] : xlSeries(z.series, subs.length > 1 ? z.n : "")), ...xlPwNode(key), ...(k ? xlKnow(k) : [])]};
 }
 function xlSub(key, i){ const z = cdSubs(key)[i]; return {title: nodeLabel(key) + " · " + z.n, src: XL_SRC(), sheets: [...xlPrices([z]), ...xlSeries(z.series, "")]}; }
 function xlChain(ch){
@@ -3012,6 +3132,7 @@ function xlEntry(x, root){
 }
 // a plain table on the page: named after the page and the heading above it
 function xlZoom(z){
+  if (z.cols) return {title: z.t, src: z.sub || "", sheets: [{name: z.t, freeze: {r: 1, c: 1}, rows: [["期间", ...z.cols.map(c => xlHead(c, z.u))], ...z.rows.map(r => [String(r[0]), ...r.slice(1)])]}]};
   const rows = z.rows.filter(r => r[1] != null && !isNaN(r[1]));
   return {title: z.t, src: z.sub || "", sheets: [{name: z.t, rows: [["期间", xlHead("数值", z.u), "较上期"], ...rows.map((r, k) => { const prev = k ? rows[k - 1][1] : null; return [String(r[0]), +r[1], prev ? xlPct((r[1] - prev) / Math.abs(prev) * 100) : null]; })]}]};
 }
@@ -3059,6 +3180,9 @@ async function loadChainData(){ try { const d = JSON.parse(await openPage("chain
 function tickItems(){
   const out = [], seen = new Set();
   for (const ch of CHAINS) for (const nd of ch.nodes) { const key = ch.k + ":" + nd.k;
+    if (ch.k === "power") { if (nd.k === "spot") for (const p of pwSpotNames()) { const r = pwDa(p); if (!r || r.v == null) continue; const pts = arr(r.p), q = pts[pts.length - 2];
+        out.push({ch, key, i: 0, href: pwHref(p), sub: p + (/日前/.test(r.n) ? "日前" : "实时"), r, chg: q && +q[1] > 0 && r.v > 0 ? (r.v / +q[1] - 1) * 100 : null, prevD: q ? q[0] : ""}); }
+      continue; }
     cdSubs(key).forEach((z, i) => { const r = arr(z.prices).find(x => x.v != null); if (!r || seen.has(r.c)) return; seen.add(r.c);
       const pts = arr(r.p), prev = pts.length > 1 ? +pts[pts.length - 2][1] : null;
       out.push({ch, key, i, sub: z.n, r, chg: prev ? (r.v / prev - 1) * 100 : null, prevD: prev ? pts[pts.length - 2][0] : ""}); }); }
@@ -3070,7 +3194,7 @@ function renderTicker(){
   const chg = v => { if (v == null || isNaN(v)) return '<span class="c">—</span>'; const r = Math.round(v * 10) / 10;
     return r ? '<span class="c ' + (r > 0 ? "up" : "dn") + '">' + (r > 0 ? "▲" : "▼") + Math.abs(r).toFixed(1) + "%</span>" : '<span class="c">持平</span>'; };
   const row = hide => { let last = ""; return items.map(t => (t.ch.k !== last ? '<span class="ch" style="--c:' + t.ch.c + '">' + esc(t.ch.n.replace("产业链", "")) + "</span>" : "") + ((last = t.ch.k), "") +
-    '<a class="t" href="#/n/' + t.key + "/" + t.i + '"' + (hide ? ' tabindex="-1"' : "") + ' title="' + esc(t.r.n + "（" + (t.r.d || "") + "）" + (t.prevD ? "，涨跌较 " + t.prevD : "")) + '">' +
+    '<a class="t" href="' + (t.href || "#/n/" + t.key + "/" + t.i) + '"' + (hide ? ' tabindex="-1"' : "") + ' title="' + esc(t.r.n + "（" + (t.r.d || "") + "）" + (t.prevD ? "，涨跌较 " + t.prevD : "")) + '">' +
     "<b>" + esc(t.sub) + '</b><span class="v">' + fmtV(t.r.v) + "</span><small>" + esc(t.r.u || "") + "</small>" + chg(t.chg) + "</a>").join(""); };
   tr.innerHTML = '<div class="grp">' + row(false) + '</div><div class="grp" aria-hidden="true">' + row(true) + "</div>";
   requestAnimationFrame(() => { const w = tr.firstElementChild.getBoundingClientRect().width; tr.style.setProperty("--tick-dur", Math.max(30, Math.round(w / 45)) + "s"); });
@@ -3142,14 +3266,14 @@ function priceGlance(key){
 }
 function subNav(key){
   const subs = cdSubs(key), pgs = Object.entries(PAGES).filter(([, pg]) => pg.node === key); if (!subs.length && !pgs.length) return "";
-  return '<nav class="rz2003-subnav" aria-label="细分产业"><span>细分产业</span>' + subs.map((z, i) => '<button type="button" class="rz2003-chip" data-jump="cd-' + i + '">' + esc(z.n) + " <small>" + (arr(z.prices).length + arr(z.series).length) + "</small></button>").join("") +
+  return '<nav class="rz2003-subnav" aria-label="细分产业"><span>' + (key.startsWith("power:") ? "数据" : "细分产业") + '</span>' + subs.map((z, i) => '<button type="button" class="rz2003-chip" data-jump="cd-' + i + '">' + esc(z.n) + " <small>" + (arr(z.prices).length + arr(z.series).length) + "</small></button>").join("") +
     (cdOf(key) && (cdOf(key).proc || cdOf(key).flow) ? '<button type="button" class="rz2003-chip" data-jump="cd-proc">工艺与材料</button>' : "") +
     pgs.map(([k, pg]) => '<a class="rz2003-chip pg" href="#/p/' + k + '">' + esc(pg.n) + " →</a>").join("") + "</nav>";
 }
 function subSections(key, color){
   return cdSubs(key).map((z, i) => { const ps = arr(z.prices), ss = arr(z.series);
     return '<section class="rz2003-cd" id="cd-' + i + '" style="--c:' + color + '" data-ryantey2003="sub"><div class="hd"><h2>' + esc(z.n) + "</h2><span>" + [ps.length && ps.length + " 个价格", ss.length && ss.length + " 组数据"].filter(Boolean).join(" · ") + xlBtn(() => xlSub(key, i), "导出 Excel", true) + "</span></div>" +
-      (ps.length ? priceTable(ps) : "") + (ss.length ? seriesGroups(ss) : "") + "</section>"; }).join("");
+      (key === "power:tou" && z.n === "分时电价" ? pwTariffTable() : (ps.length ? priceTable(ps) : "") + (ss.length ? seriesGroups(ss) : "")) + "</section>"; }).join("");
 }
 // ryantey2003 · a sub with many charts is split under headings (产量与开工, 库存, 成本与利润, 进出口…; the builder sorts them);
 // trade by country leads with a ranking of the latest month
@@ -3312,15 +3436,417 @@ function procHtml(key, color){
 function cdSource(){ return S.cd ? '<p class="rz2003-cdsrc">价格与数据：' + esc(S.cd.source || "SMM") + (S.cd.updated ? "，取数 " + esc(S.cd.updated) : "") + "。价格看「日期」列；月度数据是各指标最近一期。</p>" : ""; }
 // a chain's segments as cards: sub-industries, headline price, how much data sits behind each
 function segGrid(ch){
-  return '<section class="rz2003-segs" style="--c:' + ch.c + '" data-ryantey2003="segments"><div class="kh"><h2>环节与细分产业</h2><span>点环节看价格、产量库存、工艺材料和资料</span></div><div class="grid">' +
+  return '<section class="rz2003-segs" style="--c:' + ch.c + '" data-ch="' + ch.k + '" data-ryantey2003="segments"><div class="kh"><h2>' + esc(ch.segT || "环节与细分产业") + "</h2><span>" + esc(ch.segS || "点环节看价格、产量库存、工艺材料和资料") + '</span></div><div class="grid">' +
     ch.nodes.map((nd, i) => { const key = ch.k + ":" + nd.k, n = S.items.filter(x => x._n.includes(key)).length, subs = cdSubs(key), r = headPrice(key), pgs = Object.entries(PAGES).filter(([, pg]) => pg.node === key);
-      const cnt = [cdCount(key, "prices") && cdCount(key, "prices") + " 个价格", cdCount(key, "series") && cdCount(key, "series") + " 组数据", n + " 份资料"].filter(Boolean).join(" · ");
-      return '<a class="seg" href="#/n/' + key + '"><span class="no">' + String(i + 1).padStart(2, "0") + "</span><b>" + esc(nd.n) + "</b><small>" + esc(nd.up + " → " + nd.down) + "</small>" +
+      const cnt = [cdCount(key, "prices") && cdCount(key, "prices") + " 个价格", cdCount(key, "series") && cdCount(key, "series") + " 组数据", pwCount(key), n || ch.k !== "power" ? n + " 份资料" : ""].filter(Boolean).join(" · "), hd = ch.k === "power" ? pwHead(key) || (knowOf(key) || {}).head || "" : "";
+      return '<a class="seg" href="#/n/' + key + '"><span class="no">' + String(i + 1).padStart(2, "0") + "</span><b>" + esc(nd.n) + "</b><small>" + esc(ch.k === "power" ? PW_DESC[key] || "" : nd.up + " → " + nd.down) + "</small>" +
         (subs.length || pgs.length ? '<span class="subs">' + [...subs.map(z => esc(z.n)), ...pgs.map(([, pg]) => "<em>" + esc(pg.n) + "</em>")].join(" · ") + "</span>" : "") +
-        (r ? '<span class="px"><i title="' + esc(r.n) + '">' + esc(r.n) + "</i><span><b>" + fmtV(r.v) + "</b> " + esc(r.u || "") + " " + chgHtml(r.m1) + "</span></span>" : "") +
+        (ch.k === "power" ? (hd ? '<span class="px hd"><span>' + esc(hd) + "</span></span>" : "") : r ? '<span class="px"><i title="' + esc(r.n) + '">' + esc(r.n) + "</i><span><b>" + fmtV(r.v) + "</b> " + esc(r.u || "") + " " + chgHtml(r.m1) + "</span></span>" : "") +
         '<span class="cnt">' + cnt + "</span></a>"; }).join("") + "</div></section>";
 }
 const pageCards = key => Object.entries(PAGES).filter(([, pg]) => pg.node === key).map(([k, pg]) => '<a class="rz2003-pagecard" href="#/p/' + k + '"><b>' + esc(pg.n) + " →</b><span>" + esc(pg.lead) + "</span></a>").join("");
+
+/* ---------- 电力市场 ----------
+   ryantey2003 · the power-market topic, a third line beside the PV and storage chains. Prices and volumes are the SMM series under
+   the chain-data nodes power:*; rules, price limits, auction rounds, capacity prices and overseas markets come from
+   site-pages/power-market_ryantey2003.json in the private repo (kept by hand; every record carries its source link, date and a
+   quote). #/c/power = overview, #/m = all provinces side by side, #/m/<省> = one province, #/m/rules = market rules.
+   That file is written by hand from web research: loadPower() turns every field into a number or a string, and every renderer escapes. */
+async function loadPower(){
+  try {
+    const d = JSON.parse(await openPage("power-market")), num = v => v == null || v === "" || isNaN(+v) ? null : +v, str = v => v == null ? "" : String(v);
+    const fix = (rows, nums) => arr(rows).filter(r => r && typeof r === "object").map(r => { const o = {}; for (const [k, v] of Object.entries(r)) o[k] = nums.includes(k) ? num(v) : Array.isArray(v) ? v : str(v); return o; });
+    const pm = {updated: str(d.updated), heads: Object.fromEntries(Object.entries(d.heads && typeof d.heads === "object" ? d.heads : {}).map(([k, v]) => [k, str(v)])), stageNote: d.stage_note && typeof d.stage_note === "object" ? fix([d.stage_note], [])[0] : null,
+      docs: fix(d.docs, []).map(r => (r.pt = arr(r.pt).map(str), r)), spot: fix(d.spot, ["floor", "cap", "bidfloor", "bidcap"]), traded: fix(d.traded, []),
+      cap: fix(d.cap, ["std", "hours", "factor", "aux"]), coal: fix(d.coal, ["v"]), mech: fix(d.mech, ["y", "price", "lo", "hi", "vol", "years", "proj"]), stock: fix(d.stock, []),
+      tou: fix(d.tou, []), retail: fix(d.retail, []), anc: fix(d.anc, []), green: fix(d.green, []),
+      over: fix(d.over, []).map(r => (r.ev = arr(r.ev).filter(e => e && typeof e === "object").map(e => Object.fromEntries(Object.entries(e).map(([k, v]) => [k, k === "ws" ? !!v : str(v)]))), r))};
+    S.pm = ["docs", "spot", "cap", "mech", "tou", "retail", "anc", "over"].some(k => pm[k].length) ? pm : null;
+  } catch (e) { S.pm = null; }
+}
+const PW = {m: "stage", g: "", my: "", mt: "pv", pick: 0};
+// grid-company areas: [name, short name on a tile, column, row]; a schematic, not a map
+const PW_P = [["黑龙江", "黑龙江", 7, 0], ["蒙东", "蒙东", 6, 1], ["吉林", "吉林", 7, 1], ["新疆", "新疆", 0, 2], ["甘肃", "甘肃", 2, 2], ["宁夏", "宁夏", 3, 2], ["蒙西", "蒙西", 4, 2], ["冀北", "冀北", 5, 2], ["北京", "北京", 6, 2], ["辽宁", "辽宁", 7, 2],
+  ["青海", "青海", 1, 3], ["陕西", "陕西", 3, 3], ["山西", "山西", 4, 3], ["河北南网", "冀南", 5, 3], ["天津", "天津", 6, 3], ["西藏", "西藏", 0, 4], ["四川", "四川", 2, 4], ["重庆", "重庆", 3, 4], ["河南", "河南", 4, 4], ["山东", "山东", 5, 4], ["江苏", "江苏", 6, 4], ["上海", "上海", 7, 4],
+  ["云南", "云南", 2, 5], ["贵州", "贵州", 3, 5], ["湖北", "湖北", 4, 5], ["安徽", "安徽", 5, 5], ["浙江", "浙江", 6, 5], ["广西", "广西", 3, 6], ["湖南", "湖南", 4, 6], ["江西", "江西", 5, 6], ["福建", "福建", 6, 6], ["海南", "海南", 3, 7], ["广东", "广东", 4, 7]];
+const PW_NAMES = "北京 天津 河北南网 冀北 山西 蒙西 蒙东 辽宁 吉林 黑龙江 上海 江苏 浙江 安徽 福建 江西 山东 河南 湖北 湖南 广东 广西 海南 重庆 四川 贵州 云南 西藏 陕西 甘肃 青海 宁夏 新疆".split(" ");
+// SMM writes some areas another way. 河北 / 内蒙古 cover two grid areas in generation and absorption data (PW_WIDE).
+// In the tariff data (PW_TOU) SMM's plain 内蒙古 spread is the eastern grid's: it equals 蒙东's 高峰 − 低谷 to four decimals every month.
+const PW_ALIAS = {河北南网: ["河北（南网）", "河北"], 冀北: ["河北（冀北）"], 蒙西: ["内蒙古（蒙西）", "内蒙古"], 蒙东: ["内蒙古（蒙东）"], 广东: ["广东（珠三角五市）", "广东（珠三角六市）"], 北京: ["北京（城区）"]};
+const PW_WIDE = {冀北: ["河北"], 蒙东: ["内蒙古"]};
+const PW_TOU = {蒙西: ["内蒙古（蒙西）"], 蒙东: ["内蒙古（蒙东）", "内蒙古"]};
+const pwIs = (p, name, mode) => name === p || arr((mode === "tou" && PW_TOU[p]) || PW_ALIAS[p]).includes(name) || (mode === "wide" && arr(PW_WIDE[p]).includes(name));
+// the areas a name means: 山东省, 冀南, 广东（珠三角五市） → one; 河北, 内蒙古 → two
+function pwFind(q){
+  const s = String(q || "").trim().replace(/（[^）]*）$/, "").replace(/省|自治区|壮族|回族|维吾尔/g, "").replace(/市$/, ""); if (!s) return [];
+  const short = PW_P.find(z => z[1] === s); if (short) return [short[0]];
+  return PW_NAMES.filter(p => p === s || arr(PW_ALIAS[p]).concat(arr(PW_WIDE[p])).some(a => a.replace(/（.*$/, "") === s));
+}
+const pwRest = n => String(n).split(" · ").slice(1).join(" · ") || String(n);
+const pwSub = (key, sub) => cdSubs(key).find(z => z.n === sub) || {prices: [], series: []};
+const pwMode = key => key === "power:tou" ? "tou" : key === "power:supply" ? "wide" : "";
+const pwPrices = (p, key, sub) => cdSubs(key).filter(z => !sub || z.n === sub).flatMap(z => arr(z.prices)).filter(r => pwIs(p, String(r.n).split(" · ")[0], pwMode(key)));
+const pwSeries = (p, key, sub) => cdSubs(key).filter(z => !sub || z.n === sub).flatMap(z => arr(z.series)).filter(r => { const a = String(r.n).split(" · "); return pwIs(p, key === "power:supply" ? a[a.length - 1] : a[0], pwMode(key)); });
+const pwRows = (k, p) => arr(S.pm && S.pm[k]).filter(r => !p || r.p === p);
+// average of `days` days, ending `back` days before the last one
+const pwAvg = (pts, days, back) => { const a = arr(pts).filter(q => q[1] != null); if (!a.length) return null; const at = n => { const t = new Date(String(a[a.length - 1][0]) + "T00:00:00Z"); t.setUTCDate(t.getUTCDate() - n); return t.toISOString().slice(0, 10); }, u = a.filter(q => q[0] > at(days + (back || 0)) && q[0] <= at(back || 0)); return u.length ? u.reduce((s, q) => s + +q[1], 0) / u.length : null; };
+const pwLastPt = r => { const a = arr(r && r.p).filter(q => q[1] != null); return a[a.length - 1] || null; };
+const PW_ST = ["未启动", "调电或模拟试运行", "长周期结算试运行", "连续结算试运行", "正式运行"];
+// the day-ahead average of an area (Inner Mongolia publishes only the real-time one)
+const pwDa = p => { const ps = pwPrices(p, "power:spot", "现货均价"); return ps.find(r => /日前/.test(r.n)) || ps.find(r => /实时|发电侧/.test(r.n)) || null; };
+const pwRt = p => pwPrices(p, "power:spot", "现货均价").find(r => /实时|日内/.test(r.n)) || null;
+const pwYear = r => /20\d\d/.test(r.batch) ? r.batch.replace(/ .*$/, "") : r.y + " 年" + r.batch;
+const pwTech = (r, wind) => !/海/.test(r.tech + r.batch) && (wind ? /风电|风光合并/ : /光伏|风光合并/).test(r.tech);
+const pwMechYear = () => Math.max(0, ...pwRows("mech").filter(r => r.price != null).map(r => r.y || 0));
+// newest auction result of one technology: the notice's own digits when we have them, otherwise SMM's rounded price
+function pwMech(p, wind){
+  const rs = pwRows("mech", p).filter(r => r.price != null && pwTech(r, wind)).sort((a, b) => b.y - a.y || b.d.localeCompare(a.d));
+  if (rs[0]) return {v: rs[0].price, d: pwYear(rs[0]), y: rs[0].y, old: rs[0].y < pwMechYear(), r: rs[0]};
+  const s = pwPrices(p, "power:mech", wind ? "风电机制电价" : "光伏机制电价").find(r => /竞价结果/.test(r.n)); return s && s.v != null ? {v: s.v, d: s.d + " 年", y: +s.d || 0, old: +s.d < pwMechYear()} : null;
+}
+// what a 4-hour battery gets in a year: standard × 4 ÷ the hours the province asks for the full amount (at most 1) × supply-demand factor
+// (1 where the rule names none), less the auxiliary power the province takes off storage first (aux, %)
+const pwCap4 = r => r && r.std != null && r.hours ? r.std * Math.min(1, 4 / r.hours) * (r.factor || 1) * (1 - (r.aux || 0) / 100) : null;
+const pwCapRow = p => pwRows("cap", p).find(z => z.std != null) || null;
+const pwCapD = r => r.st + (r.eff ? "，" + r.eff.slice(0, 7) + " 起" : "");
+const PW_M = [
+  {k: "stage", pm: 1, n: "现货进展", u: "", note: "各省现货市场走到哪一步，小字是开始的月份", get: p => { const r = pwRows("spot", p)[0]; if (!r) return null; const i = PW_ST.indexOf(r.st); return i < 0 ? null : {v: i, t: r.st, d: r.since, r}; }},
+  {k: "da", n: "现货均价", u: "元/兆瓦时", f: 1, note: "日前市场近 30 天平均，SMM 有日度数据的地区；蒙西为实时价", get: p => { const r = pwDa(p), a = r && pwAvg(r.p, 30), b = r && pwAvg(r.p, 30, 30); return a == null ? null : {v: a, d: "近 30 天，至 " + shortD(r.d), chg: b > 0 ? (a / b - 1) * 100 : null, chgT: "比前 30 天"}; }},
+  {k: "spread", n: "峰谷价差", u: "元/千瓦时", f: 4, note: "SMM 口径：一般工商业 1–10kV 电网代理购电的峰谷价差，月度", get: p => { const r = pwPrices(p, "power:tou", "峰谷价差")[0], zone = r && String(r.n).split(" · ")[0]; return r && r.v != null ? {v: r.v, d: r.d, chg: r.m1, chgT: "近 1 月", zone: zone !== p && !/^内蒙古$|^河北$/.test(zone) ? zone.replace(/^.*（|）$/g, "") : ""} : null; }},
+  {k: "mech", n: "光伏机制电价", u: "元/千瓦时", f: 4, note: "最近一轮增量项目竞价结果；虚线框是比最新一年早的轮次", get: p => pwMech(p, false)},
+  {k: "mechw", n: "风电机制电价", u: "元/千瓦时", f: 4, note: "最近一轮增量项目竞价结果；虚线框是比最新一年早的轮次", get: p => pwMech(p, true)},
+  {k: "cap", pm: 1, n: "容量电价", u: "元/千瓦·年", f: 0, note: "各省给独立储能等的年度标准，还没按放电时长打折；带 * 的是征求意见稿", get: p => { const r = pwCapRow(p); return r ? {v: r.std, d: pwCapD(r), r, star: /征求/.test(r.st)} : null; }},
+  {k: "cap4", pm: 1, n: "4 小时储能", u: "元/千瓦·年", f: 0, note: "4 小时储能一年能拿到的容量电费：标准 × 4 ÷ 满额时长 × 供需系数，有规定的省再扣厂用电；带 * 的是征求意见稿", get: p => { const r = pwCapRow(p), v = pwCap4(r); return v == null ? null : {v: Math.round(v), d: "标准 " + fmtV(r.std) + "，" + pwCapD(r), r, star: /征求/.test(r.st)}; }},
+  {k: "abs", n: "光伏消纳率", u: "%", f: 1, note: "光伏并网消纳率，最近一个月", get: p => { const r = pwSeries(p, "power:supply", "新能源消纳").find(z => /^光伏/.test(z.n)), l = pwLastPt(r); return l ? {v: +l[1], d: l[0], s: r} : null; }}];
+const pwMs = () => PW_M.filter(m => S.pm || !m.pm);
+const pwM = k => PW_M.find(m => m.k === k) || PW_M[0];
+// one bad row in the hand-kept file must not take a page down
+const pwGet = (m, p) => { try { return m.get(p) || null; } catch (e) { return null; } };
+const pwFmt = (m, v) => v == null ? "—" : m.k === "stage" ? PW_ST[v] : Number(v).toLocaleString("en-US", {minimumFractionDigits: m.f, maximumFractionDigits: m.f});
+const pwHref = p => "#/m/" + encodeURIComponent(p);
+const pwLink = p => PW_NAMES.includes(p) ? '<a href="' + pwHref(p) + '">' + esc(p) + "</a>" : esc(p);
+const pwHttp = u => /^https?:\/\/\S+$/.test(String(u || ""));
+// source of a record: opens the page (or the library entry), hovering shows the sentence it rests on. kind "tb" = a table cell, "short" = publisher only
+function pwSrc(r, kind, label){
+  const u = String(r.url || ""), lib = u.startsWith("lib:") ? S.byId.get(u.slice(4)) : null, q = r.q ? ' title="' + (r.ws ? "检索摘要：" : "原文：") + esc(r.q) + '"' : "";
+  const pub = esc(label || r.pub || "来源"), text = kind === "short" ? pub : kind === "tb" ? '<span class="pb">' + pub + "</span>" + (r.d ? '<span class="nw">' + esc(r.d) + "</span>" : "") : esc([label || r.pub, r.d].filter(Boolean).join(" ") || "来源");
+  if (lib) return '<a class="pw-src" href="#/e/' + encodeURIComponent(lib.id) + '"' + q + ">" + (kind === "short" && label ? pub : esc(cut2(lib.title, 26))) + "</a>";
+  return pwHttp(u) ? '<a class="pw-src" href="' + esc(u) + '" target="_blank" rel="noopener noreferrer"' + q + ">" + text + (kind === "tb" ? "" : " ↗") + "</a>" : '<span class="pw-src"' + q + ">" + text + "</span>";
+}
+const cut2 = (s, n) => { s = String(s || ""); return s.length > n ? s.slice(0, n - 1) + "…" : s; };
+const pwTag = st => st ? '<span class="pw-st ' + (/征求|审议|公示|方案/.test(st) ? "w" : /未见|未启动/.test(st) ? "n" : /印发/.test(st) ? "o" : "f") + '">' + esc(st) + "</span>" : "";
+const pwTag2 = st => '<span class="pw-st ' + (st === "正式运行" ? "f" : /结算/.test(st) ? "o" : "n") + '">' + esc(st) + "</span>";
+// text from the file: escaped, dates kept on one line
+const pwT = s => esc(s).replace(/\d{4}-\d{2}-\d{2}/g, '<span class="nw">$&</span>');
+const pwLines = t => String(t || "").split(/\n+/).filter(Boolean).map(x => "<p>" + pwT(x) + "</p>").join("");
+const pwNum = v => v == null || v === "" ? "—" : fmtV(v);
+const pwMiss = '<p class="pw-line">这部分数据没读到，按左下角「刷新」再试。</p>';
+/* the board: one metric at a time, areas as tiles on the left, the same numbers ranked on the right */
+function pwBoard(){
+  const ms = pwMs(), m = ms.find(x => x.k === PW.m) || ms[0]; PW.m = m.k;
+  const vals = new Map(PW_NAMES.map(p => [p, pwGet(m, p)])), have = [...vals].filter(([, z]) => z), nums = have.map(([, z]) => z.v);
+  const chips = '<div class="hd"><h2>各省一览</h2><div class="rz2003-chips" role="group" aria-label="指标">' + ms.map(x => '<button type="button" class="rz2003-chip" data-pwm="' + x.k + '" aria-pressed="' + (x === m) + '">' + esc(x.n) + "</button>").join("") + "</div></div>";
+  if (!have.length) return chips + pwMiss;
+  const lo = m.k === "stage" ? 0 : Math.min(...nums), hi = m.k === "stage" ? 4 : Math.max(...nums), step = z => m.k === "stage" ? z.v + 1 : hi === lo ? 3 : Math.min(5, 1 + Math.floor((z.v - lo) / (hi - lo) * 5));
+  const shown = z => pwFmt(m, z.v) + (z.star ? "*" : "");
+  const tiles = PW_P.map(([p, sh, c, r]) => { const z = vals.get(p), txt = z ? (m.k === "stage" ? ["未启动", "模拟", "长周期", "连续", "正式"][z.v] : shown(z)) : "—";
+    return '<a class="t s' + (z ? step(z) : 0) + (z && z.old ? " old" : "") + '" style="grid-area:' + (r + 1) + "/" + (c + 1) + '" href="' + pwHref(p) + '" title="' + esc(p + "：" + (z ? pwFmt(m, z.v) + (m.u ? " " + m.u : "") + (z.d ? "（" + z.d + "）" : "") : "没有数据")) + '"><b>' + esc(sh) + "</b><span>" + esc(txt) + "</span></a>"; }).join("");
+  let side;
+  if (m.k === "stage") { const sn = S.pm && S.pm.stageNote;
+    side = PW_ST.map((s, i) => [s, have.filter(([, z]) => z.v === i)]).reverse().filter(([, l]) => l.length).map(([s, l]) => '<div class="g"><h4><i class="s' + (PW_ST.indexOf(s) + 1) + '"></i>' + esc(s) + " <small>" + l.length + "</small></h4><p>" +
+      l.sort((a, b) => String(a[1].d || "9").localeCompare(String(b[1].d || "9"))).map(([p, z]) => '<a href="' + pwHref(p) + '">' + esc(p) + (z.d ? "<small>" + esc(String(z.d).slice(0, 7)) + "</small>" : "") + "</a>").join("") + "</p></div>").join("") +
+      (sn && sn.t ? '<p class="sn">' + pwT(sn.t) + " " + pwSrc(sn, "short") + "</p>" : ""); }
+  else { const rows = have.sort((a, b) => b[1].v - a[1].v), base = m.k === "abs" ? Math.floor(lo / 5) * 5 - 5 : 0;
+    side = '<div class="bars' + (rows.length < 12 ? " one" : "") + '">' + rows.map(([p, z]) => '<a href="' + pwHref(p) + '" title="' + esc(z.d || "") + '"><span>' + esc(p) + '</span><i><b class="s' + step(z) + '" style="width:' + Math.max(1, (z.v - base) / ((hi - base) || 1) * 100).toFixed(1) + '%"></b></i><em>' + esc(shown(z)) + (z.old ? "<small>" + esc(String(z.y || "")) + "</small>" : "") + "</em></a>").join("") + "</div>"; }
+  const legend = m.k === "stage" ? "" : '<div class="lg"><span>' + esc(pwFmt(m, lo)) + "</span>" + [1, 2, 3, 4, 5].map(i => '<i class="s' + i + '"></i>').join("") + "<span>" + esc(pwFmt(m, hi)) + " " + esc(m.u) + "</span></div>";
+  return chips + '<div class="bd"><div class="map"><div class="tiles">' + tiles + "</div>" + legend + '</div><div class="side"><p class="cap"><b>' + esc(m.n) + (m.u ? "（" + esc(m.u) + "）" : "") + "</b>" + esc(m.note) + "</p>" + side + "</div></div>";
+}
+const pwBoardBox = () => '<section class="pw-board" id="pwBoard" data-ryantey2003="power-board">' + pwBoard() + "</section>";
+document.addEventListener("click", ev => {
+  const on = sel => ev.target.closest && ev.target.closest(sel), redraw = (id, html, attr, v) => { const box = $(id); if (box) { box.innerHTML = html(); const f = box.querySelector("[" + attr + '="' + v + '"]'); if (f) f.focus({preventScroll: true}); } };
+  const b = on("[data-pwm]"); if (b) { PW.m = b.dataset.pwm; redraw("pwBoard", pwBoard, "data-pwm", PW.m); return; }
+  const g = on("[data-pwg]"); if (g) { PW.g = g.dataset.pwg; redraw("pwDocs", pwDocsHtml, "data-pwg", PW.g); return; }
+  const y = on("[data-pwy]"); if (y) { PW.my = y.dataset.pwy; redraw("pwMechBox", pwMechBox, "data-pwy", PW.my); return; }
+  const t = on("[data-pwt]"); if (t) { PW.mt = t.dataset.pwt; redraw("pwMechBox", pwMechBox, "data-pwt", PW.mt); return; }
+  const s = on("button[data-pwsort]"); if (s) { const th = s.closest("th"), tb = th.closest("table").tBodies[0], i = th.cellIndex, dn = th.getAttribute("aria-sort") !== "descending";
+    th.parentNode.querySelectorAll("th[aria-sort]").forEach(h => h.removeAttribute("aria-sort")); th.setAttribute("aria-sort", dn ? "descending" : "ascending");
+    const val = r => { const v = r.cells[i].dataset.v; return v === undefined || v === "" ? null : isNaN(+v) ? v : +v; };
+    [...tb.rows].map(r => [val(r), r]).sort(([a], [b]) => a === null ? 1 : b === null ? -1 : (typeof a === "number" && typeof b === "number" ? a - b : String(a).localeCompare(String(b), "zh")) * (dn ? -1 : 1)).forEach(([, r]) => tb.appendChild(r)); return; }
+  const row = on(".pw-t.clamp tbody tr"); if (row && !on("a,button")) row.classList.toggle("open");   // a row of long text: two lines until it is clicked
+});
+document.addEventListener("keydown", ev => { const row = ev.target.matches && ev.target.matches(".pw-t.clamp tbody tr") ? ev.target : null; if (row && (ev.key === "Enter" || ev.key === " ")) { ev.preventDefault(); row.classList.toggle("open"); } });
+document.addEventListener("change", ev => { if (ev.target.id === "pwPick") { PW.pick = 1; location.hash = "#/m/" + encodeURIComponent(ev.target.value); } });
+// all areas side by side: a heading sorts
+function pwCompare(){
+  const ms = pwMs();
+  return '<div class="rz2003-tw pw-cmp" data-noxl data-ryantey2003="power-compare"><table><thead><tr><th class="txt">地区</th>' + ms.map(m => "<th" + (m.k === "stage" ? ' class="txt"' : "") + '><button type="button" data-pwsort>' + esc(m.n) + "</button>" + (m.u ? "<small>" + esc(m.u) + "</small>" : "") + "</th>").join("") + "</tr></thead><tbody>" +
+    PW_NAMES.map(p => '<tr><td class="txt">' + pwLink(p) + "</td>" + ms.map(m => { const z = pwGet(m, p);
+      if (m.k === "stage") return '<td class="txt" data-v="' + (z ? esc(z.v) : "") + '">' + (z ? pwTag2(z.t) + (z.d ? "<small>" + esc(z.d) + "</small>" : "") : "—") + "</td>";
+      return '<td data-v="' + (z ? esc(z.v) : "") + '"' + (z && z.d ? ' title="' + esc(z.d) + '"' : "") + ">" + (z ? esc(pwFmt(m, z.v)) + (z.star ? "*" : "") + (m.k !== "da" && z.d ? "<small>" + esc(String(z.d).replace(/^(20\d\d) 年/, "$1 ").replace(/^标准 \d+，/, "").trim()) + "</small>" : "") : "—") + "</td>"; }).join("") + "</tr>").join("") + "</tbody></table></div>";
+}
+/* two or three daily lines on one axis; null points are left out, never drawn as 0 */
+const PW_LC = ["var(--pwl1)", "var(--pwl2)", "var(--pwl3)"];  // day-ahead, real-time, a third: checked for colour blindness and contrast on both surfaces
+function pwChart(ls, u, W, H, big){
+  ls = ls.map(l => ({n: l.n, p: arr(l.p).filter(q => q[1] != null && !isNaN(+q[1]))})).filter(l => l.p.length > 1); if (!ls.length) return "";
+  const xs = [...new Set(ls.flatMap(l => l.p.map(q => q[0])))].sort(), at = new Map(xs.map((d, i) => [d, i])), n = xs.length, all = ls.flatMap(l => l.p.map(q => +q[1]));
+  const L = big ? 60 : 48, R = 14, T = 14, B = 28, pw = W - L - R, ph = H - T - B, mn = Math.min(...all), mx = Math.max(...all), st = niceStep((mx - mn) / 4 || 1), lo = Math.floor(mn / st) * st, hi = Math.ceil(mx / st) * st;
+  const x = i => L + (n > 1 ? i / (n - 1) : .5) * pw, y = v => T + ph - (v - lo) / (hi - lo || 1) * ph; let g = "";
+  for (let t = lo; t <= hi + st * 1e-6; t += st) g += '<line class="gl" x1="' + L + '" x2="' + (W - R) + '" y1="' + y(t).toFixed(1) + '" y2="' + y(t).toFixed(1) + '"/><text x="' + (L - 7) + '" y="' + (y(t) + 4).toFixed(1) + '" text-anchor="end">' + fmtV(+t.toFixed(6)) + "</text>";
+  const k = Math.min(n, W < 500 ? 3 : W > 700 ? 7 : 4), lab = d => W < 500 ? String(d).slice(5) : d;
+  [...new Set([...Array(k).keys()].map(j => Math.round(j * (n - 1) / Math.max(1, k - 1))))].forEach(i => { g += '<text x="' + Math.min(W - R - 28, Math.max(L + 28, x(i))).toFixed(1) + '" y="' + (H - 8) + '" text-anchor="middle">' + esc(lab(xs[i])) + "</text>"; });
+  ls.forEach((l, j) => { g += '<path class="pl" style="stroke:' + PW_LC[j] + '" d="' + l.p.map((q, i) => (i ? "L" : "M") + x(at.get(q[0])).toFixed(1) + "," + y(+q[1]).toFixed(1)).join("") + '"/>'; });
+  const maps = ls.map(l => new Map(l.p)), band = pw / Math.max(1, n - 1);
+  xs.forEach((d, i) => { const vs = ls.map((l, j) => [l.n, maps[j].get(d)]).filter(z => z[1] != null); if (vs.length) g += hitRect(Math.max(L, x(i) - band / 2), T, band, ph, x(i), y(+vs[0][1]), d + "：" + vs.map(([a, v]) => a + " " + fmtV(v)).join("，") + " " + u); });
+  return '<svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="' + esc(ls.map(l => l.n).join("、") + "走势，" + xs[0] + " 至 " + xs[n - 1]) + '">' + g + "</svg>";
+}
+// the lines with their names, latest values and dates (each its own date when they differ)
+function pwLegend(ls, u){
+  const last = ls.map(l => l.p[l.p.length - 1]), same = last.every(q => q[0] === last[0][0]);
+  return '<span class="lgd">' + ls.map((l, j) => '<span><i style="background:' + PW_LC[j] + '"></i>' + esc(l.n) + " <em>" + fmtV(+last[j][1]) + "</em>" + (same ? "" : "<small>" + esc(shortD(last[j][0])) + "</small>") + "</span>").join("") + "<span>" + esc(u) + (same ? " · " + esc(last[0][0]) : "") + "</span></span>";
+}
+function pwLineFig(title, ls, u, sub){
+  ls = ls.map(l => ({n: l.n, p: arr(l.p).filter(q => q[1] != null && !isNaN(+q[1]))})).filter(l => l.p.length > 1); if (!ls.length) return "";
+  const half = ls.map(l => ({n: l.n, p: lastMonths(l.p, 6)})), phone = innerWidth < 640, wide = innerWidth > 1700;
+  // enlarged: every line in the chart, the table, the copy and the Excel file
+  const dates = [...new Set(ls.flatMap(l => l.p.map(q => q[0])))].sort(), maps = ls.map(l => new Map(l.p));
+  const zoom = {t: title, u, sub: sub || "SMM", cols: ls.map(l => l.n), rows: dates.map(d => [d, ...maps.map(m => m.has(d) ? +m.get(d) : null)]), lg: pwLegend(ls, u), svg: () => pwChart(ls, u, 920, 380, true)};
+  return '<figure class="rz2003-sc pw-fig" data-ryantey2003="power-lines"' + zoomable(zoom) + "><figcaption><b>" + esc(title) + "</b>" + pwLegend(ls, u) + "</figcaption>" + pwChart(half, u, phone ? 360 : wide ? 1300 : 860, phone ? 240 : wide ? 300 : 260, false) + "</figure>";
+}
+/* tables and lists shared by the province pages and the board pages */
+// cols: [heading html, text column?, clamp long text?]; opt.clamp = rows show two lines until clicked
+function pwTable(cols, rows, opt){
+  opt = opt || {}; const max = opt.max || 30, clamp = cols.some(c => c[2]);
+  if (!rows.length) return "";
+  return '<div class="rz2003-tw pw-t' + (opt.cls ? " " + opt.cls : "") + (clamp ? " clamp" : "") + '"' + (opt.attr || "") + "><table><thead><tr>" + cols.map(c => "<th" + (c[1] ? ' class="txt"' : "") + ">" + c[0] + "</th>").join("") + "</tr></thead><tbody>" +
+    rows.map((r, i) => "<tr" + (i >= max ? ' class="x"' : "") + (clamp ? ' tabindex="0" title="点一下看全文"' : "") + ">" + r.map((v, j) => "<td" + (cols[j][1] ? ' class="txt"' : "") + ">" + (cols[j][2] ? '<div class="cl">' + v + "</div>" : v) + "</td>").join("") + "</tr>").join("") + "</tbody></table></div>" +
+    (rows.length > max ? '<button type="button" class="rz2003-chip rz2003-pmore" data-pmore>展开其余 ' + (rows.length - max) + " 行</button>" : "");
+}
+const pwDay = d => d ? '<span class="nw">' + esc(d) + "</span>" : "—", pwJoin = l => l.filter(Boolean).map(x => String(x).replace(/[。；]+$/, "")).join("；");
+const pwRange = (a, b) => a == null && b == null ? "—" : a == null ? "上限 " + pwNum(b) : b == null ? "下限 " + pwNum(a) : pwNum(a) + " ～ " + pwNum(b);
+const pwWho = s => s ? String(s).split(/\s+/).filter(Boolean).map(x => '<span class="nw">' + esc(x) + "</span>").join("、") : "—";
+const pwSrc2 = r => pwSrc(r, "tb") + (pwHttp(r.url2) && r.url2 !== r.url ? pwSrc({q: r.q2, url: r.url2, pub: r.pub2 || "价格限值", d: r.d2}, "tb") : "");
+const pwSpotSort = rs => rs.slice().sort((a, b) => PW_ST.indexOf(b.st) - PW_ST.indexOf(a.st) || String(a.since || "9").localeCompare(String(b.since || "9")));
+const pwSpotTable = max => pwTable([["地区", 1], ["进展", 1], ["起始", 1], ["成交价上下限<small>出清，元/兆瓦时</small>", 0], ["报价上下限<small>申报，元/兆瓦时</small>", 0], ["风光和储能怎么参与", 1, 1], ["最近变化", 1, 1], ["来源", 1]],
+  pwSpotSort(pwRows("spot")).map(r => [pwLink(r.p), pwTag2(r.st), pwDay(r.since), pwRange(r.floor, r.cap), pwRange(r.bidfloor, r.bidcap), pwT(r.mode || "—"), pwT(pwJoin([r.pnote, r.note]) || "—"), pwSrc2(r)]), {cls: "wide", max: max || 12});
+// one area's facts as label and value (a one-row table reads badly, worst on a phone)
+const pwKv = rows => { rows = rows.filter(r => r && r[1]); return rows.length ? '<dl class="pw-kv">' + rows.map(([k, v]) => "<dt>" + k + "</dt><dd>" + v + "</dd>").join("") + "</dl>" : ""; };
+const pwSpotKv = p => pwRows("spot", p).map(r => pwKv([["进展", pwTag2(r.st) + (r.since ? " " + pwDay(r.since) + " 起" : "")], ["成交价上下限", r.floor == null && r.cap == null ? "" : pwRange(r.floor, r.cap) + " 元/兆瓦时（出清）"], ["报价上下限", r.bidfloor == null && r.bidcap == null ? "" : pwRange(r.bidfloor, r.bidcap) + " 元/兆瓦时（申报）"],
+  ["风光和储能怎么参与", pwT(r.mode)], ["最近变化", pwT(pwJoin([r.pnote, r.note]))], ["来源", pwSrc(r) + (pwHttp(r.url2) && r.url2 !== r.url ? " " + pwSrc({q: r.q2, url: r.url2, pub: r.pub2 || "价格限值", d: r.d2}) : "")]])).join("");
+const pwCap4Text = r => { const v = pwCap4(r); return v == null ? "" : "<b>" + fmtV(Math.round(v)) + "</b> 元/千瓦·年 = " + fmtV(r.std) + " × 4 ÷ " + fmtV(r.hours) + (r.factor ? " × " + r.factor : "") + (r.aux ? " × (1 − " + r.aux + "%)" : ""); };
+const pwCapKv = p => pwRows("cap", p).map(r => r.std == null && !r.alt && /未见/.test(r.st) ? '<p class="pw-line">还没有看到省级容量电价文件。</p>' : pwKv([["标准", r.std == null ? "" : "<b>" + fmtV(r.std) + "</b> 元/千瓦·年" + (r.tax ? "（" + esc(r.tax) + "）" : "") + " " + pwTag(r.st)], ["状态", r.std == null ? pwTag(r.st) : ""], ["拿足额要放电", r.hours ? fmtV(r.hours) + " 小时，不足按比例" : ""],
+  ["供需系数", r.factor ? String(r.factor) + (r.aux ? "；储能先扣厂用电 " + r.aux + "%" : "") : r.aux ? "储能先扣厂用电 " + r.aux + "%" : ""], ["4 小时储能能拿", pwCap4Text(r)], ["执行", [r.eff ? pwDay(r.eff) + " 起" : "", esc(r.term)].filter(Boolean).join("，")], ["哪些能拿", r.who ? pwWho(r.who) : ""], ["要点", pwT(pwJoin([r.alt, r.note]))], ["来源", pwSrc(r)]])).join("");
+function pwCapTable(){
+  const all = pwRows("cap"), has = r => r.std != null || r.alt || !/未见/.test(r.st), no = all.filter(r => !has(r)), ex = all.filter(r => pwCap4(r) != null).sort((a, b) => (b.aux || 0) - (a.aux || 0) || (b.factor ? 1 : 0) - (a.factor ? 1 : 0))[0];
+  return (ex ? '<p class="pw-line">4 小时储能能拿 = 标准 × 4 ÷ 满额时长（最多按 1）× 供需系数，有规定的省再扣厂用电。' + esc(ex.p) + "：" + pwCap4Text(ex).replace(/<\/?b>/g, "").replace(/^(\S+) 元\/千瓦·年 = (.*)$/, "$2 = $1 元/千瓦·年") + "。标「含税」的是文件写明含税。</p>" : "") +
+    pwTable([["地区", 1], ["标准<small>元/千瓦·年</small>", 0], ['<span title="放电满这么多小时拿足额，不足按比例">满额时长</span><small>小时</small>', 0], ["供需系数", 0], ["4 小时储能<small>元/千瓦·年</small>", 0], ["执行", 1], ["状态", 1], ["哪些能拿", 1], ["要点", 1, 1], ["来源", 1]],
+      all.filter(has).sort((a, b) => (b.std ?? -1) - (a.std ?? -1)).map(r => [pwLink(r.p), r.std == null ? "—" : "<b>" + fmtV(r.std) + "</b>" + (r.tax ? "<small>" + esc(r.tax) + "</small>" : ""), pwNum(r.hours), pwNum(r.factor) + (r.aux ? "<small>厂用电 " + r.aux + "%</small>" : ""),
+        pwCap4(r) == null ? "—" : fmtV(Math.round(pwCap4(r))), pwDay(r.eff) + (r.term ? "<small>" + esc(r.term) + "</small>" : ""), pwTag(r.st), pwWho(r.who), pwT(pwJoin([r.alt, r.note]) || "—"), pwSrc(r, "tb")]), {cls: "wide", max: 33}) +
+    (no.length ? '<p class="pw-line">还没有看到省级文件：' + no.map(r => pwLink(r.p)).join("、") + "。</p>" : "");
+}
+// auction rounds. price: four decimals in the table, the notice's own digits on hover and in Excel
+const pwPrice = v => v == null ? "—" : '<b title="文件公布 ' + esc(v) + '">' + (+v).toFixed(4) + "</b>";
+const pwVol = v => v == null ? "—" : (+v).toFixed(2);
+const pwBatch = r => /20\d\d/.test(r.batch) ? r.batch : r.y + (r.batch ? " " + r.batch : "");
+const PW_MECH_COLS = one => [...(one ? [] : [["地区", 1]]), ["年度", 1], ["类型", 1], ["机制电价<small>元/千瓦时</small>", 0], ["竞价区间<small>元/千瓦时</small>", 0], ["机制电量<small>亿千瓦时</small>", 0], ["执行年限<small>年</small>", 0], ["入选项目<small>个</small>", 0], ["状态", 1], ["来源", 1]];
+const pwMechRow = (r, one) => [...(one ? [] : [pwLink(r.p)]), esc(pwBatch(r)), esc(r.tech), pwPrice(r.price), pwRange(r.lo, r.hi), pwVol(r.vol), pwNum(r.years), pwNum(r.proj), pwTag(r.st), pwSrc(r, "tb")];
+const pwMechProv = p => pwTable(PW_MECH_COLS(1), pwRows("mech", p).sort((a, b) => b.y - a.y || a.tech.localeCompare(b.tech, "zh")).map(r => pwMechRow(r, 1)), {max: 16});
+// every province's rounds, one year and one technology at a time, dearest first
+function pwMechBox(){
+  const all = pwRows("mech"), years = [...new Set(all.map(r => r.y))].sort((a, b) => b - a), y = PW.my === "all" ? 0 : years.includes(+PW.my) ? +PW.my : years[0]; PW.my = y ? String(y) : "all";
+  const tech = r => PW.mt === "all" || (PW.mt === "wind" ? /风电|风光合并/ : /光伏|风光合并/).test(r.tech);
+  const rows = all.filter(r => (!y || r.y === y) && tech(r)).sort((a, b) => (b.price ?? -1) - (a.price ?? -1) || b.y - a.y || PW_NAMES.indexOf(a.p) - PW_NAMES.indexOf(b.p));
+  const chip = (attr, v, cur, t) => '<button type="button" class="rz2003-chip" ' + attr + '="' + v + '" aria-pressed="' + (String(cur) === String(v)) + '">' + t + "</button>";
+  return '<div class="pw-filter"><div class="rz2003-chips" role="group" aria-label="年度"><span>年度</span>' + years.map(v => chip("data-pwy", v, PW.my, v)).join("") + chip("data-pwy", "all", PW.my, "全部") + '</div><div class="rz2003-chips" role="group" aria-label="类型"><span>类型</span>' +
+    chip("data-pwt", "pv", PW.mt, "光伏") + chip("data-pwt", "wind", PW.mt, "风电") + chip("data-pwt", "all", PW.mt, "全部") + '</div><span class="n">' + rows.length + " 条，按机制电价从高到低；风光合并两边都算</span></div>" +
+    (pwTable(PW_MECH_COLS(0), rows.map(r => pwMechRow(r, 0)), {max: 45}) || '<p class="pw-line">这一年还没有这类结果。</p>');
+}
+// text-heavy rules: one card per area, its records one after another (newest first)
+function pwCards(rs, one){
+  if (!rs.length) return ""; const by = new Map(); for (const r of rs) { if (!by.has(r.p)) by.set(r.p, []); by.get(r.p).push(r); }
+  return '<div class="pw-cards">' + [...by].map(([p, l]) => '<div class="c">' + (one ? "" : '<div class="h"><b>' + pwLink(p) + "</b></div>") + l.sort((a, b) => String(b.eff || b.d).localeCompare(String(a.eff || a.d))).map(r => '<div class="r"><div class="h">' + pwTag(r.st) + (r.eff ? "<small>" + esc(r.eff) + " 起</small>" : "") + "</div>" + pwLines(r.t) + pwSrc(r) + "</div>").join("") + "</div>").join("") + "</div>";
+}
+const pwSec = (id, t, body, extra) => body ? '<section class="rz2003-cd pw-sec" id="' + id + '" style="--c:var(--pow)" data-ryantey2003="power-sec"><div class="hd"><h2>' + esc(t) + "</h2>" + (extra ? "<span>" + extra + "</span>" : "") + "</div>" + body + "</section>" : "";
+const pwByP = rs => rs.slice().sort((a, b) => PW_NAMES.indexOf(a.p) - PW_NAMES.indexOf(b.p));
+/* tariffs by period: 尖峰 / 高峰 / 平段 / 低谷 / 深谷 */
+const PW_PER = ["尖峰", "高峰", "平段", "低谷", "深谷"];
+const pwZones = () => [...new Set(arr(pwSub("power:tou", "分时电价").series).map(r => String(r.n).split(" · ")[0]))];
+// a zone's tariffs for the newest month in which 高峰, 平段 and 低谷 are all in: SMM's series refresh one by one, and a 0 means the period does not apply
+const pwTariff = p => { const ss = arr(pwSub("power:tou", "分时电价").series).filter(r => pwIs(p, String(r.n).split(" · ")[0], "tou")); if (!ss.length) return null;
+  const by = k => ss.find(z => z.n.endsWith(" · " + k)), val = (r, d) => { const q = r && arr(r.p).find(z => z[0] === d); return q && +q[1] > 0 ? +q[1] : null; };
+  const core = ["高峰", "平段", "低谷"].map(by).filter(Boolean), d = [...new Set(core.flatMap(r => arr(r.p).map(q => q[0])))].sort().reverse().find(m => core.every(r => val(r, m) != null));
+  const zone = String(ss[0].n).split(" · ")[0];
+  return d ? {d, v: PW_PER.map(k => val(by(k), d)), ss, zone: PW_NAMES.includes(p) && zone !== p && !/^内蒙古（|^河北$/.test(zone) ? zone.replace(/^.*（|）$/g, "") : ""} : null; };
+function pwTariffBars(p){
+  const t = pwTariff(p); if (!t) return ""; const hi = Math.max(...t.v.filter(v => v != null));
+  return '<div class="pw-tar" data-ryantey2003="tariff"><p class="cap"><b>' + esc(t.d) + " 各时段到户电价" + (t.zone ? " · " + esc(t.zone) : "") + "（元/千瓦时）</b>电网代理购电，工商业两部制 1–10kV</p>" + PW_PER.map((k, i) => t.v[i] == null ? "" : "<div><span>" + k + '</span><i><b class="s' + (5 - i) + '" style="width:' + (t.v[i] / hi * 100).toFixed(1) + '%"></b></i><em>' + t.v[i].toFixed(4) + "</em></div>").join("") + "</div>";
+}
+function pwTariffTable(){
+  const rs = pwZones().map(z => [PW_NAMES.find(p => pwIs(p, z, "tou")) || z, pwTariff(z), z]).filter(z => z[1]); if (!rs.length) return "";
+  const sp = t => { const v = t.v.filter(x => x != null); return Math.max(...v) - Math.min(...v); }, month = rs.map(z => z[1].d).sort().pop();
+  return '<p class="pw-line" data-ryantey2003="tariff-table">' + esc(month) + " 电网代理购电到户电价，工商业两部制 1–10kV，元/千瓦时。最后一列是最高时段减最低时段，和 SMM 的「峰谷价差」（一般工商业 1–10kV，另一套口径）不是同一个数。</p>" +
+    pwTable([["地区", 1], ...PW_PER.map(k => [k, 0]), ["最高时段 − 最低时段", 0], ["月份", 0]], rs.sort((a, b) => sp(b[1]) - sp(a[1])).map(([p, t, z]) => [pwLink(p) + (/（(珠三角六市|东西两翼地区|惠州市|粤北山区)）/.test(z) && PW_NAMES.includes(p) ? "<small>" + esc(z.replace(/^.*（|）$/g, "")) + "</small>" : ""), ...t.v.map(v => v == null ? "—" : v.toFixed(4)), "<b>" + sp(t).toFixed(4) + "</b>", esc(t.d)]), {max: 40, attr: " data-noxl"});
+}
+/* rule documents */
+const PW_G = ["总体与统一市场", "中长期", "现货", "辅助服务", "容量电价", "新能源上网电价", "分时与零售", "绿电绿证", "储能与新主体"];
+const PW_GN = {"power:spot": ["现货"], "power:contract": ["中长期"], "power:mech": ["新能源上网电价"], "power:tou": ["分时与零售"], "power:capacity": ["容量电价", "辅助服务", "储能与新主体"], "power:green": ["绿电绿证"]};
+// a document whose own date is not public shows, and sorts by, the day it was reported
+const pwDoc = r => '<article class="pw-doc"><time>' + (r.d0 ? esc(r.d0) : r.d ? esc(r.d) + "<small>报道日期</small>" : "日期未见") + "</time><div><h4>" + (pwHttp(r.url) ? '<a href="' + esc(r.url) + '" target="_blank" rel="noopener noreferrer" title="' + esc("原文：" + r.q) + '">' + esc(r.t) + "</a>" : esc(r.t)) + pwTag(r.st) + "</h4><small>" + [r.org, r.no, r.eff ? r.eff + " 起执行" : ""].filter(Boolean).map(esc).join(" · ") + "</small><ul>" + arr(r.pt).map(t => "<li>" + pwT(t) + "</li>").join("") + "</ul></div></article>";
+const pwDocList = gs => arr(S.pm && S.pm.docs).filter(r => !gs || gs.includes(r.g)).sort((a, b) => String(b.d0 || b.d).localeCompare(String(a.d0 || a.d)));
+function pwDocsHtml(){
+  const all = pwDocList(), gs = PW_G.filter(g => all.some(r => r.g === g)), list = PW.g ? all.filter(r => r.g === PW.g) : all;
+  return '<div class="rz2003-chips" role="group" aria-label="规则类别"><button type="button" class="rz2003-chip" data-pwg="" aria-pressed="' + !PW.g + '">全部 ' + all.length + "</button>" + gs.map(g => '<button type="button" class="rz2003-chip" data-pwg="' + g + '" aria-pressed="' + (PW.g === g) + '">' + g + " " + all.filter(r => r.g === g).length + "</button>").join("") + "</div>" +
+    '<div class="pw-docs">' + list.map(pwDoc).join("") + "</div>";
+}
+// how one kWh gets its price, from contract to bill
+const PW_FLOW = [
+  ["年前至前两天", "中长期合同", "先签电量、价格和分时曲线，按合同价结算。", "power:contract", "各省 2027 年方案"],
+  ["前一天", "日前市场", "报量报价，按 15 分钟出清第二天的价；偏离合同的电量按日前价结算。", "power:spot", "各省现货价"],
+  ["当天", "实时市场", "按实际负荷再出清一次；和日前的差按实时价结算。", "power:spot", "日前和实时对比"],
+  ["当天", "辅助服务", "调频、备用、爬坡单独买，费用由发电侧和用户侧分摊。", "power:capacity", "各省规则"],
+  ["每月", "机制电价差价", "新能源的机制电量，按机制电价和市场均价的差多退少补。", "power:mech", "各省竞价结果"],
+  ["每月", "容量电价", "煤电、独立储能等按能顶多少峰拿固定的钱。", "power:capacity", "各省标准"],
+  ["每月", "到户电价", "把下面这几项加起来；代理购电用户再按尖峰平谷浮动。", "power:tou", "各省分时电价"]];
+const pwFlow = () => '<ol class="pw-flow" data-ryantey2003="power-flow">' + PW_FLOW.map(([w, n, t, key, l], i) => '<li><span class="w">' + esc(w) + '</span><i aria-hidden="true">' + (i + 1) + "</i><b>" + esc(n) + "</b><p>" + esc(t) + '</p><a href="#/n/' + key + '">' + esc(l) + " →</a></li>").join("") + "</ol>" +
+  '<p class="pw-sum">到户电价 = 上网电价 + 线损 + 输配电价 + 系统运行费（机制电价差价、容量电价都在这里）+ 政府性基金</p>';
+function pwRulesView(){
+  const n = pwDocList().length, spot = pwRows("spot").length;
+  return '<div class="rz2003-head"><h1>市场规则</h1>' + (n ? '<span class="count">' + n + " 份文件</span>" + xlBtn(xlPwDocs) : "") + '</div><p class="rz2003-note">先看一度电从签约到结算要过哪几关，再看每一关是哪份文件定的。各省自己的规则在省份页。</p>' +
+    '<nav class="rz2003-subnav" aria-label="本页内容"><span>本页</span><button type="button" class="rz2003-chip" data-jump="pw-flow">一度电怎么算</button>' + (spot ? '<button type="button" class="rz2003-chip" data-jump="pw-spot">各省现货进展</button>' : "") + (n ? '<button type="button" class="rz2003-chip" data-jump="pw-rules">全国规则</button>' : "") + "</nav>" +
+    pwSec("pw-flow", "一度电的钱怎么算出来", pwFlow()) + pwSec("pw-spot", "各省现货市场走到哪一步", pwSpotTable(8), '<a href="#/n/power:spot">连同各省现货价一起看 →</a>') +
+    (n ? '<section class="rz2003-cd pw-sec" id="pw-rules" style="--c:var(--pow)"><div class="hd"><h2>全国规则</h2><span>新的在前；标题点开看原文' + (S.pm.updated ? " · 整理 " + esc(S.pm.updated) : "") + '</span></div><div id="pwDocs">' + pwDocsHtml() + "</div></section>" : pwMiss);
+}
+/* one province */
+function pwProvView(p){
+  const ms = pwMs().filter(m => m.k !== "cap4"), kp = ms.map(m => [m, pwGet(m, p)]), da = pwDa(p), rt = pwRt(p), strip = rs => rs.map(r => Object.assign({}, r, {n: pwRest(r.n)}));
+  const mine = n => { const a = String(n).split(" · "); return a.length > 1 && pwIs(p, a[a.length - 1], "wide") ? a.slice(0, -1).join(" · ") : a.length > 1 && pwIs(p, a[0]) ? a.slice(1).join(" · ") : n; };
+  const sup = pwSeries(p, "power:supply"), vol = [...pwSeries(p, "power:spot"), ...pwSeries(p, "power:contract")], ctr = pwPrices(p, "power:contract"), det = pwPrices(p, "power:spot", "分电源与最高最低价"), mech = pwRows("mech", p), spread = pwPrices(p, "power:tou", "峰谷价差")[0], coal = pwRows("coal", p)[0];
+  const sz = kp.find(([m]) => m.k === "spread"), zone = sz && sz[1] && sz[1].zone, cap = pwCapRow(p), c4 = pwCap4(cap);
+  const secs = [["pw-spot", "现货市场", pwSpotKv(p) + (da ? pwLineFig(p + "现货均价", [{n: pwRest(da.n), p: da.p}, ...(rt && rt !== da ? [{n: pwRest(rt.n), p: rt.p}] : [])], "元/兆瓦时", "SMM 日度") : "") + (det.length ? priceTable(strip(det)) : "")],
+    ["pw-contract", "中长期与零售", pwCards(pwRows("retail", p), 1) + (ctr.length ? priceTable(strip(ctr)) : "")],
+    ["pw-mech", "新能源机制电价", (mech.length ? pwMechProv(p) : pwPrices(p, "power:mech").length ? priceTable(strip(pwPrices(p, "power:mech"))) : "") + pwCards(pwRows("stock", p).map(r => Object.assign({}, r, {t: "存量项目：" + r.t})), 1)],
+    ["pw-tou", "分时电价", '<div class="pw-two">' + pwTariffBars(p) + (spread ? '<div class="rz2003-scs one">' + seriesSvg({n: "峰谷价差" + (zone ? " · " + zone : "") + "（SMM，一般工商业 1–10kV）", u: spread.u, f: "月", k: "line", p: spread.p}) + "</div>" : "") + "</div>" + pwCards(pwRows("tou", p), 1), pwTariff(p) || spread || pwRows("tou", p).length],
+    ["pw-cap", "容量电价与辅助服务", pwCapKv(p) + (coal ? '<p class="pw-line">煤电容量电价 <b>' + fmtV(coal.v) + "</b> 元/千瓦·年 " + pwSrc(coal) + "</p>" : "") + pwCards(pwRows("anc", p), 1)],
+    ["pw-supply", "发电、消纳与成交电量", [...sup, ...vol].length ? '<div class="rz2003-scs">' + [...sup, ...vol].map(r => seriesSvg(Object.assign({}, r, {n: mine(r.n)}))).join("") + "</div>" : ""]].filter(s => s[2] && (s.length < 4 || s[3]));
+  const rel = S.items.filter(x => x._n.some(n => n.startsWith("power:")) && x._b.includes(p === "河北南网" || p === "冀北" ? "河北" : p === "蒙西" || p === "蒙东" ? "内蒙古" : p)).sort(byDate).slice(0, 12);
+  const card = ([m, z]) => '<div class="' + (z ? "" : "nil") + '"><span class="pn">' + esc(m.n) + (m.k === "spread" && z && z.zone ? " · " + esc(z.zone) : "") + "</span><b>" + esc(z ? pwFmt(m, z.v) : "—") + "</b><small>" + esc(z ? m.u : "没有数据") + "</small>" + (z && z.chg != null ? chgHtml(z.chg) : "") +
+    (m.k === "cap" && c4 != null ? '<em class="x4">4 小时储能 ' + fmtV(Math.round(c4)) + "</em>" : "") + "<i>" + esc(z ? z.d + (z.chg != null ? " · " + z.chgT : "") : "") + "</i></div>";
+  return '<div class="rz2003-head"><h1>' + esc(p) + '电力市场</h1><label class="pw-pick">换个地区<select id="pwPick">' + PW_NAMES.map(n => "<option" + (n === p ? " selected" : "") + ">" + n + "</option>").join("") + "</select></label>" + xlBtn(() => xlProv(p)) + "</div>" +
+    '<div class="rz2003-glance pw-kp" data-ryantey2003="glance">' + kp.map(card).join("") + "</div>" +
+    (secs.length > 1 ? '<nav class="rz2003-subnav" aria-label="本页内容"><span>本页</span>' + secs.map(s => '<button type="button" class="rz2003-chip" data-jump="' + s[0] + '">' + esc(s[1]) + "</button>").join("") + "</nav>" : "") +
+    (secs.length ? secs.map(s => pwSec(s[0], s[1], s[2])).join("") : pwMiss) + cdSource() + (rel.length ? '<div class="rz2003-sec"><h2>提到' + esc(p) + "的资料</h2></div>" + cards(rel) : "");
+}
+// all provinces; `maybe` = the areas a loose name (河北, 内蒙古) could mean
+function pwProvinces(maybe){
+  return '<div class="rz2003-head"><h1>按省份查</h1><span class="count">' + PW_NAMES.length + " 个电网区域</span>" + xlBtn(xlPwAll) + '</div><p class="rz2003-note">点一个省，看它的现货价、分时电价、机制电价、容量电价和规则。河北、内蒙古按电网分成两块。</p>' +
+    (arr(maybe).length ? '<div class="pw-doors">' + maybe.map(p => '<a class="rz2003-pagecard" href="' + pwHref(p) + '"><b>' + esc(p) + "电力市场 →</b><span>" + esc(p === "河北南网" ? "河北南部电网（冀南）" : p === "冀北" ? "河北北部电网" : p === "蒙西" ? "内蒙古西部电网" : p === "蒙东" ? "内蒙古东部电网" : "") + "</span></a>").join("") + "</div>" : "") + pwBoardBox() +
+    '<div class="rz2003-sec"><h2>全部地区对比</h2>' + xlBtn(() => ({title: "电力市场 各省对比", src: PW_XSRC(), sheets: [xlPwCompare()]}), "导出 Excel", true) + '</div><p class="rz2003-note">点表头排序。</p>' + pwCompare() + cdSource();
+}
+// the national numbers under the board: the figure first
+const pwFacts = rs => rs.length ? '<div class="pw-facts">' + rs.map(r => "<div>" + (r.b ? '<p class="b"><b>' + esc(r.b) + "</b></p>" : "") + pwLines(r.t) + pwSrc(r) + "</div>").join("") + "</div>" : "";
+// the topic page
+function pwHome(ch, list, filterType){
+  const cnt = [list.length && list.length + " 份资料", ...["prices", "series"].map(k => { const n = ch.nodes.reduce((a, nd) => a + cdCount(ch.k + ":" + nd.k, k), 0); return n && n + (k === "prices" ? " 个价格" : " 组数据"); })].filter(Boolean).join(" · "), docs = pwDocList().length;
+  return '<div class="rz2003-head"><h1>' + esc(ch.n) + "</h1>" + (cnt ? '<span class="count">' + cnt + "</span>" : "") + xlBtn(xlPwAll) + '</div><p class="rz2003-note">' + esc(ch.lead) + "</p>" + pwBoardBox() +
+    '<div class="pw-doors"><a class="rz2003-pagecard" href="#/m"><b>按省份查 →</b><span>' + PW_NAMES.length + ' 个电网区域排在一张表里，点进去看一个省的全部价格和规则</span></a><a class="rz2003-pagecard" href="#/m/rules"><b>市场规则 →</b><span>一度电从签约到结算过哪几关' + (docs ? "，" + docs + " 份全国文件各改了什么" : "") + "</span></a></div>" +
+    pwFacts(pwRows("traded")) + segGrid(ch) + chainKnow(ch) + cdSource() + relatedHtml(list, filterType);
+}
+// what each board page is about, in one plain line (these are not steps of a chain)
+const PW_DESC = {"power:supply": "各省发电量、用电量、风光消纳率，煤价和气价。", "power:spot": "各省现货走到哪一步、限价多少，日前和实时均价。", "power:contract": "各省 2027 年交易方案、中长期价格和零售套餐。", "power:mech": "各省新能源竞价结果，存量项目怎么算。",
+  "power:tou": "各省分时到户电价、峰谷价差和时段划分。", "power:capacity": "各省容量电价、4 小时储能能拿多少，辅助服务规则。", "power:green": "绿电、绿证的交易量和价格，碳价。", "power:overseas": "海外主要电力市场怎么定价，对光伏和储能意味着什么。"};
+const pwLead = key => { const h = pwHead(key); return '<p class="rz2003-note">' + esc(PW_DESC[key] || "") + "</p>" + (h ? '<p class="pw-lead">' + esc(h) + "</p>" : ""); };
+// sources of one field of an overseas market: each publisher once, further pages numbered
+function pwEv(r, k){
+  const by = new Map(); for (const e of arr(r.ev)) if (e.f === k) { const n = e.pub || "来源"; if (!by.has(n)) by.set(n, []); if (!by.get(n).some(x => x.url === e.url)) by.get(n).push(e); }
+  return by.size ? '<span class="ev">' + [...by].map(([n, l]) => "<span>" + pwSrc(l[0], "short") + l.slice(1).map((e, i) => pwSrc(e, "short", "①②③④⑤⑥"[i] || "+")).join("") + "</span>").join("") + "</span>" : "";
+}
+// what a board page shows above its SMM tables
+function pwNodeTop(key){
+  if (!S.pm) return ["power:capacity", "power:overseas"].includes(key) ? pwMiss : "";
+  if (key === "power:spot") return pwSec("pw-a", "各省现货市场走到哪一步", pwSpotTable(12), "点一行看全文");
+  if (key === "power:contract") return pwSec("pw-a", "各省 2027 年交易方案", pwCards(pwByP(pwRows("retail"))));
+  if (key === "power:mech") return pwSec("pw-a", "各省竞价结果", pwRows("mech").length ? '<div id="pwMechBox">' + pwMechBox() + "</div>" : "", "增量项目；鼠标停在电价上看文件公布的位数") + pwSec("pw-b", "存量项目怎么算", pwCards(pwByP(pwRows("stock"))));
+  if (key === "power:capacity") return pwSec("pw-a", "各省容量电价", pwCapTable(), "按标准从高到低；点一行看全文") + pwSec("pw-b", "煤电容量电价", pwTable([["地区", 1], ["元/千瓦·年", 0], ["来源", 1]], pwRows("coal").sort((a, b) => b.v - a.v).map(r => [pwLink(r.p), "<b>" + fmtV(r.v) + "</b>", pwSrc(r, "tb")]))) + pwSec("pw-c", "各省辅助服务", pwCards(pwByP(pwRows("anc"))));
+  if (key === "power:green") return pwSec("pw-a", "绿电绿证最新情况", pwFacts(pwRows("green")));
+  if (key === "power:overseas") return pwSec("pw-a", "主要市场怎么定价", pwRows("over").length ? '<div class="pw-over">' + pwRows("over").map(r => "<article><h3>" + esc(r.n) + "<small>" + esc(r.mk) + "</small></h3><dl>" + [["how", "怎么定价"], ["pv", "对光伏"], ["ess", "对储能"], ["next", "接下来"]].filter(([k]) => r[k]).map(([k, l]) => "<dt>" + l + "</dt><dd>" + pwT(r[k]) + pwEv(r, k) + "</dd>").join("") + "</dl></article>").join("") + "</div>" : "");
+  return "";
+}
+const pwNodeDocs = key => (key === "power:tou" ? pwSec("pw-b", "峰谷时段怎么划", pwCards(pwByP(pwRows("tou")))) : "") + pwDocsOf(key);
+const pwDocsOf = key => { const l = PW_GN[key] ? pwDocList(PW_GN[key]) : []; return l.length ? pwSec("pw-docs", "相关文件", '<div class="pw-docs">' + l.map(pwDoc).join("") + "</div>", '<a href="#/m/rules">全部规则 →</a>') : ""; };
+/* Excel */
+const pwX = v => v == null ? null : v, pwUrl = r => pwHttp(r.url) ? r.url : "";
+function xlPwCompare(){ const ms = pwMs(); return {name: "各省一览", freeze: {r: 1, c: 1}, rows: [["地区", ...ms.flatMap(m => [xlHead(m.n, m.u), m.n + "·时间"])], ...PW_NAMES.map(p => [p, ...ms.flatMap(m => { const z = pwGet(m, p); return z ? [m.k === "stage" ? z.t : +(+z.v).toFixed(m.f), z.d || ""] : [null, null]; })])]}; }
+function xlPwDocSheet(){ return {name: "全国规则", rows: [["类别", "文件", "文号", "发布机构", "发布", "执行", "状态", "要点", "原文摘录", "网址"], ...pwDocList().map(r => [r.g, r.t, r.no, r.org, r.d0, r.eff, r.st, arr(r.pt).join("\n"), r.q, pwUrl(r)])]}; }
+// one zone's tariffs month by month, a column per period
+const xlTariffRows = zones => { const out = []; for (const z of zones) { const ss = arr(pwSub("power:tou", "分时电价").series).filter(r => String(r.n).split(" · ")[0] === z), months = [...new Set(ss.flatMap(r => arr(r.p).map(q => q[0])))].sort();
+  for (const m of months) { const v = PW_PER.map(k => { const r = ss.find(s => s.n.endsWith(" · " + k)), q = r && arr(r.p).find(x => x[0] === m); return q && +q[1] > 0 ? +q[1] : null; }); if (v.some(x => x != null)) out.push([z, m, ...v]); } } return out; };
+function xlPwSheets(p){
+  const out = [], add = (name, head, rows) => { if (rows.length) out.push({name, rows: [head, ...rows], freeze: {r: 1, c: 1}}); };
+  add("现货进展与限价", ["地区", "进展", "起始", "成交价下限（出清，元/兆瓦时）", "成交价上限（出清，元/兆瓦时）", "报价下限（申报，元/兆瓦时）", "报价上限（申报，元/兆瓦时）", "参与方式", "最近变化", "原文摘录", "网址"], pwRows("spot", p).map(r => [r.p, r.st, r.since, pwX(r.floor), pwX(r.cap), pwX(r.bidfloor), pwX(r.bidcap), r.mode, pwJoin([r.pnote, r.note]), r.q, pwUrl(r)]));
+  add("机制电价", ["地区", "年度", "批次", "类型", "机制电价（元/千瓦时）", "竞价下限", "竞价上限", "机制电量（亿千瓦时）", "执行年限（年）", "入选项目（个）", "状态", "原文摘录", "网址"], pwRows("mech", p).map(r => [r.p, r.y, r.batch, r.tech, pwX(r.price), pwX(r.lo), pwX(r.hi), pwX(r.vol), pwX(r.years), pwX(r.proj), r.st, r.q, pwUrl(r)]));
+  add("容量电价", ["地区", "标准（元/千瓦·年）", "含税", "满额时长（小时）", "供需系数", "储能厂用电（%）", "4 小时储能（元/千瓦·年）", "执行", "期限", "状态", "适用", "要点", "文件", "原文摘录", "网址"], pwRows("cap", p).map(r => [r.p, pwX(r.std), r.tax, pwX(r.hours), pwX(r.factor), pwX(r.aux), pwCap4(r) == null ? null : Math.round(pwCap4(r)), r.eff, r.term, r.st, r.who, pwJoin([r.alt, r.note]), r.doc, r.q, pwUrl(r)]));
+  add("煤电容量电价", ["地区", "元/千瓦·年", "备注", "原文摘录", "网址"], pwRows("coal", p).map(r => [r.p, pwX(r.v), r.note || "", r.q, pwUrl(r)]));
+  add("分时电价", ["价区", "月份", ...PW_PER.map(k => k + "（元/千瓦时）")], xlTariffRows(pwZones().filter(z => !p || pwIs(p, z, "tou"))));
+  for (const [k, n] of [["tou", "峰谷时段"], ["retail", "交易方案"], ["anc", "辅助服务"], ["stock", "存量项目"]]) add(n, ["地区", "内容", "执行", "状态", "原文摘录", "网址"], pwRows(k, p).map(r => [r.p, r.t, r.eff, r.st, r.q, pwUrl(r)]));
+  return out;
+}
+const PW_XSRC = () => XL_SRC() + "；规则来自各省发改委、能源局文件和 SMM 资讯，逐条附网址";
+const xlPwDocs = () => ({title: "电力市场规则", src: PW_XSRC(), sheets: [xlPwDocSheet(), ...xlPwSheets()]});
+const xlPwAll = () => ({title: "电力市场 各省对比", src: PW_XSRC(), sheets: [xlPwCompare(), ...xlPwSheets(), ...(pwDocList().length ? [xlPwDocSheet()] : [])]});
+// one province: its rules, then SMM prices (latest, and the history by how often they come), then its indicators
+function xlProv(p){
+  const ps = CHAINS.find(c => c.k === "power").nodes.flatMap(nd => pwPrices(p, "power:" + nd.k).map(r => ({nd: nd.n, r}))), ss = [...pwSeries(p, "power:supply"), ...pwSeries(p, "power:spot"), ...pwSeries(p, "power:contract")];
+  const freq = r => /^\d{4}$/.test(r.d || "") ? "年度" : /^\d{4}-\d{2}$/.test(r.d || "") ? "月度" : "日度";
+  const sheets = [...xlPwSheets(p)];
+  if (ps.length) { sheets.push({name: "SMM 价格", rows: [["板块", "价格", "最新", "单位", "近 1 月", "日期", "SMM 编码"], ...ps.map(({nd, r}) => [nd, r.n, xlNum(r.v), r.u || "", xlPct(r.m1), r.d || "", r.c || ""])]});
+    for (const f of ["日度", "月度", "年度"]) { const l = ps.filter(({r}) => freq(r) === f && arr(r.p).length); if (l.length) sheets.push({name: "价格历史·" + f, freeze: {r: 1, c: 1}, rows: xlWide("日期", l.map(({r}) => ({h: xlHead(r.n, r.u), p: r.p})))}); } }
+  return {title: p + " 电力市场", src: PW_XSRC(), sheets: [...sheets, ...xlSeries(ss, "")]};
+}
+const PW_XN = {"power:spot": ["现货进展与限价"], "power:contract": ["交易方案"], "power:mech": ["机制电价", "存量项目"], "power:tou": ["分时电价", "峰谷时段"], "power:capacity": ["容量电价", "煤电容量电价", "辅助服务"]};
+function xlPwNode(key){
+  if (!key.startsWith("power:") || !S.pm) return key === "power:tou" ? xlPwSheets().filter(s => s.name === "分时电价") : [];
+  const out = xlPwSheets().filter(s => arr(PW_XN[key]).includes(s.name));
+  if (key === "power:overseas") out.push({name: "海外市场", rows: [["国家或地区", "市场", "怎么定价", "对光伏", "对储能", "接下来", "网址"], ...pwRows("over").map(r => [r.n, r.mk, r.how, r.pv, r.ess, r.next, arr(r.ev).map(pwUrl).filter(Boolean).join("\n")])]});
+  if (key === "power:green") out.push({name: "绿电绿证", rows: [["内容", "原文摘录", "网址"], ...pwRows("green").map(r => [[r.b, r.t].filter(Boolean).join(" "), r.q, pwUrl(r)])]});
+  return out;
+}
+const pwCount = key => { if (!S.pm || !key.startsWith("power:")) return ""; const k = {"power:spot": ["spot", "省规则"], "power:contract": ["retail", "条方案"], "power:mech": ["mech", "条竞价记录"], "power:tou": ["tou", "条时段规则"], "power:capacity": ["cap", "省标准"], "power:green": ["green", "条动态"], "power:overseas": ["over", "个市场"]}[key]; const n = k ? (k[0] === "cap" ? pwRows("cap").filter(r => r.std != null).length : pwRows(k[0]).length) : 0; return n ? n + " " + k[1] : ""; };
+const pwSpotNames = () => [...new Set(arr(pwSub("power:spot", "现货均价").prices).map(r => PW_NAMES.find(p => pwIs(p, String(r.n).split(" · ")[0]))).filter(Boolean))];
+// PV and storage segments that sell into the power market link across
+const pwDoor = key => ["pv:install", "ess:system", "ess:market"].includes(key) ? '<div class="pw-doors"><a class="rz2003-pagecard" href="#/c/power"><b>电力市场 →</b><span>各省现货价、峰谷价差、机制电价、容量电价和规则</span></a></div>' : "";
+// a search that is a province, or a province and a power word (山东, 山东电价, 蒙西现货), leads with its page
+const pwSearchHint = q => { const s = String(q || "").trim(), ps = PW_NAMES.filter(p => { const names = [p, ...arr(PW_ALIAS[p]).concat(arr(PW_WIDE[p])).map(a => a.replace(/（.*$/, ""))], hit = names.find(n => s.includes(n)); if (!hit) return false; const rest = s.replace(hit, "").replace(/[省市\s]/g, ""); return !rest || /电|现货|峰谷|分时|机制|容量|绿证|消纳|辅助服务/.test(rest); });
+  return ps.length && ps.length <= 3 ? '<div class="pw-doors">' + ps.map(p => '<a class="rz2003-pagecard" href="' + pwHref(p) + '"><b>' + esc(p) + "电力市场 →</b><span>现货价、分时电价、机制电价、容量电价和规则</span></a>").join("") + "</div>" : ""; };
+// one line per board for the home page flow and the topic's cards, worked out from the data so it does not go stale
+function pwHead(key){
+  try {
+    if (!key.startsWith("power:") || !S.cd) return "";
+    const vals = k => PW_NAMES.map(p => [p, pwGet(pwM(k), p)]).filter(z => z[1]), rng = (l, f) => { const v = l.map(z => z[1].v); return +Math.min(...v).toFixed(f) + "–" + +Math.max(...v).toFixed(f); };
+    if (key === "power:spot" && S.pm) { const st = vals("stage"), n = i => st.filter(z => z[1].v === i).length; return n(4) ? "现货：" + n(4) + " 个地区正式运行，" + n(3) + " 个连续结算试运行" : ""; }
+    if (key === "power:mech") { const y = pwMechYear(), now = vals("mech").filter(z => z[1].y === y); return now.length > 2 ? y + " 年光伏机制电价 " + rng(now, 4) + " 元/千瓦时（" + now.length + " 个地区）" : ""; }
+    if (key === "power:tou") { const l = vals("spread").sort((a, b) => b[1].v - a[1].v); return l.length ? "峰谷价差最大：" + l[0][0] + " " + pwFmt(pwM("spread"), l[0][1].v) + " 元/千瓦时（" + l[0][1].d + "）" : ""; }
+    if (key === "power:capacity" && S.pm) { const l = vals("cap").filter(z => !z[1].star); return l.length > 2 ? "容量电价 " + rng(l, 0) + " 元/千瓦·年，" + l.length + " 个地区已出台" : ""; }
+    if (key === "power:contract" && S.pm) { const n = new Set(pwRows("retail").map(r => r.p)).size; return n ? n + " 个地区已发 2027 年交易方案或零售规则" : ""; }
+    if (key === "power:supply") { const r = arr(pwSub(key, "新能源消纳").series).find(z => z.n === "光伏并网消纳率 · 全国"), l = pwLastPt(r); return l ? "全国光伏消纳率 " + l[1] + "%（" + l[0] + "）" : ""; }
+    if (key === "power:overseas" && S.pm && pwRows("over").length) return pwRows("over").length + " 个海外市场怎么定价、接下来改什么";
+    return (S.pm && S.pm.heads[key]) || "";
+  } catch (e) { return ""; }
+}
+/* the assistant's tool: one province, one kind of rule for every province, one overseas market, or the comparison */
+function powerMarket(inp){
+  const tp = String(inp.topic || "").trim(), TOPICS = ["compare", "rules", "spot", "mech", "cap", "coal", "tou", "retail", "anc", "stock", "green", "over"];
+  if (!S.pm) return {note: "电力市场资料还没加载"};
+  const nums = p => Object.fromEntries(pwMs().map(m => { const z = pwGet(m, p); return [m.n + (m.u ? "（" + m.u + "）" : ""), z ? pwFmt(m, z.v) + (z.d ? "（" + z.d + "）" : "") : null]; }));
+  const slim = r => Object.fromEntries(Object.entries(r).filter(([k, v]) => v != null && v !== "" && !["q", "q2", "url2", "d2", "pub2", "ev"].includes(k)));
+  if (inp.province) { const ps = pwFind(inp.province); if (!ps.length) return {note: "没有对上这个地区", provinces: PW_NAMES};
+    return {provinces: ps.map(p => ({province: p, page: "#/m/" + p, overview: nums(p), rules: Object.fromEntries(["spot", "mech", "cap", "coal", "tou", "retail", "anc", "stock"].map(k => [k, pwRows(k, p).map(slim)]).filter(([, l]) => l.length)),
+      tariff: (t => t && {month: t.d, zone: t.zone || p, unit: "元/千瓦时", ...Object.fromEntries(PW_PER.map((k, i) => [k, t.v[i]]))})(pwTariff(p)), prices: CHAINS.find(c => c.k === "power").nodes.flatMap(nd => pwPrices(p, "power:" + nd.k)).slice(0, 40).map(r => ({name: r.n, unit: r.u, latest: r.v, date: r.d, chg_1m_pct: r.m1}))}))}; }
+  if (inp.market || tp === "over") { const q = String(inp.market || "").trim().toLowerCase(), l = pwRows("over").filter(r => !q || (r.n + " " + r.mk + " " + r.c).toLowerCase().includes(q));
+    return q && l.length <= 3 ? {markets: l.map(r => Object.assign(slim(r), {sources: arr(r.ev).map(e => ({field: e.f, url: e.url, pub: e.pub, date: e.d}))}))} : {markets: l.map(slim), note: "要某个市场的出处，带 market（如 德国、ERCOT）再查"}; }
+  if (tp === "rules") return {docs: pwDocList().map(r => ({group: r.g, title: r.t, no: r.no, org: r.org, issued: r.d0, effective: r.eff, status: r.st, points: r.pt, url: r.url}))};
+  if (tp === "mech") { const y = +inp.year || pwMechYear(), rows = pwRows("mech").filter(r => r.y === y); return {topic: tp, year: y, years: [...new Set(pwRows("mech").map(r => r.y))].sort(), rows: rows.map(r => { const o = slim(r); delete o.pub; delete o.d; return o; }), note: "只给这一年的，其他年份带 year 再查"}; }
+  if (tp && tp !== "compare") return TOPICS.includes(tp) ? {topic: tp, rows: pwRows(tp).map(slim)} : {note: "没有这个 topic", topics: TOPICS};
+  return {compare: PW_NAMES.map(p => Object.assign({province: p}, nums(p))), topics: TOPICS};
+}
 
 /* ---------- views ---------- */
 function badge(x){ const t = typeOf(x.type); return '<span class="rz2003-badge"><i style="background:' + t.c + '"></i>' + esc(t.n) + "</span>"; }
@@ -3351,14 +3877,14 @@ function lane(ch){
     const ex = list.filter(x => !shown.has(x.id)).sort((a, b) => tool(a) - tool(b) || a._n.length - b._n.length || byDate(a, b)).slice(0, 2);
     ex.forEach(x => shown.add(x.id));
     const kn = knowOf(key);
-    const exHtml = kn && kn.head ? '<i>要点：</i><a class="hd" href="#/n/' + key + '" title="' + esc(kn.head) + '">' + esc(kn.head) + "</a>"
+    const hd = pwHead(key) || (kn && kn.head) || "", exHtml = hd ? '<i>要点：</i><a class="hd" href="#/n/' + key + '" title="' + esc(hd) + '">' + esc(hd) + "</a>"
       : ex.length ? "<i>例：</i>" + ex.map(x => { const f = x._c.size === 1 ? flag([...x._c][0]) : ""; return '<a href="#/e/' + encodeURIComponent(x.id) + '" title="' + esc(x.title) + '">' + (f ? '<span class="fl" aria-hidden="true">' + f + "</span>" : "") + esc(x.title) + "</a>"; }).join("") : "";
     return '<div class="rz2003-row' + (list.length ? "" : " empty") + '"><span class="up">' + esc(nd.up) + '</span><span class="ar" aria-hidden="true">→</span>' +
       '<a class="nd" href="#/n/' + key + '"><b>' + esc(nd.n) + "</b><em>" + list.length + " 份</em><small>" + esc(nd.up + " → " + nd.n + " → " + nd.down) + "</small></a>" +
       '<span class="ar" aria-hidden="true">→</span><span class="down">' + esc(nd.down) + "</span>" +
-      '<span class="ex' + (kn && kn.head ? " kh" : "") + '">' + exHtml + "</span></div>";
+      '<span class="ex' + (hd ? " kh" : "") + '">' + exHtml + "</span></div>";
   }).join("");
-  return '<div class="rz2003-lane" style="--c:' + ch.c + '"><a class="lab" href="#/c/' + ch.k + '"><b>' + esc(ch.n.replace("产业链", "")) + "</b><small>" + esc(ch.sub) + " · " + ch.nodes.length + " 个环节</small></a><div class=\"rz2003-rows\">" + rows + "</div></div>";
+  return '<div class="rz2003-lane" style="--c:' + ch.c + '"><a class="lab" href="#/c/' + ch.k + '"><b>' + esc(ch.n.replace("产业链", "")) + "</b><small>" + esc(ch.sub) + " · " + ch.nodes.length + " " + (ch.unit || "个环节") + "</small></a><div class=\"rz2003-rows\">" + rows + "</div></div>";
 }
 function home(){
   const N = S.items.length, G = S.keys.size;
@@ -3374,7 +3900,7 @@ function home(){
     '</div><figure class="rz2003-map">' + mapHtml() + legendHtml() + "</figure></section>";
   h += '<section class="rz2003-kpis" aria-label="资料概况">' + [[N, "份资料", "#/a"], [pv, "光伏相关", "#/s/pv"], [ess, "储能相关", "#/s/ess"], [G, "国家与地区", "#/g"], [recent7, "近 7 天资料", "#/w"]]
     .map(([v, l, href]) => '<a class="rz2003-kpi" href="' + href + '"><b>' + v.toLocaleString("en-US") + "</b><span>" + l + " ↗</span></a>").join("") + "</section>";
-  h += '<section class="rz2003-flowbox" data-ryantey2003="flow"><div class="hd"><h2>光储从原料到终端</h2><a href="#/p/storage-teardown">储能拆解平台 →</a></div>' + CHAINS.map(lane).join("") + "</section>";
+  h += '<section class="rz2003-flowbox" data-ryantey2003="flow"><div class="hd"><h2>光储从原料到终端，再到电力市场</h2><a href="#/p/storage-teardown">储能拆解平台 →</a></div>' + CHAINS.map(lane).join("") + "</section>";
   const rec = S.items.slice().sort(byDate).slice(0, 10);
   h += '<div class="rz2003-sec"><h2>最近更新</h2><a class="more" href="#/r">全部 →</a></div><ul class="rz2003-recent">' + rec.map(x => '<li><a href="#/e/' + encodeURIComponent(x.id) + '"><time>' + esc(dateKey(x).slice(0, 10)) + "</time><span>" + esc(x.title) + "</span>" + badge(x) + "</a></li>").join("") + "</ul>";
   return h;
@@ -3430,6 +3956,7 @@ function route(){
   const hash = decodeURIComponent(location.hash.replace(/^#\/?/, "")), [kind, ...rest] = hash.split("/");
   let arg = rest.join("/"), subJump = null;
   if (kind === "n") { const m = arg.match(/^(.+)\/(\d+)$/); if (m) { arg = m[1]; subJump = m[2]; } }
+  if (/^n\/(pv|ess):power(\/|$)/.test(hash)) { location.replace("#/c/power"); return; }  // the two old 电力 segments became the 电力市场 topic
   if (hash !== lastRoute) { filterType = ""; lastRoute = hash; }
   let h, crumb = [], nav = "", page = kind || "home";
   ZOOM.length = 0; XLS.length = 0; closeZoom(); TI.mount = null; TI.active = ""; ctPlay(false);
@@ -3438,10 +3965,16 @@ function route(){
   else if (kind === "n" && arg === "other") { h = listView("综合 · 未归入环节", S.items.filter(x => !x._n.length), filterType, "这些资料没有匹配到任何产业链环节。"); crumb = [["未归入环节"]]; nav = "#/n/other"; }
   else if (kind === "n") { const {ch, nd} = nodeOf(arg), list = S.items.filter(x => x._n.includes(arg));
     const color = ch ? ch.c : "";
-    h = '<div class="rz2003-head"><h1>' + esc(nodeLabel(arg)) + '</h1><span class="count">' + list.length + " 份资料" + (cdSubs(arg).length ? " · " + cdCount(arg, "prices") + " 个价格 · " + cdCount(arg, "series") + " 组数据" : "") + "</span>" + (cdSubs(arg).length || knowOf(arg) ? xlBtn(() => xlNode(arg)) : "") + "</div>" +
-      (nd ? '<p class="rz2003-note">' + esc(nd.up + " → " + nd.n + " → " + nd.down) + "</p>" : "") + subNav(arg) + priceGlance(arg) + pageCards(arg) + costCard(arg) +
-      knowBlock(arg, color) + subSections(arg, color) + (cdSubs(arg).length ? cdSource() : "") + procHtml(arg, color) + finCard(arg) + relatedHtml(list, filterType);
+    const pwr = arg.startsWith("power:"), some = (n, t) => n || !pwr ? n + t : "", cnt = [some(list.length, " 份资料"), ...(cdSubs(arg).length ? [some(cdCount(arg, "prices"), " 个价格"), some(cdCount(arg, "series"), " 组数据")] : [])].filter(Boolean).join(" · ");
+    h = '<div class="rz2003-head"><h1>' + esc(nodeLabel(arg)) + "</h1>" + (cnt ? '<span class="count">' + cnt + "</span>" : "") + (cdSubs(arg).length || knowOf(arg) || (pwr && S.pm) ? xlBtn(() => xlNode(arg)) : "") + "</div>" +
+      (pwr ? pwLead(arg) + subNav(arg) + pwNodeTop(arg) + subSections(arg, color) + (cdSubs(arg).length ? cdSource() : "") + pwNodeDocs(arg) + knowBlock(arg, color)
+        : (nd ? '<p class="rz2003-note">' + esc(nd.up + " → " + nd.n + " → " + nd.down) + "</p>" : "") + subNav(arg) + priceGlance(arg) + pageCards(arg) + costCard(arg) +
+          knowBlock(arg, color) + subSections(arg, color) + (cdSubs(arg).length ? cdSource() : "") + procHtml(arg, color) + finCard(arg)) + pwDoor(arg) + relatedHtml(list, filterType);
     if (ch) { crumb = [[ch.n, "#/c/" + ch.k], [nd ? nd.n : arg]]; nav = "#/n/" + arg + (subJump != null ? "/" + subJump : ""); } }
+  else if (kind === "c" && arg === "power") { const ch = CHAINS.find(z => z.k === arg); h = pwHome(ch, inChain(ch.k), filterType); crumb = [[ch.n]]; nav = "#/c/power"; }
+  else if (kind === "m") { const ru = arg === "rules", found = ru || !arg ? [] : pwFind(arg), p = PW_NAMES.includes(arg) ? arg : found.length === 1 ? found[0] : "";
+    if (p && p !== arg) { location.replace(pwHref(p)); return; }   // 冀南, 山东省 … → the area's own address
+    h = p ? pwProvView(p) : ru ? pwRulesView() : pwProvinces(found); crumb = [["电力市场", "#/c/power"], ...(ru ? [["市场规则"]] : p ? [["按省份查", "#/m"], [p]] : [["按省份查"]])]; nav = ru ? "#/m/rules" : "#/m"; page = "m"; }
   else if (kind === "c" && CHAINS.some(z => z.k === arg)) { const ch = CHAINS.find(z => z.k === arg), list = inChain(ch.k);
     h = '<div class="rz2003-head"><h1>' + esc(ch.n) + '</h1><span class="count">' + list.length + ' 份</span>' + (ch.nodes.some(nd => cdSubs(ch.k + ":" + nd.k).length) ? xlBtn(() => xlChain(ch), "导出全链价格") : "") + '</div><p class="rz2003-note">' + esc(ch.lead) + "</p>" +
       segGrid(ch) + costCard(ch.k === "pv" ? "" : ch.k === "ess" ? "ess:system" : "-") + Object.entries(PAGES).filter(([, pg]) => pg.chain === ch.k).map(([key, pg]) => '<a class="rz2003-pagecard" href="#/p/' + key + '"><b>' + esc(pg.n) + " →</b><span>" + esc(pg.lead) + "</span></a>").join("") +
@@ -3483,19 +4016,20 @@ function route(){
   else if (kind === "a") { h = listView("全部资料", S.items, filterType, ""); crumb = [["全部资料"]]; }
   else if (kind === "w") { h = listView("近 7 天资料", lastWeek(), filterType, "按资料本身的日期，统计同步日之前 7 天内的资料。"); crumb = [["近 7 天资料"]]; }
   else if (kind === "r") { h = listView("最近更新", S.items, filterType, "按更新日期排列，最新的在前。"); crumb = [["最近更新"]]; nav = "#/r"; }
-  else if (kind === "q" && arg) { $("q").value = arg; h = listView("搜索：" + arg, search(arg), filterType, ""); crumb = [["搜索"], [arg]]; page = "q"; }
+  else if (kind === "q" && arg) { $("q").value = arg; h = listView("搜索：" + arg, search(arg), filterType, ""); const ph = pwSearchHint(arg); if (ph) { const i = h.indexOf("</div>", h.indexOf('class="rz2003-head"')) + 6; h = h.slice(0, i) + ph + h.slice(i).replace("这里还没有资料。", "资料库条目里没有；价格和规则看上面这一页。"); } crumb = [["搜索"], [arg]]; page = "q"; }
   else { h = home(); page = "home"; nav = "#/"; }
   // ryantey2003 · the same product / country / company in the trade and cost libraries, right under the page head
   const lb = libLinks(kind, arg);
   if (lb) { const hi = h.indexOf('class="rz2003-head"'), end = hi < 0 ? -1 : h.indexOf("</div>", hi); h = end < 0 ? lb + h : h.slice(0, end + 6) + lb + h.slice(end + 6); }
   $("view").innerHTML = h;
   xlTables($("view"));
+  if (PW.pick) { PW.pick = 0; const sel = $("pwPick"); if (sel) sel.focus({preventScroll: true}); }
   if (TI.mount) { const m = TI.mount; TI.mount = null; m(); }
   if (page === "k") ctMount(); else CM.hash = "";
   document.body.dataset.page = page;
   $("crumb").innerHTML = crumb.length ? '<a href="#/">首页</a>' + crumb.map(([t, href]) => "<i>/</i>" + (href ? '<a href="' + href + '">' + esc(t) + "</a>" : "<span>" + esc(t) + "</span>")).join("") : "<span>资料库首页</span>";
   for (const a of $("nav").querySelectorAll("[data-nav]")) { if (a.dataset.nav === nav) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); }
-  const inCh = (nav.match(/^#\/[cn]\/([a-z]+)/) || [])[1] || (nav.startsWith("#/f") ? "fin" : "") || (nav.startsWith("#/x") ? "trade" : "") || (nav === "#/k" ? "pv" : nav === "#/k/ess-314" ? "ess" : "") || (kind === "p" && PAGES[arg] ? PAGES[arg].chain : "");
+  const inCh = (nav.match(/^#\/[cn]\/([a-z]+)/) || [])[1] || (nav.startsWith("#/f") ? "fin" : "") || (nav.startsWith("#/x") ? "trade" : "") || (nav === "#/k" ? "pv" : nav === "#/k/ess-314" ? "ess" : "") || (nav.startsWith("#/m") ? "power" : "") || (kind === "p" && PAGES[arg] ? PAGES[arg].chain : "");
   for (const c of $("nav").querySelectorAll(".rz2003-chain")) c.classList.toggle("in", c.dataset.chain === inCh);
   if (inCh) openFold(inCh, true);
   if (kind === "n" && arg.includes(":")) openFold(arg, true);
@@ -3570,7 +4104,7 @@ async function refreshData(){
     const box = await fetchJson(FILES.data);
     if (box.kid && S.kid && box.kid !== S.kid) { location.reload(); return; }  // the key was changed: unlock again
     const data = JSON.parse(await unseal(S.dataKey, box));
-    S.pages.clear(); load(data); geoIndex(S.geo); await Promise.all([loadKnow(), loadFin(), loadChainData()]);
+    S.pages.clear(); load(data); geoIndex(S.geo); await Promise.all([loadKnow(), loadFin(), loadChainData(), loadPower()]);
     const open = [...$("nav").querySelectorAll('[data-tog][aria-expanded="true"]')].map(x => x.dataset.tog);
     $("nav").innerHTML = navHtml(); open.forEach(k => openFold(k, true)); lastRoute = ""; route();
     b.textContent = "已刷新";
@@ -3636,7 +4170,7 @@ $("nav").addEventListener("click", ev => { const a = ev.target.closest("[data-ai
 
 
 async function enter(payload){
-  load(payload); geoIndex(await loadMap()); await Promise.all([loadKnow(), loadFin(), loadChainData()]);
+  load(payload); geoIndex(await loadMap()); await Promise.all([loadKnow(), loadFin(), loadChainData(), loadPower()]);
   $("nav").innerHTML = navHtml();
   try { for (const k of JSON.parse(localStorage.getItem(NAV_OPEN_KEY) || "[]")) openFold(k, true); } catch (e) {}
   const w = S.who && S.who.s !== "owner" ? S.who : null;
@@ -3790,12 +4324,14 @@ const TOOLS = [
   {name: "read_entry", description: "按 id 读一个资料库条目的全文（摘要、要点、数据、表格、走势、正文）。", input_schema: {type: "object", properties: {id: {type: "string"}}, required: ["id"]}, run: readEntry},
   {name: "chain_node", description: "读一个产业链环节的 SMM 数据和核心数据要点。只带 node 返回概览（各细分产业的价格和指标最新值）；带 sub（细分产业名）或 query（关键词，如 碳酸锂、出口、新疆、成本）返回匹配条目和最近走势。node 不对时返回全部环节的 key。",
     input_schema: {type: "object", properties: {node: {type: "string", description: "如 pv:cell、pv:aux、ess:lithium、ess:cell"}, sub: {type: "string", description: "细分产业名，概览里 subs_available 列出的"}, query: {type: "string", description: "按名称、规格或分组筛选的关键词"}}, required: ["node"]}, run: chainNode},
+  {name: "power_market", description: "中国各省电力市场和全国规则：现货进展与限价、现货均价、峰谷价差、分时电价、机制电价竞价结果、容量电价（含 4 小时储能能拿多少）、辅助服务、2027 年交易方案、绿电绿证，以及海外电力市场。province 填省名（如 山东、蒙西、河北南网、冀南）返回该省全部；topic 填 compare（各省对比）、rules（全国规则文件）、spot、mech（默认最新年度，可带 year）、cap、coal、tou、retail、anc、stock、green、over 之一返回这一类的全部地区；market 填海外市场名（如 德国、ERCOT、澳大利亚）返回该市场和出处。每条带来源网址。",
+    input_schema: {type: "object", properties: {province: {type: "string"}, topic: {type: "string"}, market: {type: "string"}, year: {type: "integer"}}}, run: powerMarket},
   {name: "fin_companies", description: "A 股光伏上市公司财报（营收 rev、归母净利 np、毛利率 gm、经营现金流 ocf、资产负债率 dar 等，最近 6 期）。query 填公司名、六位代码或环节名；空则列前 12 家。",
     input_schema: {type: "object", properties: {query: {type: "string"}}, required: ["query"]}, run: finCompanies},
   {name: "trade_data", description: "贸易库的进出口数据：中国光伏、锂产品出口（GTT 中国海关申报，月度金额、重量、单价，分目的地）、各国自己报的进口、出口企业（腾道）、SMM 海关数据。不带参数是总览；product 填产品（工业硅、多晶硅、硅片、电池片、组件、辅材、逆变器、锂矿、锂盐、电池材料、锂电池，或碳酸锂 / 氢氧化锂 / 硫酸锂，或 HS6）；country 填国家中文名或 ISO3；company 填公司名或 A 股代码。可以组合，如 product 组件 + country 印度。",
     input_schema: {type: "object", properties: {product: {type: "string"}, country: {type: "string"}, company: {type: "string"}}}, run: tradeData}];
-const SYS = () => "你是 Ryan（SMM 光伏储能高级分析师）的研究助手，在他的光储研究网站里回答。今天是 " + day() + "。网站有 " + S.items.length + " 份资料、光伏和储能两条产业链的 SMM 价格与指标、A 股光伏财报。\n" +
-  "做法：先用工具查（资料库 search_library / read_entry，环节数据 chain_node，财报 fin_companies，进出口和贸易流向 trade_data），再回答。引用资料库条目时写 [[条目id]]，放在用到的句子后。写明数字的日期和单位。查不到就直说，不编数字。中文直白，先结论后数据，不写客套话。";
+const SYS = () => "你是 Ryan（SMM 光伏储能高级分析师）的研究助手，在他的光储研究网站里回答。今天是 " + day() + "。网站有 " + S.items.length + " 份资料、光伏和储能两条产业链加电力市场的 SMM 价格与指标、A 股光伏财报。\n" +
+  "做法：先用工具查（资料库 search_library / read_entry，环节数据 chain_node，各省电力市场和规则 power_market，财报 fin_companies，进出口和贸易流向 trade_data），再回答。引用资料库条目时写 [[条目id]]，放在用到的句子后。写明数字的日期和单位。查不到就直说，不编数字。中文直白，先结论后数据，不写客套话。";
 /* ---- rendering: text is escaped first; only **bold**, bullets and [[id]] become markup ---- */
 function renderAnswer(el, text){
   const inl = t => esc(t).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/\[\[([\w\-]+)(?:\|([^\]]+))?\]\]/g, (m, id, lab) => { const x = S.byId.get(id); return x ? '<a href="#/e/' + encodeURIComponent(id) + '" title="' + esc(x.title) + '">' + esc(lab || cut(x.title, 18)) + "</a>" : esc(lab || id); });
