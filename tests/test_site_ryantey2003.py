@@ -18,6 +18,7 @@ import shutil
 import tempfile
 import threading
 import unittest
+import urllib.parse
 
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 from playwright.sync_api import sync_playwright
@@ -70,6 +71,10 @@ CD = {"generator": RT2003 + "-chain-data", "updated": "2026-12-10", "source": "S
         [{"id": "c%d" % i, "n": "组件出口 · " + c, "u": "GW", "f": "月", "k": "bar", "m": "组件出口（分国别）", "p": [["2026-09", 1], ["2026-10", v]]}
          for i, (c, v) in enumerate([("其他", 9.5), ("荷兰", 2.07), ("沙特阿拉伯", 3.87), ("巴西", 1.09), ("印度", 0.37), ("西班牙", 0.53), ("德国", 0.16)] +
                                     [("小国%d" % j, 0.01 * (j + 1)) for j in range(8)])]}]},
+    "ess:material": {"subs": [{"n": "正极", "series": [], "prices": [
+        {"c": "T-LFP-0", "n": "停报的磷酸铁锂（测试）", "s": "", "u": "元/吨", "d": "2026-07-17", "v": 57500, "m1": 0, "m3": 0, "p": [["2026-07-10", 57500], ["2026-07-17", 57500]]},
+        {"c": "T-LFP-1", "n": "磷酸铁锂（测试）", "s": "", "u": "元/吨", "d": "2026-12-10", "v": 42585, "m1": -2.1, "m3": -6.5,
+         "p": [["2026-12-02", 43100], ["2026-12-03", 43000], ["2026-12-09", 42700], ["2026-12-10", 42585]]}]}]},
     "ess:system": {"subs": [], "proc": {"src": "储能拆解平台", "levels": [{"v": "5.016 MWh", "n": "储能系统", "m": "含 12 个电池簇"}, {"v": "418 kWh", "n": "电池簇", "m": ""}]}}},
     "flow_note": "温度是该工序的典型区间（测试）"}
 # the 电力市场 topic: SMM series under power:* and the hand-kept rules page (site-pages/power-market_ryantey2003.json in the private repo)
@@ -571,9 +576,9 @@ class SiteTest(unittest.TestCase):
         self.unlock(p)
         self.assertTrue(p.is_visible("#tick"))
         first = "#tick .grp:first-child"
-        self.assertEqual(p.locator(first + " a.t").count(), 4)  # lead price of each sub-industry in the test data, then each province's day-ahead power price
-        self.assertEqual([t.strip() for t in p.locator(first + " a.t b").all_inner_texts()][2:], ["山东日前", "蒙西实时"])
-        self.assertEqual(p.get_attribute(first + " a.t >> nth=2", "href"), "#/m/%E5%B1%B1%E4%B8%9C")
+        self.assertEqual(p.locator(first + " a.t").count(), 5)  # lead price of each sub-industry in the test data, then each province's day-ahead power price
+        self.assertEqual([t.strip() for t in p.locator(first + " a.t b").all_inner_texts()][2:], ["正极", "山东日前", "蒙西实时"])
+        self.assertEqual(p.get_attribute(first + " a.t >> nth=3", "href"), "#/m/%E5%B1%B1%E4%B8%9C")
         self.assertEqual(p.inner_text(first + " .ch"), "光伏")
         t = p.inner_text(first + " a.t >> nth=0")
         self.assertIn("光伏玻璃", t); self.assertIn("17", t); self.assertIn("▲4.3%", t)  # 17 vs 16.3 the period before
@@ -594,7 +599,8 @@ class SiteTest(unittest.TestCase):
         p = self.page(); p.goto(self.srv.url); self.unlock(p)
         p.goto(self.srv.url + "#/n/pv:aux"); p.wait_for_timeout(500)
         p.click("#refreshBtn"); p.wait_for_timeout(600)
-        self.assertEqual(p.inner_text("#refreshBtn"), "已刷新")
+        self.assertEqual(p.inner_text("#refreshBtn"), "已是最新")   # nothing newer on the server: it says so, and when the next prices land
+        self.assertIn("已经是最新的", p.inner_text("#synced")); self.assertRegex(p.inner_text("#synced"), r"工作日 \d\d:\d\d 后更新")
         self.assertIn("光伏玻璃", p.inner_text("#view"))
         self.assertTrue(p.is_visible('#nav a[href="#/n/pv:aux"]'))
         self.assertEqual(p.errors, [])
@@ -603,7 +609,7 @@ class SiteTest(unittest.TestCase):
         p = self.page(); p.goto(self.srv.url)
         self.unlock(p)
         self.assertNotIn("储能拆解平台", p.inner_text("#nav"))  # part of the storage chain, not a directory line of its own
-        self.assertEqual(p.get_attribute(".rz2003-flowbox .hd a", "href"), "#/p/storage-teardown")
+        self.assertEqual([a.get_attribute("href") for a in p.locator(".rz2003-flowbox .hd a").all()], ["#/k", "#/k/ess-314", "#/p/storage-teardown"])   # the cost trees and the teardown, one click from home
         p.goto(self.srv.url + "#/n/ess:system"); p.wait_for_timeout(500)
         self.assertEqual(p.locator('.rz2003-subnav a[href="#/p/storage-teardown"]').count(), 1)
         p.click('.rz2003-pagecard[href="#/p/storage-teardown"]'); p.wait_for_timeout(800)
@@ -719,6 +725,111 @@ class SiteTest(unittest.TestCase):
         # a sub with few charts stays one grid, no headings
         p.goto(self.srv.url + "#/n/pv:aux"); p.wait_for_timeout(500)
         self.assertEqual(p.locator(".rz2003-sgh").count(), 0)
+
+    def test_reads_the_way_he_works(self):
+        """ryantey2003 · 2026-12-24: a price says how it moved since the last quote and over a week; one SMM stopped quoting never stands for today's;
+        the ones he stars lead; Back returns to where he was; what changed since his last visit is marked; a search is one Back step."""
+        ctx = self.browser.new_context(viewport={"width": 1440, "height": 900}); p = ctx.new_page(); p.errors = []
+        p.on("pageerror", lambda e: p.errors.append(str(e)))
+        p.goto(self.srv.url)
+        p.evaluate("localStorage.setItem('rz2003-seen', JSON.stringify({at: new Date(2026, 11, 11, 9).getTime(), prev: 0}))")   # his last visit: 12-11
+        self.unlock(p)
+        tick = p.inner_text("#tick .grp:first-child")
+        self.assertIn("42,585", tick); self.assertNotIn("57,500", tick)   # 正极: the price quoted on the data date, not the first in the list (last quoted in July)
+        p.goto(self.srv.url + "#/n/ess:material"); p.wait_for_timeout(500)
+        self.assertEqual(p.title(), "知识库 · 电池材料 · Ryanzzy 光储研究")
+        self.assertIn("磷酸铁锂（测试）", p.inner_text(".rz2003-glance")); self.assertNotIn("停报", p.inner_text(".rz2003-glance"))
+        self.assertIn("较上期 ▼ 115 · 周 ▼ 1.0%", p.inner_text(".rz2003-glance"))
+        rows = p.locator("#cd-0 .rz2003-pt tbody tr")
+        self.assertEqual([t.strip() for t in rows.nth(0).locator("td").all_inner_texts()[4:8]], ["▼ 115", "▼ 1.0%", "▼ 2.1%", "▼ 6.5%"])   # 涨跌 (the number itself), 近 1 周, 近 1 月, 近 3 月
+        self.assertIn("old", rows.nth(1).get_attribute("class")); self.assertIn("停更 07-17", " ".join(rows.nth(1).inner_text().split()))   # still listed, at the bottom
+        self.assertEqual(p.locator(".rz2003-pt.fit").count(), 1)   # the table fits: its column names stay in sight while it scrolls
+        rows.nth(0).locator("[data-star]").click(); p.wait_for_timeout(300)   # ☆: kept on this device; the row's own click (the history) is not triggered
+        self.assertEqual(json.loads(p.evaluate("localStorage.getItem('rz2003-star-prices')")), ["T-LFP-1"])
+        self.assertIn("star", p.locator("#cd-0 .rz2003-pt tbody tr").nth(0).get_attribute("class")); self.assertFalse(p.is_visible("#zoom"))
+        p.locator("#cd-0 .rz2003-pt tbody tr").nth(1).locator("[data-star]").click(); p.wait_for_timeout(300)
+        p.locator("#cd-0 .rz2003-pt tbody tr [data-star=T-LFP-1]").click(); p.wait_for_timeout(300)   # now only the stopped one is starred: it leads its table and tile, with its date
+        self.assertIn("停报的磷酸铁锂", p.locator("#cd-0 .rz2003-pt tbody tr").nth(0).inner_text()); self.assertIn("07-17", p.inner_text(".rz2003-glance"))
+        self.assertNotIn("57,500", p.inner_text("#tick .grp:first-child"))   # and still never runs in the ticker as today's price
+        p.evaluate("localStorage.removeItem('rz2003-star-prices')")
+        # Back: the list filter and the place on the page come back
+        p.set_viewport_size({"width": 1440, "height": 300})
+        p.goto(self.srv.url + "#/a"); p.wait_for_timeout(400)
+        kinds = [x["type"] for x in ITEMS]; ft = max(set(kinds), key=kinds.count)
+        p.click('.rz2003-chips [data-ft="%s"]' % ft); p.wait_for_timeout(300)
+        p.evaluate("window.scrollTo(0, 120)"); p.wait_for_timeout(200)
+        y = p.evaluate("window.scrollY"); self.assertGreater(y, 50)
+        p.locator(".rz2003-card").first.click(); p.wait_for_timeout(400)
+        self.assertTrue(p.evaluate("location.hash").startswith("#/e/")); self.assertEqual(p.evaluate("window.scrollY"), 0)
+        p.go_back(); p.wait_for_timeout(500)
+        self.assertEqual(p.get_attribute('.rz2003-chips [data-ft="%s"]' % ft, "aria-pressed"), "true")
+        self.assertEqual(p.evaluate("window.scrollY"), y)
+        p.set_viewport_size({"width": 1440, "height": 900})
+        # 新: what was added or updated since the day of his last visit; 最近更新 is one line per entry under day headings
+        p.goto(self.srv.url + "#/r"); p.wait_for_timeout(400)
+        fresh = sum(1 for x in ITEMS if str(x.get("updated") or x.get("added") or x.get("date") or "")[:10] >= "2026-12-11")
+        self.assertGreater(fresh, 0); self.assertEqual(p.locator(".rz2003-days .rz2003-new").count(), fresh)
+        self.assertIn("%d 新" % fresh, p.inner_text("#nav a[href='#/r']")); self.assertIn("%d 份是 12-11 以来更新的" % fresh, p.inner_text(".rz2003-head"))
+        self.assertGreater(p.locator(".rz2003-day").count(), 1); self.assertEqual(p.locator(".rz2003-days li").count(), len(ITEMS))
+        # a search is one step in the history however long he types, and emptying the box returns to this page
+        n0 = p.evaluate("history.length"); p.click("#q"); p.keyboard.type("镀"); p.wait_for_timeout(450); p.keyboard.type("膜"); p.wait_for_timeout(450)
+        self.assertEqual(p.evaluate("decodeURIComponent(location.hash)"), "#/q/镀膜"); self.assertEqual(p.evaluate("history.length"), n0 + 1)
+        p.fill("#q", ""); p.wait_for_timeout(700)
+        self.assertEqual(p.evaluate("location.hash"), "#/r")
+        self.assertEqual(p.errors, []); ctx.close()
+
+    def test_quick_find_and_trail(self):
+        """ryantey2003 · the search box also jumps: pages, prices, indicators, companies and provinces of all three libraries (RZFIND);
+        the answer is often in the list itself. Pages opened lately and pinned ones follow him across the libraries."""
+        with open(os.path.join(ROOT, "index.html"), encoding="utf-8") as f:
+            self.assertIn("RZFIND v1", f.read())   # the same block is in the cost and trade libraries: a new version goes to all three
+        ctx = self.browser.new_context(viewport={"width": 1440, "height": 900}); p = ctx.new_page(); p.errors = []
+        p.on("pageerror", lambda e: p.errors.append(str(e)))
+        p.goto(self.srv.url)
+        # what the other two libraries left in this tab: listed when it is for the same data key, ignored otherwise
+        p.evaluate("""() => { sessionStorage.setItem('rz2003-find-cost', JSON.stringify({v: 1, kid: 'testkid00001', t: [['测试组件 成本', '成本 0.62 元/W · SMM 价 0.70', '#/p/module/x', 'node', '']]}));
+          sessionStorage.setItem('rz2003-find-trade', JSON.stringify({v: 1, kid: 'another-key', t: [['测试组件出口', '', '#/p/module', 'node', '']]})); }""")
+        self.unlock(p)
+        n = p.evaluate("JSON.parse(sessionStorage.getItem('rz2003-find-research')).t.length")
+        self.assertGreater(n, len(ITEMS) + 20)
+        self.assertIsNone(p.evaluate("localStorage.getItem('rz2003-find-research')"))   # kept where the key is kept: this tab only unless 记住 is on
+        p.goto(self.srv.url + "#/c/pv"); p.wait_for_timeout(400)
+        p.keyboard.press("/"); self.assertEqual(p.evaluate("document.activeElement.id"), "q")   # "/" puts the cursor in the box
+        p.keyboard.type("镀膜"); p.wait_for_timeout(500)
+        row = p.locator("#rzFind a", has_text="3.2mm 镀膜玻璃")
+        self.assertIn("17 元/平方米", row.inner_text())   # the latest price, in the list
+        self.assertEqual(p.evaluate("location.hash"), "#/q/" + urllib.parse.quote("镀膜"))   # the page behind still searches the entries
+        p.keyboard.press("ArrowDown"); p.keyboard.press("Enter"); p.wait_for_timeout(800)
+        self.assertEqual(p.evaluate("location.hash"), "#/n/pv:aux/0")
+        self.assertEqual(p.locator("tr.rz2003-found").count(), 1)   # the row it pointed at is marked
+        self.assertIn("3.2mm 镀膜玻璃", p.inner_text("tr.rz2003-found"))
+        p.click("#q"); p.keyboard.type("山东"); p.wait_for_timeout(500)
+        self.assertEqual(p.inner_text("#rzFind a >> nth=0 >> .l"), "山东电力市场")   # a province leads with its page
+        p.fill("#q", ""); p.keyboard.type("测试组件"); p.wait_for_timeout(500)
+        rows = p.locator("#rzFind a")
+        self.assertEqual(rows.count(), 2)   # this library's 测试组件A (company) and the cost library's product; the other key's list is not read
+        other = p.locator("#rzFind a", has_text="测试组件 成本")
+        self.assertEqual(other.get_attribute("href"), "https://ryanzy21.github.io/ryanzzy-cost/#/p/module/x")
+        self.assertEqual(other.locator(".lb").inner_text(), "成"); self.assertIn("0.62", other.inner_text())
+        p.keyboard.press("Escape"); self.assertFalse(p.is_visible("#rzFind"))
+        # the trail: lately opened pages, and the ones pinned as 常用, on the home page and under the empty box
+        p.goto(self.srv.url + "#/n/ess:cell"); p.wait_for_timeout(400)
+        pin = p.locator("#view .rz2003-head h1 .rz2003-pin")
+        self.assertEqual(pin.get_attribute("aria-pressed"), "false")
+        pin.click(); self.assertEqual(pin.get_attribute("aria-pressed"), "true")
+        p.goto(self.srv.url + "#/"); p.wait_for_timeout(500)
+        trail = p.locator(".rz2003-trail")
+        self.assertIn("常用", trail.inner_text()); self.assertIn("储能 · 电芯", trail.inner_text()); self.assertIn("光伏 · 辅材", trail.inner_text())
+        self.assertEqual(trail.locator('a[href="#/n/ess:cell"]').count(), 1)   # pinned: not repeated under 最近看过
+        p.click("#hq"); p.wait_for_timeout(300)
+        self.assertIn("常用", p.inner_text("#rzFind")); self.assertIn("最近看过", p.inner_text("#rzFind"))
+        p.keyboard.press("Escape")
+        p.reload(); p.wait_for_selector("#nav a", timeout=15000); p.wait_for_timeout(500)
+        self.assertIn("储能 · 电芯", p.inner_text(".rz2003-trail"))   # survives a reload of this tab
+        self.assertNotIn(RT2003, p.inner_text("body"))
+        p.click("#lockBtn"); p.wait_for_timeout(1500)   # 锁定 forgets all of it
+        self.assertEqual(p.evaluate("Object.keys(sessionStorage).concat(Object.keys(localStorage)).filter(k => /find|trail/.test(k))"), [])
+        self.assertEqual(p.errors, []); ctx.close()
 
     def test_power_market(self):
         """ryantey2003 · 电力市场 is a line of its own: a board of the 33 grid areas, every area side by side, one page per province, the rules."""
@@ -867,12 +978,13 @@ class SiteTest(unittest.TestCase):
             self.assertIn(t, aux)
         self.assertEqual(p.locator(".rz2003-flowbox").count(), 0)  # the segment cards replace the flow lane here
         p.goto(self.srv.url + "#/n/pv:aux"); p.wait_for_timeout(500)
-        self.assertEqual([" ".join(t.split()) for t in p.locator(".rz2003-subnav button").all_inner_texts()], ["光伏玻璃 3", "银浆 1", "工艺与材料"])
+        self.assertEqual([" ".join(t.split()) for t in p.locator(".rz2003-subnav button").all_inner_texts()], ["光伏玻璃 3", "银浆 1", "工艺与材料", "相关资料"])   # the jump row also reaches 相关资料 (and 核心数据 where the segment has it)
         self.assertEqual(p.locator(".rz2003-glance > div").count(), 2)
         self.assertEqual(p.locator(".rz2003-pt tbody tr").count(), 2)
         down = p.locator("#cd-1 .rz2003-chg.dn").first
         self.assertEqual(down.inner_text(), "▼ 14.7%")  # arrow and number, not colour alone
-        self.assertEqual(p.locator("#cd-0 .rz2003-chg").first.inner_text(), "持平")
+        self.assertEqual(p.locator("#cd-0 .rz2003-chg").first.inner_text(), "▲ 0.7")   # 涨跌: 17 against 16.3 at the quote before, as the number itself
+        self.assertEqual(p.locator("#cd-0 .rz2003-pt tbody td:nth-child(7) .rz2003-chg").inner_text(), "持平")   # 近 1 月
         p.click("#cd-0 .rz2003-pt tbody tr >> nth=0"); p.wait_for_timeout(300)  # a price row opens its whole history
         self.assertTrue(p.is_visible("#zoom"))
         self.assertIn("3.2mm 镀膜玻璃", p.inner_text("#zoomT"))

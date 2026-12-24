@@ -383,6 +383,35 @@ a.pw-src:hover{color:var(--blue)}
   .pw-doc{grid-template-columns:minmax(0,1fr)}.pw-flow{grid-template-columns:minmax(0,1fr);gap:0}
   .pw-flow li{display:grid;grid-template-columns:1.9rem minmax(0,1fr);gap:0 .8rem;padding-bottom:1.1rem}.pw-flow i{grid-row:1/span 4;grid-column:1;margin:0}.pw-flow .w,.pw-flow b,.pw-flow p,.pw-flow a{grid-column:2}
   .pw-flow li:not(:last-child)::after,.pw-flow li:nth-child(4)::after{display:block;left:.9rem;right:auto;top:1.9rem;bottom:0;width:2px;height:auto}}
+/* ryantey2003 · quick find (RZFIND): the list under a search box, the same in the three libraries */
+.rz2003-find{position:fixed;z-index:90;overflow-y:auto;overscroll-behavior:contain;padding:.3rem 0 .35rem;border:1px solid var(--line-2);border-radius:8px;background:var(--surface);color:var(--ink);box-shadow:0 12px 32px rgba(10,20,40,.18);font-size:max(13px,.92rem)}
+.rz2003-find[hidden]{display:none}
+.rz2003-find .gh{padding:.5rem .9rem .2rem;font-size:max(12px,.74rem);font-weight:700;letter-spacing:.08em;color:var(--ink-3)}
+.rz2003-find a{display:flex;align-items:baseline;gap:.55rem;min-height:2.25rem;padding:.38rem .9rem;color:var(--ink);text-decoration:none;line-height:1.4}
+.rz2003-find a .l{flex:0 1 auto;min-width:0;font-weight:500}
+.rz2003-find a .h{flex:1 1 0;min-width:0;text-align:right;font-size:max(12px,.84rem);color:var(--ink-2);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rz2003-find a mark{background:none;color:var(--lc,var(--blue));font-weight:700}
+.rz2003-find a .up{font-style:normal;color:var(--up)}.rz2003-find a .dn{font-style:normal;color:var(--down)}
+.rz2003-find a.on,.rz2003-find a:hover{background:var(--surface-2)}
+.rz2003-find a.on{box-shadow:inset 3px 0 0 var(--lc,var(--blue))}
+.rz2003-find .tip{padding:.55rem .9rem .3rem;font-size:max(12px,.8rem);line-height:1.55;color:var(--ink-3)}
+.rz2003-find .lb,.rz2003-trail .lb{flex:none;align-self:center;display:inline-flex;align-items:center;justify-content:center;width:1.3em;height:1.3em;border-radius:3px;background:var(--lc);color:var(--on-c);font:600 max(11px,.72rem)/1 var(--f-serif,serif);font-style:normal}
+.rz2003-trail{display:grid;gap:.45rem;margin:0 0 1.6rem}
+.rz2003-trail > div{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem .5rem}
+.rz2003-trail b{flex:none;min-width:4.6em;font-size:max(12px,.8rem);font-weight:700;letter-spacing:.06em;color:var(--ink-3)}
+.rz2003-trail a{display:inline-flex;align-items:center;gap:.4rem;max-width:22rem;min-height:2rem;padding:.2rem .7rem .2rem .45rem;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink);font-size:max(12px,.86rem);text-decoration:none;transition:border-color .12s,transform .12s cubic-bezier(.23,1,.32,1)}
+.rz2003-trail a span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+@media (hover:hover) and (pointer:fine){.rz2003-trail a:hover{border-color:var(--ink-3)}}
+.rz2003-trail a:active{transform:scale(.97)}
+.rz2003-pin{display:inline-flex;align-items:center;justify-content:center;width:2.1rem;height:2.1rem;margin-left:.2rem;padding:0;border:1px solid transparent;border-radius:6px;background:none;color:var(--ink-3);cursor:pointer;vertical-align:middle}
+.rz2003-pin svg{width:1.15rem;height:1.15rem;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
+.rz2003-pin[aria-pressed=true]{color:var(--lc,var(--blue))}.rz2003-pin[aria-pressed=true] svg{fill:currentColor}
+@media (hover:hover) and (pointer:fine){.rz2003-pin:hover{border-color:var(--line-2);color:var(--ink)}}
+.rz2003-found{animation:rz2003-found 2.4s ease-out}
+.rz2003-found > td,figure.rz2003-found{animation:rz2003-found 2.4s ease-out}
+@keyframes rz2003-found{0%,35%{background:color-mix(in srgb,var(--lc,var(--blue)) 20%,transparent)}100%{background:transparent}}
+@media (prefers-reduced-motion:reduce){.rz2003-found,.rz2003-found > td,figure.rz2003-found{animation:none;outline:2px solid var(--lc,var(--blue))}}
+@media (max-width:640px){.rz2003-find a{flex-wrap:wrap}.rz2003-find a .h{flex:1 0 100%;text-align:left;white-space:normal}}
 </style>
 <style>
 /* lock screen */
@@ -513,7 +542,9 @@ a.pw-src:hover{color:var(--blue)}
 .rz2003-nav a[aria-current=page]{background:var(--cur);color:var(--accent);font-weight:700}
 .rz2003-nav a[aria-current=page] em{color:var(--accent)}
 .rz2003-side-foot{margin-top:auto;padding:1rem .8rem 0;border-top:1px solid var(--line);font-size:clamp(12px,.82rem,13.5px);color:var(--ink-3);display:flex;flex-direction:column;gap:.6rem;align-items:flex-start}
+@media (min-width:961px) and (min-height:620px){.rz2003-side{padding-bottom:0}.rz2003-side-foot{position:sticky;bottom:0;z-index:2;margin:auto -1.1rem 0;padding:.75rem 1.9rem .9rem;gap:.4rem;background:var(--bg)}}
 .rz2003-side-foot b{font-family:var(--f-num);color:var(--ink);font-size:.92rem}
+#synced > span{display:block;white-space:nowrap;line-height:1.5}
 .rz2003-side-foot .rz2003-btn{min-height:28px;padding:.12rem .7rem;font-size:.8rem}
 .rz2003-who{color:var(--ink-2);line-height:1.5}
 .rz2003-who b{font-family:var(--f-body);font-size:.88rem}
@@ -709,6 +740,29 @@ body[data-page=p] .rz2003-main{max-width:none;padding-bottom:2rem}
 .rz2003-geo td a:hover{color:var(--accent)}
 /* ryantey2003 · chain data: SMM prices and indicators per segment and sub-industry (encrypted page "chain-data") */
 .rz2003-subnav{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem;margin:.2rem 0 1.3rem}
+@media (min-width:961px){.rz2003-subnav{position:sticky;top:calc(var(--rz2003-tick-h,0px) + var(--rz2003-bar-h,5.2rem));z-index:8;margin:.2rem calc(-1 * var(--rz2003-gut)) 1.1rem;padding:.5rem var(--rz2003-gut);background:color-mix(in srgb,var(--surface) 96%,transparent);backdrop-filter:blur(8px);max-height:5.6rem;overflow:auto}
+  .rz2003-cd,.rz2003-proc,.rz2003-segs,#cd-know,#cd-rel{scroll-margin-top:calc(var(--rz2003-bar-h,5.2rem) + var(--rz2003-tick-h,0px) + 4.2rem)}}
+.rz2003-subnav .rz2003-chip.sec{border-style:dashed}
+@media (min-width:961px){.rz2003-pt.fit{overflow:visible}.rz2003-pt.fit thead th{position:sticky;top:calc(var(--rz2003-tick-h,0px) + var(--rz2003-bar-h,5.2rem) + var(--rz2003-sub-h,0px));z-index:5}}
+.rz2003-fold:not(.all) .x{display:none}
+.rz2003-pmore{margin-top:.6rem}
+.rz2003-sec .n{font-size:.8rem;color:var(--ink-3);margin-left:.2rem}
+.rz2003-new{display:inline-block;margin-left:.4rem;padding:0 .34rem;border-radius:3px;background:var(--up);color:#fff;font:700 max(11.5px,.72rem)/1.5 var(--f);letter-spacing:.04em;vertical-align:1px}
+.rz2003-meta .rz2003-new{margin-left:auto}.rz2003-meta .rz2003-new + .dt{margin-left:.5rem}
+.rz2003-nb{margin-left:auto;padding:0 .4rem;border-radius:999px;background:var(--up);color:#fff;font:700 max(11.5px,.72rem)/1.6 var(--f-num);white-space:nowrap}
+.rz2003-day{margin:1.3rem 0 .45rem;font:700 .92rem/1.3 var(--f-num);color:var(--ink-2);letter-spacing:.02em}.rz2003-days > .rz2003-day:first-child{margin-top:.2rem}
+.rz2003-days .rz2003-recent a{padding:.5rem 1rem}.rz2003-days .rz2003-recent time{margin-left:auto;min-width:0;font-size:.8rem}.rz2003-days .rz2003-recent time + .rz2003-badge{margin-left:0}
+.rz2003-flowbox .hd .lk{display:inline-flex;flex-wrap:wrap;gap:.3rem 1.3rem}
+.rz2003-flowbox a.hd.px b{font:600 1em var(--f-num);color:var(--ink)}
+.rz2003-flowbox a.hd.px small{font-size:max(12px,.8em);color:var(--ink-3)}.rz2003-flowbox a.hd.px .rz2003-chg{font-size:.95em}
+.rz2003-sc figcaption .mv{font-size:max(12px,.76rem);color:var(--ink-3)}.rz2003-sc figcaption .mv .rz2003-chg{font-size:1em}
+.rz2003-toc{display:flex;flex-wrap:wrap;align-items:center;gap:.35rem;margin:.2rem 0 1rem;padding:.7rem .8rem;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+.rz2003-toc > span{font-size:.8rem;font-weight:700;color:var(--ink-3);letter-spacing:.08em;margin-right:.3rem}
+.rz2003-toc .rz2003-chip{max-width:22rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:inline-block;line-height:28px}
+.rz2003-body h3,.rz2003-body h4,#toc-take,#toc-tables{scroll-margin-top:calc(var(--rz2003-bar-h,5.2rem) + var(--rz2003-tick-h,0px) + 1rem)}
+.rz2003-totop{all:unset;box-sizing:border-box;position:fixed;right:clamp(1rem,2vw,2rem);bottom:calc(clamp(1rem,2vw,2rem) + 4.2rem);z-index:29;width:2.6rem;height:2.6rem;min-width:40px;min-height:40px;display:grid;place-items:center;border-radius:999px;background:var(--surface);border:1px solid var(--line);box-shadow:0 4px 14px rgba(6,14,28,.14);cursor:pointer;color:var(--ink-2)}
+.rz2003-totop[hidden]{display:none}.rz2003-totop svg{width:1.15rem;height:1.15rem;stroke:currentColor}.rz2003-totop:hover{color:var(--accent);border-color:var(--accent)}.rz2003-totop:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+body.rz2003-ai-open .rz2003-totop,body.rz2003-zoomed .rz2003-totop{display:none}
 .rz2003-subnav > span{margin-right:.35rem;font-size:.8rem;font-weight:700;letter-spacing:.08em;color:var(--ink-3)}
 .rz2003-subnav .pg{border-color:var(--blue);color:var(--blue)}
 .rz2003-subnav small{font:500 .74rem/1 var(--f-num);color:var(--ink-3)}
@@ -729,7 +783,18 @@ body[data-page=p] .rz2003-main{max-width:none;padding-bottom:2rem}
 .rz2003-cd .hd span,.rz2003-proc .kh span,.rz2003-segs .kh span{font-size:.8rem;color:var(--ink-3)}
 .rz2003-pt table{font-size:.86rem}
 .rz2003-pt td b{font:600 .95rem/1 var(--f-num)}
-.rz2003-pt td.sp{color:var(--ink-3);font-size:.8rem;max-width:16rem}
+.rz2003-pt td.sp{color:var(--ink-3);font-size:.8rem;max-width:11rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rz2003-pt td.nm{white-space:nowrap}
+.rz2003-star{all:unset;box-sizing:border-box;display:inline-grid;place-items:center;width:1.5rem;height:1.5rem;margin:-.2rem .25rem -.2rem -.35rem;border-radius:4px;cursor:pointer;vertical-align:middle}
+.rz2003-star svg{width:.95rem;height:.95rem;fill:none;stroke:var(--ink-4);stroke-width:1.7;stroke-linejoin:round}
+.rz2003-star:hover svg{stroke:var(--accent)}
+.rz2003-star[aria-pressed=true] svg{fill:var(--pv);stroke:var(--pv)}
+.rz2003-star:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.rz2003-pt tr.star td.nm{font-weight:700}
+.rz2003-pt tr.old td{color:var(--ink-3)}.rz2003-pt tr.old td b{font-weight:500;color:var(--ink-3)}
+.rz2003-pt td.dt .stop{font-size:.78rem}
+.rz2003-glance i.mv{white-space:nowrap}
+.rz2003-segs .px em.qd{font-style:normal;font-size:.78rem;color:var(--ink-3)}
 .rz2003-pt th.txt{text-align:left}
 .rz2003-pt td.u{color:var(--ink-3);font-size:.8rem}
 .rz2003-pt td.sk{padding-top:.2rem;padding-bottom:.2rem}
@@ -831,6 +896,8 @@ body.rz2003-zoomed{overflow:hidden}
 .rz2003-zoom .box{display:flex;flex-direction:column;width:min(68rem,100%);max-height:100%;background:var(--surface);border-radius:10px;box-shadow:0 24px 70px rgba(0,0,0,.28);overflow:hidden}
 .rz2003-zoom .hd{display:flex;align-items:center;gap:.6rem;padding:1rem 1.2rem .8rem;border-bottom:1px solid var(--grid)}
 .rz2003-zoom .hd > div{flex:1 1 auto;min-width:0}
+.rz2003-zoom .hd{flex-wrap:wrap}
+.rz2003-zoom .zr{display:inline-flex;gap:.25rem;flex-wrap:wrap}.rz2003-zoom .zr .rz2003-chip{min-height:28px;padding:.1rem .6rem;font-size:max(12px,.78rem)}
 .rz2003-zoom h3{margin:0;font:700 1.1rem/1.35 var(--f-body)}
 .rz2003-zoom .hd span{font-size:.8rem;color:var(--ink-3)}
 .rz2003-zoom .ch{padding:1rem 1.2rem .4rem;flex:none}
@@ -1160,7 +1227,7 @@ body.rz2003-has-tick{--rz2003-tick-h:2.2rem}
     <a class="rz2003-logo rz2003-bar-logo" href="#/" data-ryantey2003="bar-logo" aria-label="RYANZZY 光储·硅/锂研究 · 首页"><span class="rz2003-word"><span class="rz2003-wm">R<small>yanzz</small>y</span><span class="rz2003-tile" aria-hidden="true" data-ryantey2003="elements"><span class="si">Si</span><span class="li">Li</span></span></span><span class="rz2003-slogan">光储 · 硅/锂研究</span></a>
     <a class="rz2003-sign" href="#/" data-lib="research" data-ryantey2003="sign" aria-label="知识库 · 首页"><i aria-hidden="true">知</i><b>知识库</b></a>
     <nav class="rz2003-crumb" id="crumb" aria-label="当前位置"></nav>
-    <label class="rz2003-search" id="topSearch"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="q" type="search" placeholder="搜索标题、正文、公司、地区…" autocomplete="off" aria-label="搜索"></label>
+    <label class="rz2003-search" id="topSearch"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="q" type="search" placeholder="搜资料、价格、公司、省份（按 / ）" autocomplete="off" aria-label="搜索和快速查找"></label>
     <button class="rz2003-theme" id="themeBtn" type="button" aria-pressed="false" data-ryantey2003="theme"></button>
     <a class="rz2003-ext" id="libLink" href="#" target="_blank" rel="noopener noreferrer">资料库主页 ↗</a>
   </header>
@@ -1234,8 +1301,9 @@ body.rz2003-ai-open .rz2003-ask{opacity:0;visibility:hidden;pointer-events:none;
 .rz2003-nav h4{font-size:clamp(11.5px,.76rem,12.5px)}
 .rz2003-nav a em{font-size:clamp(11.5px,.76rem,12.5px)}
 .rz2003-nav a small,.rz2003-sgh small{font-size:max(11.5px,.78rem)}
-.rz2003-tick small{font-size:max(11px,.86em)}
-.rz2003-tick .ch{font-size:max(11px,.82em)}
+.rz2003-tick small{font-size:max(12px,.86em)}
+.rz2003-tick .ch{font-size:max(12px,.82em)}
+.rz2003-tick .c{font-size:max(12px,.92em)}
 .rz2003-subnav small,.rz2003-subnav > span{font-size:max(11.5px,.78rem)}
 .rz2003-glance .sn,.rz2003-glance i,.rz2003-glance small{font-size:max(11.5px,.76rem)}
 .rz2003-fx .lbl .go{font-size:max(11.5px,.76rem)}
@@ -1457,14 +1525,27 @@ function classify(x){
   return out;
 }
 const dateKey = x => String(x.updated || x.added || x.date || "");
+/* ryantey2003 · 「新」: entries added or updated since the day of his previous visit (a visit = unlocking after 6 hours or more away), kept on this device */
+const SEEN_KEY = "rz2003-seen";
+function seenInit(){
+  if (S.since != null) return;
+  const now = Date.now(), day = t => { const d = new Date(t); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
+  let o = null; try { o = JSON.parse(localStorage.getItem(SEEN_KEY) || "null"); } catch (e) {}
+  if (!o || !(o.at > 0)) o = {at: now, prev: 0}; else if (now - o.at > 6 * 36e5) o = {at: now, prev: o.at};
+  try { localStorage.setItem(SEEN_KEY, JSON.stringify(o)); } catch (e) {}
+  S.since = o.prev ? day(o.prev) : "";
+}
+const isNew = x => !!S.since && dateKey(x).slice(0, 10) >= S.since;
+const newTag = x => isNew(x) ? '<span class="rz2003-new" title="' + esc(S.since.slice(5)) + ' 以来新加或更新">新</span>' : "";
 const byDate = (a, b) => dateKey(b).localeCompare(dateKey(a)) || String(b.date || "").localeCompare(String(a.date || ""));
 function load(payload){
+  seenInit();
   S.items = arr(payload.items).filter(x => x && x.id && x.title).map(x => Object.assign({}, x, {_b: blobOf(x), _n: classify(x), _c: new Set()}));
   S.byId = new Map(S.items.map(x => [x.id, x]));
   S.exportedAt = payload.exported_at || "";
   const last = S.items.map(x => x.updated || x.added || "").sort().pop() || "";
   $("stats").innerHTML = "<b>" + S.items.length + "</b> 份资料" + (last ? " · 更新至 <b>" + esc(last.slice(0, 10)) + "</b>" : "");
-  $("synced").textContent = S.exportedAt ? "资料同步于 " + S.exportedAt.slice(0, 16).replace("T", " ") + " UTC" : "";
+  freshLine();
 }
 const resolve = l => S.names.has(l) ? {c: S.names.get(l)} : REGIONS[l] ? {r: l} : {};
 const addTo = (m, k, x) => { let s = m.get(k); if (!s) m.set(k, s = new Set()); s.add(x); };
@@ -1593,7 +1674,7 @@ function navHtml(){
       return srcs.length ? fold("trade", link("#/x", "贸易数据"), srcs.map(([src, g]) => fold("trade:" + src.k, kid("#/x/" + src.k, src.n), g.map(sg => kid("#/x/" + src.k + "/" + sg.k, sg.n, "sub")).join(""))).join(""), "rz2003-chain") : ""; })() +
     (S.fin ? fold("fin", link("#/f", "财报分析"), (() => { const chs = FIN_CH.filter(([k]) => finChainStages(k).length);
       return chs.map(([k, label]) => (chs.length > 1 ? '<span class="rz2003-navlab">' + esc(label) + "</span>" : "") + finChainStages(k).map(z => kid("#/f/" + encodeURIComponent(z.n), z.n)).join("")).join(""); })(), "rz2003-chain") : "");
-  h += "<h4>资料库</h4>" + link("#/", "资料库首页") + link("#/r", "最近更新") + '<a href="#" data-ai="1"><em>' + String(++i).padStart(2, "0") + "</em><span>问资料库（AI）</span></a>";
+  h += "<h4>资料库</h4>" + link("#/", "资料库首页") + link("#/r", "最近更新").replace("</span></a>", "</span>" + (S.items.some(isNew) ? '<b class="rz2003-nb" title="' + esc(S.since.slice(5)) + ' 以来新加或更新的资料">' + S.items.filter(isNew).length + " 新</b>" : "") + "</a>") + '<a href="#" data-ai="1"><em>' + String(++i).padStart(2, "0") + "</em><span>问资料库（AI）</span></a>";
   h += "<h4>国家与地区</h4>" + link("#/g", "国家与地区") + (cn ? link("#/g/CHN", "中国") : "") + link("#/g/@overseas", "海外市场") + link("#/g/@none", "未标地区");
   h += "<h4>资料类型</h4>" + TYPE_ORDER.filter(k => tcount(k)).map(k => link("#/t/" + k, TYPES[k].n)).join("") + (other ? link("#/n/other", "未归入环节") : "");
   return h;
@@ -2105,10 +2186,10 @@ const COST_SEGS = new Set(["silicon", "poly", "wafer", "cell", "module", "aux", 
 const prodName = k => (TRADE_SEG.find(z => z.k === k) || {n: k}).n;
 function libLinks(kind, arg){
   const out = [], a = (href, t) => out.push('<a class="rz2003-chip pg" data-lib="' + (href.startsWith(LIB.trade) ? "trade" : "cost") + '" href="' + href + '">' + esc(t) + " →</a>");
-  const prods = ks => { for (const k of ks) a(LIB.trade + "#/p/" + k, "贸易库 · " + prodName(k)); for (const k of ks) if (COST_SEGS.has(k)) a(LIB.cost + "#/p/" + k, "成本库 · " + prodName(k)); };
-  if (kind === "n" && NODE_PROD[arg]) prods(NODE_PROD[arg]);
+  const prods = ks => { for (const k of ks) a(LIB.trade + "#/p/" + k, "贸易库 · " + prodName(k)); for (const k of ks) if (COST_SEGS.has(k)) a(LIB.cost + "#/p/" + k, "成本库 · " + (k === "battery" ? "储能电芯" : prodName(k))); };
+  if (kind === "n" && NODE_PROD[arg]) { prods(NODE_PROD[arg]); if (arg === "ess:system") a(LIB.cost + "#/p/system", "成本库 · 储能系统"); }
   else if (kind === "x") { const gk = arg.split("/")[1]; gk ? prods([gk]) : a(LIB.trade, "贸易库"); }
-  else if (kind === "g" && /^[A-Z]{3}$/.test(arg)) a(LIB.trade + "#/c/" + arg, "贸易库 · " + cname(arg) + " 的进出口");
+  else if (kind === "g" && (/^[A-Z]{3}$/.test(arg) || (!arg.startsWith("@") && resolve(arg).c))) { const c = /^[A-Z]{3}$/.test(arg) ? arg : resolve(arg).c; a(LIB.trade + "#/c/" + c, "贸易库 · " + cname(c) + " 的进出口"); }
   else if (kind === "f") { const m = arg.match(/^c\/(\d{6})$/); if (m) a(LIB.trade + "#/co/" + m[1], "贸易库 · 这家公司的出口");
     else { const st = S.fin && S.fin.stages.find(z => z.n === arg); if (st && NODE_PROD[st.node]) for (const k of NODE_PROD[st.node]) if (COST_SEGS.has(k)) a(LIB.cost + "#/p/" + k, "成本库 · " + prodName(k)); } }
   else if (kind === "k") { const [mk, sk] = arg.split("/"), m = ctModel(mk);
@@ -2887,12 +2968,14 @@ function mixHtml(m){
 }
 const KIND_CLS = {占比: "v", 价格: "p", 判断: "j"};
 const factHtml = f => '<div class="rz2003-fact"><span class="k' + (KIND_CLS[f.k] ? " " + KIND_CLS[f.k] : "") + '">' + esc(f.k || "要点") + "</span><p" + (f.q ? ' title="原文：' + esc(f.q) + '"' : "") + ">" + esc(f.t) + "</p>" + fromHtml(f) + "</div>";
+const FACTS_SHOW = 8, CARDS_SHOW = 6;   // facts and entry cards shown before 「展开其余」 on chain and segment pages
 function knowSources(list){ return new Set(list.map(f => f.src)).size; }
 function knowBlock(key, color){
   const k = knowOf(key); if (!k) return "";
   const mix = arr(k.mix), facts = arr(k.facts);
-  return '<section class="rz2003-know" style="--c:' + color + '" data-ryantey2003="knowledge"><div class="kh"><h2>核心数据</h2><span>从 ' + knowSources([...mix, ...facts]) + " 份资料提炼" + (S.know.updated ? " · 整理 " + esc(S.know.updated) : "") + "</span></div>" +
-    (mix.length ? '<div class="rz2003-mixes">' + mix.map(mixHtml).join("") + "</div>" : "") + '<div class="rz2003-facts">' + facts.map(factHtml).join("") + "</div></section>";
+  return '<section class="rz2003-know" id="cd-know" style="--c:' + color + '" data-ryantey2003="knowledge"><div class="kh"><h2>核心数据</h2><span>从 ' + knowSources([...mix, ...facts]) + " 份资料提炼" + (S.know.updated ? " · 整理 " + esc(S.know.updated) : "") + "</span></div>" +
+    (mix.length ? '<div class="rz2003-mixes">' + mix.map(mixHtml).join("") + "</div>" : "") + '<div class="rz2003-facts' + (facts.length > FACTS_SHOW + 2 ? " rz2003-fold" : "") + '">' + facts.map(factHtml).join("") + "</div>" +
+    (facts.length > FACTS_SHOW + 2 ? '<button type="button" class="rz2003-chip rz2003-pmore" data-pmore>展开其余 ' + (facts.length - FACTS_SHOW) + " 条</button>" : "") + "</section>";
 }
 function chainKnow(ch){
   const cards = ch.nodes.map(nd => { const key = ch.k + ":" + nd.k, k = knowOf(key); if (!k) return "";
@@ -2902,32 +2985,46 @@ function chainKnow(ch){
   return cards ? '<section class="rz2003-know" style="--c:' + ch.c + '" data-ryantey2003="knowledge"><div class="kh"><h2>' + (ch.k === "power" ? "各板块核心数据" : "各环节核心数据") + '</h2><span>' + (S.know.updated ? "整理 " + esc(S.know.updated) + " · " : "") + (ch.k === "power" ? "点板块看全部" : "点环节看全部") + "</span></div><div class=\"rz2003-kgrid\">" + cards + "</div></section>" : "";
 }
 /* Entry lists under a chain or node: meeting summaries are listed apart at the bottom (their figures are already in the knowledge above). */
+// the newest few cards, the rest behind 「展开其余」 (in place; nothing leaves the page)
+function foldCards(html, n){
+  if (n <= CARDS_SHOW + 2) return html;
+  let k = 0; const out = html.replace(/<a class="rz2003-card"/g, m => ++k > CARDS_SHOW ? '<a class="rz2003-card x"' : m).replace('<div class="rz2003-cards">', '<div class="rz2003-cards rz2003-fold">');
+  return out + '<button type="button" class="rz2003-chip rz2003-pmore" data-pmore>展开其余 ' + (n - CARDS_SHOW) + " 份</button>";
+}
 function relatedHtml(list, filterType){
-  const meet = list.filter(x => x.type === "meeting").sort(byDate), rest = list.filter(x => x.type !== "meeting");
-  return '<div class="rz2003-sec"><h2>相关资料</h2></div>' + listBody(rest, filterType === "meeting" ? "" : filterType) +
-    (meet.length ? '<div class="rz2003-sec"><h2>会议小结</h2><a class="more" href="#/t/meeting">全部会议小结 →</a></div><p class="rz2003-note">会议全文在这里；会上谈到的产量、价格、企业动向已经整理进上面的核心数据。</p>' + cards(meet) : "");
+  const meet = list.filter(x => x.type === "meeting").sort(byDate), rest = list.filter(x => x.type !== "meeting"), ft = filterType === "meeting" ? "" : filterType, nShown = ft ? rest.filter(x => x.type === ft).length : rest.length;
+  return '<div class="rz2003-sec" id="cd-rel"><h2>相关资料</h2><span class="n">' + rest.length + " 份，新的在前</span></div>" + foldCards(listBody(rest, ft), nShown) +
+    (meet.length ? '<div class="rz2003-sec"><h2>会议小结</h2><a class="more" href="#/t/meeting">全部会议小结 →</a></div><p class="rz2003-note">会议全文在这里；会上谈到的产量、价格、企业动向已经整理进上面的核心数据。</p>' + foldCards(cards(meet), meet.length) : "");
 }
 
 /* ---------- enlarge a chart ----------
    ryantey2003 · charts register {t title, u unit, sub, rows: [[period, value]], svg()} and carry data-zoom; a click opens them large with the numbers. */
 const ZOOM = [];
 const zoomable = z => ' data-zoom="' + (ZOOM.push(z) - 1) + '" tabindex="0" role="button" title="点击放大，查看数据"';
-function openZoom(i){
-  const z = ZOOM[i]; if (!z) return;
+const ZRANGES = [["1", "近 1 月"], ["3", "近 3 月"], ["6", "近半年"], ["12", "近 1 年"], ["all", "全部"]], ZRANGE_KEY = "rz2003-zoom-range";
+let zRange = "all"; try { zRange = localStorage.getItem(ZRANGE_KEY) || "all"; } catch (e) {}
+const zoomDated = z => !z.cols && !!z.svgR && z.rows.length >= 14 && /^\d{4}-\d{2}/.test(String(z.rows[z.rows.length - 1][0]));
+function openZoom(i, keep){
+  const z0 = ZOOM[i]; if (!z0) return;
+  const ranged = zoomDated(z0), all0 = z0.cols ? z0.rows : z0.rows.filter(r => r[1] != null && !isNaN(r[1])), cut = ranged && zRange !== "all" ? lastMonths(all0, +zRange) : all0, part = cut.length >= 2 && cut.length < all0.length;
+  const z = part ? Object.assign({}, z0, {rows: cut, svg: () => z0.svgR(cut), sub: [z0.sub, (ZRANGES.find(r => r[0] === zRange) || [])[1]].filter(Boolean).join(" · ")}) : z0;
   let box = $("zoom");
   if (!box) { box = document.createElement("div"); box.id = "zoom"; box.className = "rz2003-zoom"; box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "true"); box.dataset.ryantey2003 = "zoom";
-    box.addEventListener("click", ev => { if (ev.target === box || ev.target.closest("[data-zclose]")) closeZoom(); const c = ev.target.closest("[data-zcopy]"); if (c) copyZoom(c); });
+    box.addEventListener("click", ev => { if (ev.target === box || ev.target.closest("[data-zclose]")) closeZoom(); const c = ev.target.closest("[data-zcopy]"); if (c) copyZoom(c);
+      const zr = ev.target.closest("[data-zr]"); if (zr) { zRange = zr.dataset.zr; try { localStorage.setItem(ZRANGE_KEY, zRange); } catch (e) {} openZoom(box._i, true); } });
     document.body.appendChild(box); }
   const rows = z.cols ? z.rows : z.rows.filter(r => r[1] != null && !isNaN(r[1])), unit = z.u ? "（" + esc(z.u) + "）" : "";
   const tr = z.cols ? rows.map(r => "<tr><td>" + esc(r[0]) + "</td>" + r.slice(1).map(v => "<td>" + (v == null ? "—" : fmtV(v)) + "</td>").join("") + "</tr>").reverse().join("") : rows.map((r, k) => { const prev = k ? rows[k - 1][1] : null, ch = prev ? (r[1] - prev) / Math.abs(prev) * 100 : null;
     return "<tr><td>" + esc(r[0]) + "</td><td>" + fmtV(r[1]) + "</td><td>" + (ch == null || !isFinite(ch) ? "—" : chgHtml(ch)) + "</td></tr>"; }).reverse().join("");
-  box.innerHTML = '<div class="box"><div class="hd"><div><h3 id="zoomT">' + esc(z.t) + "</h3><span>" + esc([z.sub, z.u ? "单位：" + z.u : "", rows.length + " 期"].filter(Boolean).join(" · ")) + '</span></div>' +
+  const f0 = rows.length > 1 && !z.cols ? +rows[0][1] : NaN, f1 = rows.length > 1 && !z.cols ? +rows[rows.length - 1][1] : NaN, span = ranged && f0 > 0 && f1 > 0 ? " · 这段 " + chgHtml((f1 / f0 - 1) * 100) : "";
+  box.innerHTML = '<div class="box"><div class="hd"><div><h3 id="zoomT">' + esc(z.t) + "</h3><span>" + esc([z.sub, z.u ? "单位：" + z.u : "", rows.length + " 期"].filter(Boolean).join(" · ")) + span + '</span></div>' +
+    (ranged ? '<span class="zr" role="group" aria-label="时间范围">' + ZRANGES.map(r => '<button type="button" class="rz2003-chip" data-zr="' + r[0] + '" aria-pressed="' + (zRange === r[0]) + '">' + r[1] + "</button>").join("") + "</span>" : "") +
     xlBtn(() => xlZoom(z)) + '<button type="button" class="rz2003-btn" data-zcopy>复制数据</button><button type="button" class="rz2003-btn" data-zclose>关闭</button></div>' +
     (z.lg ? '<div class="zlg">' + z.lg + "</div>" : "") + '<div class="ch">' + z.svg() + '</div><div class="rz2003-tw tb"><table><thead><tr>' + (z.cols ? "<th>期间</th>" + z.cols.map(c => "<th>" + esc(c) + unit + "</th>").join("") : "<th>期间</th><th>数值" + unit + "</th><th>较上期</th>") + "</tr></thead><tbody>" + tr + "</tbody></table></div></div>";
   const src = document.querySelector('[data-zoom="' + i + '"]'), zc = src ? getComputedStyle(src).getPropertyValue("--c").trim() : "";
   if (zc) box.style.setProperty("--zc", zc); else box.style.removeProperty("--zc");
-  box.setAttribute("aria-labelledby", "zoomT"); box._z = z; box._back = document.activeElement; box.hidden = false; document.body.classList.add("rz2003-zoomed");
-  box.querySelector("[data-zclose]").focus();
+  box.setAttribute("aria-labelledby", "zoomT"); box._z = z; box._i = i; if (!keep) box._back = document.activeElement; box.hidden = false; document.body.classList.add("rz2003-zoomed");
+  (keep && box.querySelector('[data-zr][aria-pressed="true"]') || box.querySelector("[data-zclose]")).focus();
 }
 function closeZoom(){ const box = $("zoom"); if (!box || box.hidden) return; box.hidden = true; document.body.classList.remove("rz2003-zoomed"); if (box._back && box._back.focus) box._back.focus(); }
 async function copyZoom(btn){
@@ -3066,8 +3163,9 @@ function xlWide(first, cols){
 // SMM prices: the latest of each, then their full history side by side
 function xlPrices(groups, label){
   const all = groups.flatMap(g => arr(g.prices).map(r => ({g: g.n, r}))); if (!all.length) return [];
-  const latest = [[label || "细分产业", "价格", "规格", "最新", "单位", "近 1 月", "近 3 月", "日期", "SMM 编码"],
-    ...all.map(({g, r}) => [g, r.n, r.s || "", xlNum(r.v), r.u || "", xlPct(r.m1), xlPct(r.m3), r.d || "", r.c || ""])];
+  const mv = r => { const c = chgLast(r); return c ? xlNum(c.d) : ""; };
+  const latest = [[label || "细分产业", "价格", "规格", "最新", "单位", "较上一报价日", "近 1 周", "近 1 月", "近 3 月", "日期", "SMM 编码"],
+    ...all.map(({g, r}) => [g, r.n, r.s || "", xlNum(r.v), r.u || "", mv(r), xlPct(chgWeek(r)), xlPct(r.m1), xlPct(r.m3), r.d || "", r.c || ""])];
   const hist = all.filter(({r}) => arr(r.p).length).map(({r}) => ({h: xlHead(r.n + (r.s ? " · " + r.s : ""), r.u), p: r.p}));
   return [{name: "价格", rows: latest}, ...(hist.length ? [{name: "价格历史", rows: xlWide("日期", hist), freeze: {r: 1, c: 1}}] : [])];
 }
@@ -3183,7 +3281,7 @@ function tickItems(){
     if (ch.k === "power") { if (nd.k === "spot") for (const p of pwSpotNames()) { const r = pwDa(p); if (!r || r.v == null) continue; const pts = arr(r.p), q = pts[pts.length - 2];
         out.push({ch, key, i: 0, href: pwHref(p), sub: p + (/日前/.test(r.n) ? "日前" : "实时"), r, chg: q && +q[1] > 0 && r.v > 0 ? (r.v / +q[1] - 1) * 100 : null, prevD: q ? q[0] : ""}); }
       continue; }
-    cdSubs(key).forEach((z, i) => { const r = arr(z.prices).find(x => x.v != null); if (!r || seen.has(r.c)) return; seen.add(r.c);
+    cdSubs(key).forEach((z, i) => { const r = leadPrice(z); if (!r || seen.has(r.c) || priceStale(r)) return; seen.add(r.c);
       const pts = arr(r.p), prev = pts.length > 1 ? +pts[pts.length - 2][1] : null;
       out.push({ch, key, i, sub: z.n, r, chg: prev ? (r.v / prev - 1) * 100 : null, prevD: prev ? pts[pts.length - 2][0] : ""}); }); }
   return out;
@@ -3195,7 +3293,7 @@ function renderTicker(){
     return r ? '<span class="c ' + (r > 0 ? "up" : "dn") + '">' + (r > 0 ? "▲" : "▼") + Math.abs(r).toFixed(1) + "%</span>" : '<span class="c">持平</span>'; };
   const row = hide => { let last = ""; return items.map(t => (t.ch.k !== last ? '<span class="ch" style="--c:' + t.ch.c + '">' + esc(t.ch.n.replace("产业链", "")) + "</span>" : "") + ((last = t.ch.k), "") +
     '<a class="t" href="' + (t.href || "#/n/" + t.key + "/" + t.i) + '"' + (hide ? ' tabindex="-1"' : "") + ' title="' + esc(t.r.n + "（" + (t.r.d || "") + "）" + (t.prevD ? "，涨跌较 " + t.prevD : "")) + '">' +
-    "<b>" + esc(t.sub) + '</b><span class="v">' + fmtV(t.r.v) + "</span><small>" + esc(t.r.u || "") + "</small>" + chg(t.chg) + "</a>").join(""); };
+    "<b>" + esc(t.sub) + '</b><span class="v">' + fmtV(t.r.v) + "</span><small>" + esc(t.r.u || "") + (t.ch.k !== "power" && quoteDay(t.r) ? " · " + esc(quoteDay(t.r)) : "") + "</small>" + chg(t.chg) + "</a>").join(""); };
   tr.innerHTML = '<div class="grp">' + row(false) + '</div><div class="grp" aria-hidden="true">' + row(true) + "</div>";
   requestAnimationFrame(() => { const w = tr.firstElementChild.getBoundingClientRect().width; tr.style.setProperty("--tick-dur", Math.max(30, Math.round(w / 45)) + "s"); });
 }
@@ -3221,13 +3319,49 @@ function sparkSvg(p){
   const W = 104, H = 28, lo = Math.min(...v), hi = Math.max(...v), sp = hi - lo || 1, X = i => 3 + i / (v.length - 1) * (W - 6), Y = x => H - 4 - (x - lo) / sp * (H - 8);
   return '<svg class="rz2003-spark" viewBox="0 0 ' + W + " " + H + '" aria-hidden="true"><polyline points="' + v.map((x, i) => X(i).toFixed(1) + "," + Y(x).toFixed(1)).join(" ") + '"/><circle cx="' + X(v.length - 1).toFixed(1) + '" cy="' + Y(v[v.length - 1]).toFixed(1) + '" r="2.4"/></svg>';
 }
-function priceTable(list){
-  return '<div class="rz2003-tw rz2003-pt" data-ryantey2003="prices"><table><thead><tr><th>价格</th><th class="txt">规格</th><th>最新</th><th>单位</th><th>近 1 月</th><th>近 3 月</th><th>近半年走势</th><th>日期</th></tr></thead><tbody>' +
-    list.map((r, i) => '<tr' + (i >= PT_SHOW ? ' class="x"' : "") + (arr(r.p).length > 1 ? zoomable({t: r.n, u: r.u, sub: ["SMM 价格", r.s].filter(Boolean).join(" · "), rows: arr(r.p).map(q => [q[0], +q[1]]),
-      svg: () => seriesChart({n: r.n, u: r.u, k: "line", p: r.p}, 920, 380, true)}) : "") + '><td class="txt" title="' + esc(r.c || "") + '">' + esc(r.n) + '</td><td class="txt sp">' + esc(r.s || "") + "</td><td><b>" + (r.v == null ? "—" : fmtV(r.v)) + "</b></td><td class=\"u\">" + esc(r.u || "") + "</td><td>" + chgHtml(r.m1) + "</td><td>" + chgHtml(r.m3) +
-      '</td><td class="sk">' + sparkSvg(lastMonths(r.p, 6)) + "</td><td>" + esc(shortD(r.d || "")) + "</td></tr>").join("") + "</tbody></table></div>" +
+/* ryantey2003 · the prices he follows (☆ in a price row): kept on this device, they lead their table, their sub-industry's tile and the ticker */
+const STAR_KEY = "rz2003-star-prices";
+let STARS = null;
+const stars = () => { if (!STARS) { try { STARS = new Set(JSON.parse(localStorage.getItem(STAR_KEY) || "[]")); } catch (e) { STARS = new Set(); } } return STARS; };
+function starToggle(c){ const s = stars(); s.has(c) ? s.delete(c) : s.add(c); try { localStorage.setItem(STAR_KEY, JSON.stringify([...s])); } catch (e) {} return s.has(c); }
+// how far a quote is behind the data date, in days (a monthly figure counts from the month after it; a yearly one never ages)
+function priceAge(r){
+  const d = String(r.d || ""), ref = String((S.cd && S.cd.updated) || ""); if (!/^\d{4}-\d{2}-\d{2}/.test(ref)) return 0;
+  if (/^\d{4}-\d{2}-\d{2}/.test(d)) return (Date.parse(ref.slice(0, 10)) - Date.parse(d.slice(0, 10))) / 864e5;
+  if (/^\d{4}-\d{2}$/.test(d)) return ((+ref.slice(0, 4) - +d.slice(0, 4)) * 12 + (+ref.slice(5, 7) - +d.slice(5, 7)) - 1) * 30;
+  return 0;
+}
+const priceStale = r => priceAge(r) > 30;   // SMM stopped quoting it, or renamed it: still listed, never shown as today's price
+// the price that speaks for a sub-industry: one he starred, else the first quoted lately
+function leadPrice(z){ const ps = arr(z.prices).filter(r => r.v != null); return ps.find(r => stars().has(r.c)) || ps.find(r => priceAge(r) <= 10) || ps.find(r => !priceStale(r)) || ps[0] || null; }
+// the move since the quote before, as the number itself (0.001 元/瓦 matters and rounds away in a percentage), and over a week
+function chgLast(r){ const p = arr(r.p); if (p.length < 2) return null; const a = +p[p.length - 1][1], b = +p[p.length - 2][1]; return isNaN(a) || isNaN(b) ? null : {d: +(a - b).toPrecision(10), from: p[p.length - 2][0], pct: b > 0 && a > 0 ? (a / b - 1) * 100 : null}; }
+function chgWeek(r){
+  const p = arr(r.p); if (p.length < 2 || !/^\d{4}-\d{2}-\d{2}/.test(String(p[p.length - 1][0]))) return null;
+  const last = p[p.length - 1], t = Date.parse(String(last[0]).slice(0, 10)) - 7 * 864e5;
+  for (let i = p.length - 2; i >= 0; i--) if (Date.parse(String(p[i][0]).slice(0, 10)) <= t) return +p[i][1] > 0 && +last[1] > 0 && t - Date.parse(String(p[i][0]).slice(0, 10)) < 10 * 864e5 ? (+last[1] / +p[i][1] - 1) * 100 : null;
+  return null;
+}
+const fmtMove = d => { const a = Math.abs(d); return a >= 1000 ? Math.round(a).toLocaleString("en-US") : a >= 1 ? fmtV(+a.toFixed(2)) : fmtV(+a.toPrecision(3)); };
+function moveHtml(r){
+  const c = chgLast(r); if (!c) return '<span class="rz2003-chg">—</span>';
+  const tip = ' title="较上一个报价日（' + esc(shortD(String(c.from))) + "）" + (c.pct != null && c.d ? (c.d > 0 ? " +" : " ") + c.pct.toFixed(2) + "%" : "") + '"';
+  return c.d ? '<span class="rz2003-chg ' + (c.d > 0 ? "up" : "dn") + '"' + tip + ">" + (c.d > 0 ? "▲ " : "▼ ") + fmtMove(c.d) + "</span>" : '<span class="rz2003-chg"' + tip + ">持平</span>";
+}
+const STAR_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/></svg>';
+function priceTable(list0){
+  const rank = r => stars().has(r.c) ? 0 : priceStale(r) ? 2 : 1, list = list0.map((r, i) => [r, i]).sort((a, b) => rank(a[0]) - rank(b[0]) || a[1] - b[1]).map(x => x[0]);
+  return '<div class="rz2003-tw rz2003-pt" data-ryantey2003="prices"><table><thead><tr><th>价格</th><th class="txt">规格</th><th>最新</th><th>单位</th><th title="较上一个报价日，写的是涨跌的数">涨跌</th><th>近 1 周</th><th>近 1 月</th><th>近 3 月</th><th>近半年走势</th><th>日期</th></tr></thead><tbody>' +
+    list.map((r, i) => { const on = stars().has(r.c), old = priceStale(r);
+      return '<tr class="' + [i >= PT_SHOW ? "x" : "", on ? "star" : "", old ? "old" : ""].filter(Boolean).join(" ") + '"' + (arr(r.p).length > 1 ? zoomable({t: r.n, u: r.u, sub: ["SMM 价格", r.s].filter(Boolean).join(" · "), rows: arr(r.p).map(q => [q[0], +q[1]]),
+      svg: () => seriesChart({n: r.n, u: r.u, k: "line", p: r.p}, 920, 380, true), svgR: rows => seriesChart({n: r.n, u: r.u, k: "line", p: rows}, 920, 380, true)}) : "") + '><td class="txt nm" title="' + esc(r.c || "") + '">' + (r.c ? '<button type="button" class="rz2003-star" data-star="' + esc(r.c) + '" aria-pressed="' + on + '" title="关注：排到表格最前，并显示在上方数字卡和顶部行情里" aria-label="关注 ' + esc(r.n) + '">' + STAR_SVG + "</button>" : "") + esc(r.n) + '</td><td class="txt sp" title="' + esc(r.s || "") + '">' + esc(r.s || "") + "</td><td><b>" + (r.v == null ? "—" : fmtV(r.v)) + "</b></td><td class=\"u\">" + esc(r.u || "") + "</td><td>" + (old ? '<span class="rz2003-chg">—</span>' : moveHtml(r)) + "</td><td>" + (old ? '<span class="rz2003-chg">—</span>' : chgHtml(chgWeek(r))) + "</td><td>" + chgHtml(r.m1) + "</td><td>" + chgHtml(r.m3) +
+      '</td><td class="sk">' + sparkSvg(lastMonths(r.p, 6)) + '</td><td class="dt">' + (old ? '<span class="stop" title="SMM 这个价格最后一次报价是 ' + esc(r.d || "") + '">停更 </span>' : "") + esc(shortD(r.d || "")) + "</td></tr>"; }).join("") + "</tbody></table></div>" +
     (list.length > PT_SHOW ? '<button type="button" class="rz2003-chip rz2003-pmore" data-pmore data-ryantey2003="more-prices">展开其余 ' + (list.length - PT_SHOW) + " 个价格</button>" : "");
 }
+// ☆: before the row's own click (which opens the history)
+document.addEventListener("click", ev => { const b = ev.target.closest && ev.target.closest("[data-star]"); if (!b) return; ev.preventDefault(); ev.stopPropagation();
+  starToggle(b.dataset.star); const y = window.scrollY; keepY = true; route(); window.scrollTo(0, y); renderTicker(); }, true);
+document.addEventListener("keydown", ev => { if ((ev.key === "Enter" || ev.key === " ") && ev.target.closest && ev.target.closest("[data-star]")) ev.stopPropagation(); }, true);
 const PT_SHOW = 20;  // price rows shown before "展开其余"
 document.addEventListener("click", ev => { const b = ev.target.closest("[data-pmore]"); if (!b) return; const t = b.previousElementSibling; if (t) t.classList.add("all"); b.remove(); });
 // one indicator as a small chart: bars for flows, a line for levels (prices, rates, stocks); every point has a hover title
@@ -3252,23 +3386,37 @@ function seriesChart(z, W, H, big){
   const last = pts[n - 1];
   return '<svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="' + esc(z.n + "，" + pts[0][0] + " 至 " + last[0] + "，最新 " + fmtV(+last[1]) + " " + (z.u || "")) + '">' + g + "</svg>";
 }
+// against the period before (and a year before, for monthly series): a percentage, or points when the unit is already %
+function seriesMove(z, pts){
+  if (pts.length < 2) return "";
+  const a = +pts[pts.length - 1][1], pc = /%/.test(z.u || ""), arrow = (d, t) => d ? '<span class="rz2003-chg ' + (d > 0 ? "up" : "dn") + '">' + (d > 0 ? "▲ " : "▼ ") + t + "</span>" : '<span class="rz2003-chg">持平</span>';
+  const one = (y, lab) => { if (isNaN(y)) return ""; if (pc) { const d = Math.round((a - y) * 100) / 100; return lab + " " + arrow(d, Math.abs(d) + " 个点"); }
+    if (!(y > 0) || !(a >= 0)) return ""; const p = Math.round((a / y - 1) * 1000) / 10; return lab + " " + arrow(p, Math.abs(p).toFixed(1) + "%"); };
+  const out = [one(+pts[pts.length - 2][1], z.f === "月" ? "环比" : z.f === "年" ? "同比" : "较上期")];
+  if (z.f === "月") { const d = String(pts[pts.length - 1][0]), q = pts.find(q => q[0] === (+d.slice(0, 4) - 1) + d.slice(4)); if (q) out.push(one(+q[1], "同比")); }
+  return out.filter(Boolean).join(" · ");
+}
 function seriesSvg(z){
   const pts = arr(z.p).filter(q => q[1] != null && !isNaN(+q[1])); if (!pts.length) return "";
-  const last = pts[pts.length - 1], sub = (z.f ? z.f + "度 · " : "") + "SMM";
-  return '<figure class="rz2003-sc" data-ryantey2003="series"' + zoomable({t: z.n, u: z.u, sub, rows: pts.map(q => [q[0], +q[1]]), svg: () => seriesChart(z, 920, 380, true)}) +
-    '><figcaption><b>' + esc(z.n) + '</b><span><em>' + fmtV(+last[1]) + "</em> " + esc(z.u || "") + " · " + esc(last[0]) + (z.f ? " · " + esc(z.f) + "度" : "") + "</span></figcaption>" + seriesChart(z.f === "日" || z.f === "周" ? Object.assign({}, z, {p: lastMonths(z.p, z.f === "日" ? 6 : 12)}) : z, 400, 180, false) + "</figure>";
+  const last = pts[pts.length - 1], sub = (z.f ? z.f + "度 · " : "") + "SMM", mv = seriesMove(z, pts);
+  return '<figure class="rz2003-sc" data-ryantey2003="series"' + zoomable({t: z.n, u: z.u, sub, rows: pts.map(q => [q[0], +q[1]]), svg: () => seriesChart(z, 920, 380, true), svgR: rows => seriesChart(Object.assign({}, z, {p: rows}), 920, 380, true)}) +
+    '><figcaption><b>' + esc(z.n) + '</b><span><em>' + fmtV(+last[1]) + "</em> " + esc(z.u || "") + " · " + esc(last[0]) + (z.f ? " · " + esc(z.f) + "度" : "") + "</span>" + (mv ? '<span class="mv">' + mv + "</span>" : "") + "</figcaption>" + seriesChart(z.f === "日" || z.f === "周" ? Object.assign({}, z, {p: lastMonths(z.p, z.f === "日" ? 6 : 12)}) : z, 400, 180, false) + "</figure>";
 }
 // the newest price of a node (its first priced sub), for the chain's segment cards
-function headPrice(key){ for (const z of cdSubs(key)) for (const r of arr(z.prices)) if (r.v != null) return r; return null; }
+function headPrice(key){ for (const z of cdSubs(key)) { const r = leadPrice(z); if (r) return r; } return null; }
+// "12-24", or the month for a monthly figure; nothing when it is the data date itself
+const quoteDay = r => { const d = String(r.d || ""); return !d || d === String(S.cd.updated || "").slice(0, d.length) ? "" : /^\d{4}-\d{2}$/.test(d) ? +d.slice(5) + " 月" : shortD(d); };
 function priceGlance(key){
-  const tiles = cdSubs(key).map(z => [z.n, arr(z.prices).find(r => r.v != null)]).filter(t => t[1]).slice(0, 6);
-  return tiles.length ? '<div class="rz2003-glance" data-ryantey2003="glance">' + tiles.map(([sn, r]) => '<div><span class="sn">' + esc(sn) + '</span><span class="pn" title="' + esc(r.n + (r.s ? " · " + r.s : "")) + '">' + esc(r.n) + "</span><b>" + fmtV(r.v) + "</b><small>" + esc(r.u || "") + "</small>" + chgHtml(r.m1) + "<i>" + esc(shortD(r.d || "")) + " · 近 1 月</i></div>").join("") + "</div>" : "";
+  const tiles = cdSubs(key).map(z => [z.n, leadPrice(z)]).filter(t => t[1]).slice(0, 6);
+  return tiles.length ? '<div class="rz2003-glance" data-ryantey2003="glance">' + tiles.map(([sn, r]) => { const w = chgWeek(r), c = chgLast(r);
+    return '<div><span class="sn">' + esc(sn) + '</span><span class="pn" title="' + esc(r.n + (r.s ? " · " + r.s : "")) + '">' + esc(r.n) + "</span><b>" + fmtV(r.v) + "</b><small>" + esc(r.u || "") + "</small>" + chgHtml(r.m1) + "<i>" + esc(shortD(r.d || "")) + " · 近 1 月</i>" +
+      (c && !priceStale(r) ? '<i class="mv">较上期 ' + (c.d ? (c.d > 0 ? "▲ " : "▼ ") + fmtMove(c.d) : "持平") + (w != null ? " · 周 " + (Math.round(w * 10) ? (w > 0 ? "▲ " : "▼ ") + Math.abs(w).toFixed(1) + "%" : "持平") : "") + "</i>" : "") + "</div>"; }).join("") + "</div>" : "";
 }
 function subNav(key){
   const subs = cdSubs(key), pgs = Object.entries(PAGES).filter(([, pg]) => pg.node === key); if (!subs.length && !pgs.length) return "";
-  return '<nav class="rz2003-subnav" aria-label="细分产业"><span>' + (key.startsWith("power:") ? "数据" : "细分产业") + '</span>' + subs.map((z, i) => '<button type="button" class="rz2003-chip" data-jump="cd-' + i + '">' + esc(z.n) + " <small>" + (arr(z.prices).length + arr(z.series).length) + "</small></button>").join("") +
+  return '<nav class="rz2003-subnav" aria-label="细分产业"><span>' + (key.startsWith("power:") ? "数据" : "细分产业") + '</span>' + (!key.startsWith("power:") && knowOf(key) ? '<button type="button" class="rz2003-chip sec" data-jump="cd-know">核心数据</button>' : "") + subs.map((z, i) => '<button type="button" class="rz2003-chip" data-jump="cd-' + i + '">' + esc(z.n) + " <small>" + (arr(z.prices).length + arr(z.series).length) + "</small></button>").join("") +
     (cdOf(key) && (cdOf(key).proc || cdOf(key).flow) ? '<button type="button" class="rz2003-chip" data-jump="cd-proc">工艺与材料</button>' : "") +
-    pgs.map(([k, pg]) => '<a class="rz2003-chip pg" href="#/p/' + k + '">' + esc(pg.n) + " →</a>").join("") + "</nav>";
+    pgs.map(([k, pg]) => '<a class="rz2003-chip pg" href="#/p/' + k + '">' + esc(pg.n) + " →</a>").join("") + '<button type="button" class="rz2003-chip sec" data-jump="cd-rel">相关资料</button></nav>';
 }
 function subSections(key, color){
   return cdSubs(key).map((z, i) => { const ps = arr(z.prices), ss = arr(z.series);
@@ -3441,10 +3589,172 @@ function segGrid(ch){
       const cnt = [cdCount(key, "prices") && cdCount(key, "prices") + " 个价格", cdCount(key, "series") && cdCount(key, "series") + " 组数据", pwCount(key), n || ch.k !== "power" ? n + " 份资料" : ""].filter(Boolean).join(" · "), hd = ch.k === "power" ? pwHead(key) || (knowOf(key) || {}).head || "" : "";
       return '<a class="seg" href="#/n/' + key + '"><span class="no">' + String(i + 1).padStart(2, "0") + "</span><b>" + esc(nd.n) + "</b><small>" + esc(ch.k === "power" ? PW_DESC[key] || "" : nd.up + " → " + nd.down) + "</small>" +
         (subs.length || pgs.length ? '<span class="subs">' + [...subs.map(z => esc(z.n)), ...pgs.map(([, pg]) => "<em>" + esc(pg.n) + "</em>")].join(" · ") + "</span>" : "") +
-        (ch.k === "power" ? (hd ? '<span class="px hd"><span>' + esc(hd) + "</span></span>" : "") : r ? '<span class="px"><i title="' + esc(r.n) + '">' + esc(r.n) + "</i><span><b>" + fmtV(r.v) + "</b> " + esc(r.u || "") + " " + chgHtml(r.m1) + "</span></span>" : "") +
+        (ch.k === "power" ? (hd ? '<span class="px hd"><span>' + esc(hd) + "</span></span>" : "") : r ? '<span class="px"><i title="' + esc(r.n) + '">' + esc(r.n) + "</i><span><b>" + fmtV(r.v) + "</b> " + esc(r.u || "") + (r.m1 == null ? "" : ' <em class="qd">月</em> ' + chgHtml(r.m1)) + (quoteDay(r) ? ' <em class="qd">' + esc(quoteDay(r)) + "</em>" : "") + "</span></span>" : "") +
         '<span class="cnt">' + cnt + "</span></a>"; }).join("") + "</div></section>";
 }
 const pageCards = key => Object.entries(PAGES).filter(([, pg]) => pg.node === key).map(([k, pg]) => '<a class="rz2003-pagecard" href="#/p/' + k + '"><b>' + esc(pg.n) + " →</b><span>" + esc(pg.lead) + "</span></a>").join("");
+
+/* ---------- quick find and trail (shared by the three libraries) ---------- */
+/* ryantey2003 · this block is the same in the knowledge, trade and cost libraries (ryanzzy-research index.html, ryanzzy-cost index.html,
+   ryanzzy-trade tools/app_ryantey2003.src.html): change one, change all three (each site's test compares its copy's version line).
+   RZFIND v1 — type a few characters in a search box and jump to a page, a price, an indicator, a company, a country or a province in any
+   of the three libraries. Each library lists its own targets after unlocking (RZFIND.publish) and leaves the list where the unlock key lives:
+   this tab's sessionStorage, and localStorage too while "在这台设备记住" is on. The other two read it from there, so nothing is fetched and
+   nothing is listed before unlocking; 锁定 (RZFIND.forget) removes it. A target is [label, hint, hash, kind, more words to match]; the hint
+   can carry the latest number, so "今天多少钱" is often answered in the list itself.
+   The trail (pages opened lately, pages pinned as 常用) is kept the same way and is what the list shows while the box is empty. */
+const RZFIND = (() => {
+  const VERSION = 1, K = "rz2003-find-", KT = "rz2003-trail", KF = "rz2003-find-focus", KEYREC = "rz2003-research-key";
+  const LIBS = {research: ["知识库", "知"], trade: ["贸易库", "贸"], cost: ["成本库", "成"]};
+  const KINDS = [["page", "页面"], ["node", "环节与产品"], ["price", "价格与成本"], ["series", "指标"], ["co", "公司"], ["geo", "国家与省份"], ["entry", "资料"]];
+  const W = {page: 34, node: 30, price: 16, series: 8, co: 20, geo: 22, entry: 4}, PER = {page: 4, node: 5, price: 6, series: 5, co: 4, geo: 4, entry: 4};
+  let me = "", sites = {}, kid = "", own = [], cache = null, box = null, input = null, rows = [], cur = -1, inputs = [];
+  const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
+  const remembered = () => { try { return !!localStorage.getItem(KEYREC); } catch (e) { return false; } };
+  const put = (k, v) => { const s = JSON.stringify(v); try { sessionStorage.setItem(k, s); } catch (e) {} try { remembered() ? localStorage.setItem(k, s) : localStorage.removeItem(k); } catch (e) {} };
+  const get = k => { for (const st of [sessionStorage, localStorage]) { try { const v = JSON.parse(st.getItem(k) || "null"); if (v) return v; } catch (e) {} } return null; };
+  const drop = k => { try { sessionStorage.removeItem(k); } catch (e) {} try { localStorage.removeItem(k); } catch (e) {} };
+  // every library's targets: this one's from memory, the other two from where they left them (same data key only)
+  function all(){
+    if (cache) return cache;
+    cache = own.map(t => [me, t]);
+    for (const lib of Object.keys(LIBS)) if (lib !== me) { const d = get(K + lib); if (d && d.v === VERSION && d.kid === kid) for (const t of d.t) cache.push([lib, t]); }
+    return cache;
+  }
+  function init(o){ me = o.lib; sites = o.sites; kid = o.kid || ""; cache = null; }
+  function publish(list){ own = list.filter(t => t && t[0] && t[2]); cache = null; put(K + me, {v: VERSION, kid, at: new Date().toISOString(), t: own}); }
+  function forget(){ for (const lib of Object.keys(LIBS)) drop(K + lib); drop(KT); own = []; cache = null; }
+  function find(q, limit){
+    const toks = String(q || "").toLowerCase().split(/[\s,，、/]+/).filter(Boolean); if (!toks.length) return [];
+    const out = []; let n0 = 0;
+    for (const [lib, t] of all()) {
+      const label = String(t[0]).toLowerCase(), hay = label + " " + String(t[1] || "").toLowerCase() + " " + String(t[4] || "").toLowerCase(); let s = 0, ok = true, inLabel = 0;
+      for (const w of toks) { const i = label.indexOf(w); if (i >= 0) inLabel++; if (i === 0) s += 60; else if (i > 0) s += 34; else if (hay.includes(w)) s += 10; else { ok = false; break; } }
+      if (!ok) continue;
+      if (inLabel === toks.length) s += 25;   // every word in the name itself beats a match helped by the hint
+      if (label === toks.join(" ") || label === toks.join("")) s += 80;
+      out.push({lib, t, s: s + (W[t[3]] || 0) + (lib === me ? 12 : 0) - n0++ * 1e-4});   // ties keep each library's own order (the main product first)
+    }
+    out.sort((a, b) => b.s - a.s);
+    const n = {}, kept = []; for (const r of out) { const k = r.t[3]; n[k] = (n[k] || 0) + 1; if (n[k] <= (PER[k] || 4)) kept.push(r); if (kept.length >= (limit || 22)) break; }
+    return kept;
+  }
+  const href = (lib, hash) => (lib === me ? "" : sites[lib] || "") + hash;
+  /* the trail */
+  const trail = () => { const d = get(KT); return d && d.kid === kid ? d : {kid, pins: [], seen: []}; };
+  function visit(hash, title){
+    if (!title || !hash || hash === "#/" || hash === "#") return; const d = trail(), same = r => r[0] === me && r[1] === hash;
+    d.seen = [[me, hash, title, Date.now()], ...d.seen.filter(r => !same(r))].slice(0, 24); put(KT, d);
+  }
+  const pinned = hash => trail().pins.some(r => r[0] === me && r[1] === hash);
+  function pin(hash, title){ const d = trail(), i = d.pins.findIndex(r => r[0] === me && r[1] === hash); if (i >= 0) d.pins.splice(i, 1); else d.pins = [[me, hash, title], ...d.pins].slice(0, 16); put(KT, d); return i < 0; }
+  const seal = lib => '<i class="lb" data-lib="' + lib + '" title="' + LIBS[lib][0] + '">' + LIBS[lib][1] + "</i>";
+  // the pinned and the lately opened pages as chips, for a home page (max: how many of the lately opened)
+  function trailHtml(max){
+    const d = trail(), pins = d.pins, seen = d.seen.filter(r => !pins.some(p => p[0] === r[0] && p[1] === r[1])).slice(0, max || 8);
+    const chip = r => '<a href="' + esc(href(r[0], r[1])) + '">' + seal(r[0]) + "<span>" + esc(r[2]) + "</span></a>";
+    return pins.length || seen.length ? '<div class="rz2003-trail" data-ryantey2003="trail">' + (pins.length ? '<div><b>常用</b>' + pins.map(chip).join("") + "</div>" : "") +
+      (seen.length ? '<div><b>最近看过</b>' + seen.map(chip).join("") + "</div>" : "") + "</div>" : "";
+  }
+  /* the list under a search box */
+  const mark = (s, toks) => { let h = esc(s); for (const w of toks) { if (!w) continue; const i = h.toLowerCase().indexOf(esc(w)); if (i >= 0 && !/[<>&]/.test(w)) h = h.slice(0, i) + "<mark>" + h.slice(i, i + esc(w).length) + "</mark>" + h.slice(i + esc(w).length); } return h; };
+  const hint = s => esc(s).replace(/(▲[\d.,]+%?)/g, '<em class="up">$1</em>').replace(/(▼[\d.,]+%?)/g, '<em class="dn">$1</em>');
+  function draw(){
+    if (!input) return; const q = input.value.trim(), toks = q.toLowerCase().split(/[\s,，、/]+/).filter(Boolean); let h = "";
+    if (!q) { const d = trail(), list = [...d.pins.map(r => [r, "常用"]), ...d.seen.filter(r => !d.pins.some(p => p[0] === r[0] && p[1] === r[1])).slice(0, 8).map(r => [r, "最近看过"])];
+      rows = list.map(([r]) => ({lib: r[0], t: [r[2], "", r[1], "page"]})); let last = "";
+      h = list.map(([r, g], i) => (g !== last ? '<div class="gh">' + (last = g) + "</div>" : "") + '<a role="option" id="rzf' + i + '" data-i="' + i + '" href="' + esc(href(r[0], r[1])) + '">' + seal(r[0]) + '<span class="l">' + esc(r[2]) + "</span></a>").join("") +
+        '<div class="tip">输入名称直接跳转：页面、价格、指标、公司、国家、省份。↑ ↓ 选，回车打开，Esc 收起。</div>';
+    } else { const hits = find(q); rows = [];
+      // the group that holds the best match comes first
+      for (const [k, name] of KINDS.map(x => [x, hits.findIndex(r => r.t[3] === x[0])]).filter(z => z[1] >= 0).sort((a, b) => a[1] - b[1]).map(z => z[0])) { const g = hits.filter(r => r.t[3] === k); h += '<div class="gh">' + name + "</div>";
+        for (const r of g) { const i = rows.push(r) - 1; h += '<a role="option" id="rzf' + i + '" data-i="' + i + '" href="' + esc(href(r.lib, r.t[2])) + '">' + (r.lib === me ? "" : seal(r.lib)) + '<span class="l">' + mark(r.t[0], toks) + "</span>" + (r.t[1] ? '<span class="h">' + hint(r.t[1]) + "</span>" : "") + "</a>"; } }
+      h = h || '<div class="tip">没有叫这个名字的页面、价格、指标或公司。' + (me === "research" ? "下面是按正文搜到的资料。" : "换个词试试；资料正文在知识库里搜。") + "</div>";
+    }
+    box.innerHTML = h; cur = -1; place();
+    box.hidden = false; input.setAttribute("aria-expanded", "true");
+  }
+  function place(){ if (!input || !box) return; const r = (input.closest("label,form") || input).getBoundingClientRect(), w = Math.min(innerWidth - 16, Math.max(r.width, 34 * parseFloat(getComputedStyle(document.documentElement).fontSize)));
+    box.style.top = Math.round(r.bottom + 4) + "px"; box.style.left = Math.round(Math.max(8, Math.min(r.left, innerWidth - w - 8))) + "px"; box.style.width = Math.round(w) + "px"; box.style.maxHeight = Math.max(160, innerHeight - r.bottom - 16) + "px"; }
+  function close(){ if (box) box.hidden = true; if (input) { input.setAttribute("aria-expanded", "false"); input.removeAttribute("aria-activedescendant"); } cur = -1; }
+  function move(d){ const n = rows.length; if (!n) return; cur = (cur + d + n + (cur < 0 && d < 0 ? 1 : 0)) % n; box.querySelectorAll("a").forEach((a, i) => a.classList.toggle("on", i === cur));
+    const a = box.querySelector("a.on"); if (a) { a.scrollIntoView({block: "nearest"}); input.setAttribute("aria-activedescendant", a.id); } }
+  // remember which row to show on the page it opens (land() finds it there)
+  function go(r){ if (!r) return; try { sessionStorage.setItem(KF, JSON.stringify({lib: r.lib, text: r.t[0], at: Date.now()})); } catch (e) {} close(); if (input) input.blur(); }
+  function attach(el, opt){
+    inputs = inputs.filter(e => e.isConnected); if (!el || inputs.includes(el)) return; inputs.push(el); const first = !!(opt && opt.first);
+    if (!box) { box = document.createElement("div"); box.className = "rz2003-find"; box.id = "rzFind"; box.hidden = true; box.setAttribute("role", "listbox"); box.setAttribute("aria-label", "快速查找"); box.dataset.ryantey2003 = "find"; document.body.appendChild(box);
+      box.addEventListener("mousedown", ev => ev.preventDefault());   // keep the box focused while a row is clicked
+      box.addEventListener("click", ev => { const a = ev.target.closest("a[data-i]"); if (a) go(rows[+a.dataset.i]); });
+      addEventListener("resize", () => { if (!box.hidden) place(); }); addEventListener("scroll", () => { if (!box.hidden) place(); }, {passive: true}); }
+    el.setAttribute("role", "combobox"); el.setAttribute("aria-controls", "rzFind"); el.setAttribute("aria-expanded", "false"); el.setAttribute("aria-autocomplete", "list");
+    el.addEventListener("focus", () => { input = el; draw(); });
+    el.addEventListener("input", () => { input = el; draw(); });
+    el.addEventListener("blur", () => setTimeout(() => { if (document.activeElement !== el) close(); }, 120));
+    el.addEventListener("keydown", ev => { if (ev.isComposing) return;
+      if (ev.key === "ArrowDown" || ev.key === "ArrowUp") { if (box.hidden) draw(); else move(ev.key === "ArrowDown" ? 1 : -1); ev.preventDefault(); }
+      else if (ev.key === "Enter" && !box.hidden && (cur >= 0 || (first && rows.length && el.value.trim()))) { const r = rows[Math.max(0, cur)]; ev.preventDefault(); ev.stopPropagation(); go(r); location.href = href(r.lib, r.t[2]); }
+      else if (ev.key === "Escape" && !box.hidden) { close(); ev.preventDefault(); ev.stopPropagation(); } });   // preventDefault: a search field would clear itself and the list would come back
+  }
+  // "/" or Ctrl / ⌘ + K puts the cursor in the search box on screen
+  document.addEventListener("keydown", ev => { const t = ev.target, typing = t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
+    if ((ev.key === "/" && !typing && !ev.ctrlKey && !ev.metaKey && !ev.altKey) || ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === "k")) { const el = inputs.find(e => e.offsetParent !== null); if (el) { ev.preventDefault(); el.focus(); el.select(); } } });
+  // after a page is drawn: scroll to the row the list pointed at, open what hides it, and mark it for a moment
+  function land(view){
+    let f = null; try { f = JSON.parse(sessionStorage.getItem(KF) || "null"); sessionStorage.removeItem(KF); } catch (e) {}
+    if (!f || f.lib !== me || Date.now() - f.at > 15000 || !view) return false;
+    // the row of a table first, then a chart's caption, then headings and cards
+    const want = String(f.text).trim(), tail = want.split(" · ").pop(), els = ["td", "figcaption b", "th", "h2, h3", ".pn, a.seg b"].flatMap(s => [...view.querySelectorAll(s)]);
+    const el = els.find(e => e.textContent.trim() === want) || els.find(e => e.children.length === 0 && e.textContent.trim() === tail); if (!el) return false;
+    for (let p = el; p && p !== view; p = p.parentElement) { if (p.tagName === "DETAILS") p.open = true; if (p.tagName === "TR" && getComputedStyle(p).display === "none") { const w = p.closest(".rz2003-tw"); if (w) w.classList.add("all"); } }
+    const row = el.closest("tr, figure, .seg, section") || el; row.classList.add("rz2003-found"); setTimeout(() => row.classList.remove("rz2003-found"), 2600);
+    requestAnimationFrame(() => row.scrollIntoView({block: "center"})); return true;
+  }
+  return {VERSION, init, publish, forget, find, attach, land, visit, pin, pinned, trailHtml, close};
+})();
+/* ryantey2003 · what the quick find can jump to in this library, and where it is hooked in (RZFIND is shared with the trade and cost libraries) */
+const libUrl = n => location.pathname.includes("/ryanzzy-") ? new URL("../ryanzzy-" + n + "/", location.href).href : LIB[n];
+function findTargets(){
+  const out = [], seen = new Set(), add = (label, hint, hash, kind, words) => { const k = kind + "|" + label + "|" + hash; if (label && !seen.has(k)) { seen.add(k); out.push([String(label), hint || "", hash, kind, words || ""]); } };
+  const chg = v => v == null || isNaN(v) ? "" : v > 0 ? " ▲" + Math.abs(v).toFixed(1) + "%" : v < 0 ? " ▼" + Math.abs(v).toFixed(1) + "%" : " 持平";
+  add("最近更新", "新加和更新的资料", "#/r", "page"); add("近 7 天资料", "", "#/w", "page"); add("全部资料", "", "#/a", "page"); add("国家与地区", "按国家看资料", "#/g", "page", "地图 海外");
+  if (S.fin) add("财报分析", "A 股光伏、储能公司财报", "#/f", "page", "上市公司 毛利率 营收 净利");
+  add("贸易数据", "腾道 · GTT · SMM 海关数据", "#/x", "page", "进出口 出口 进口 海关");
+  for (const src of TRADE_SRC) { add(src.n + "贸易数据", src.lead, "#/x/" + src.k, "page", src.full); for (const sg of tradeSegs(src)) add(src.n + " · " + sg.n, "贸易数据", "#/x/" + src.k + "/" + sg.k, "node", "进出口 出口"); }
+  const cost = costOf();
+  if (cost) for (const m of cost.models) add(m.n + " 成本拆解", (m.chain === "ess" ? "储能" : "光伏") + "成本树 · 价格联动测算" + (m.tax ? " · " + m.tax : ""), "#/k/" + m.k, "page", "成本 成本树 联动 测算 " + (m.chain === "ess" ? "储能成本拆解 电芯 系统" : "组件成本拆解 硅片 电池片"));
+  for (const [k, pg] of Object.entries(PAGES)) add(pg.n, "整页工具", "#/p/" + k, "page", pg.lead || "");
+  for (const ch of CHAINS) { const name = ch.n.replace("产业链", "");
+    add(ch.n, ch.nodes.length + " " + (ch.unit || "个环节"), "#/c/" + ch.k, "page");
+    for (const nd of ch.nodes) { const key = ch.k + ":" + nd.k;
+      add(nd.n, name + " · " + (ch.unit ? "板块" : "环节"), "#/n/" + key, "node", nd.up + " " + nd.down);
+      cdSubs(key).forEach((z, i) => { const at = name + " · " + nd.n + (z.n !== nd.n ? " · " + z.n : ""), hash = "#/n/" + key + "/" + i;
+        if (z.n !== nd.n) add(z.n, name + " · " + nd.n, hash, "node");
+        for (const r of arr(z.prices)) if (r.v != null) add(r.n, fmtV(r.v) + " " + (r.u || "") + " · " + shortD(r.d || "") + chg(r.m1), hash, "price", at + " " + (r.s || "") + " " + (r.c || ""));
+        for (const s of arr(z.series)) { const l = arr(s.p)[arr(s.p).length - 1]; add(s.n, l ? fmtV(l[1]) + " " + (s.u || "") + " · " + l[0] : s.u || "", hash, "series", at + " " + (s.m || "")); } }); } }
+  if (cdSubs("power:spot").length || S.pm) { add("按省份查", "各省电力市场对比", "#/m", "page", "电力 电价 省份 各省"); add("电力市场规则", "一度电的钱怎么算 · 全国文件", "#/m/rules", "page", "市场规则 现货 容量电价 机制电价 136 号 114 号");
+    for (const p of PW_NAMES) { const z = pwGet(pwM("stage"), p), da = pwGet(pwM("da"), p); add(p + "电力市场", [z && z.t, da && "现货均价 " + pwFmt(pwM("da"), da.v) + " 元/兆瓦时"].filter(Boolean).join(" · "), pwHref(p), "geo", "电价 现货 分时 峰谷 机制电价 容量电价 " + arr(PW_ALIAS[p]).join(" ") + " " + (PW_P.find(q => q[0] === p) || [])[1]); } }
+  if (S.fin) for (const c of S.fin.companies) add(c.n, c.t + " · " + c.s + " · 财报", "#/f/c/" + c.t, "co", arr(c.also).join(" "));
+  for (const [code, e] of S.byC) if (e.d.size && S.cname.get(code)) add(S.cname.get(code), "资料 " + e.d.size + " 份", "#/g/" + code, "geo", code);
+  for (const x of S.items) add(x.title, typeOf(x.type).n + (x.date ? " · " + x.date : ""), "#/e/" + encodeURIComponent(x.id), "entry", arr(x.tags).join(" ") + " " + (x.en || "") + " " + (x.topic || ""));
+  return out;
+}
+function findPublish(){ RZFIND.init({lib: "research", sites: {trade: libUrl("trade"), cost: libUrl("cost")}, kid: S.kid}); RZFIND.publish(findTargets()); RZFIND.attach($("q")); freshLine(); }
+// ryantey2003 · how fresh the data is, in this device's own clock, and when the next prices land (the SMM refresh goes online about 13:15 Kuala Lumpur time on weekdays)
+const rzPad = n => String(n).padStart(2, "0");
+const rzWhen = iso => { const d = new Date(iso); return isNaN(d) ? "" : rzPad(d.getMonth() + 1) + "-" + rzPad(d.getDate()) + " " + rzPad(d.getHours()) + ":" + rzPad(d.getMinutes()); };
+const rzSmmAt = () => { const d = new Date(Date.UTC(2026, 0, 5, 5, 15)); return rzPad(d.getHours()) + ":" + rzPad(d.getMinutes()); };
+function freshLine(note){ $("synced").innerHTML = note ? esc(note) : (S.exportedAt ? "<span>资料同步 " + esc(rzWhen(S.exportedAt)) + "</span>" : "") + (S.cd && S.cd.updated ? "<span>SMM 价格到 " + esc(String(S.cd.updated).slice(5)) + "</span><span>工作日 " + rzSmmAt() + " 后有新价格</span>" : ""); }
+const PIN_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/></svg>';
+// after a page is drawn: the home search box, the row the quick find pointed at, the trail, and the pin beside the title
+function findAfter(kind){
+  RZFIND.attach($("hq")); RZFIND.land($("view"));
+  const h1 = document.querySelector("#view .rz2003-head h1, #view .rz2003-reader h1"), title = h1 ? h1.textContent.trim().slice(0, 40) : "", hash = location.hash;
+  if (kind === "q" || !title || hash.length < 3) return;
+  RZFIND.visit(hash, title);
+  if (!h1.querySelector(".rz2003-pin")) h1.insertAdjacentHTML("beforeend", '<button type="button" class="rz2003-pin" data-pin data-lib="research" aria-pressed="' + RZFIND.pinned(hash) + '" title="设为常用：在搜索框和首页一点就到" aria-label="设为常用">' + PIN_SVG + "</button>");
+}
+document.addEventListener("click", ev => { const b = ev.target.closest && ev.target.closest("[data-pin]"); if (!b) return; const h1 = b.closest("h1"), title = h1 ? h1.textContent.trim().slice(0, 40) : ""; b.setAttribute("aria-pressed", RZFIND.pin(location.hash, title)); });
 
 /* ---------- 电力市场 ----------
    ryantey2003 · the power-market topic, a third line beside the PV and storage chains. Prices and volumes are the SMM series under
@@ -3851,7 +4161,7 @@ function powerMarket(inp){
 /* ---------- views ---------- */
 function badge(x){ const t = typeOf(x.type); return '<span class="rz2003-badge"><i style="background:' + t.c + '"></i>' + esc(t.n) + "</span>"; }
 function card(x){
-  let inner = '<div class="rz2003-meta">' + badge(x) + (x.sector ? "<span>" + esc(SECTORS[x.sector] || "") + "</span>" : "") + (x.topic ? "<span>· " + esc(x.topic) + "</span>" : "") + '<span class="dt">' + esc(x.date || x.period || "") + "</span></div><h3>" + esc(x.title) + "</h3>";
+  let inner = '<div class="rz2003-meta">' + badge(x) + (x.sector ? "<span>" + esc(SECTORS[x.sector] || "") + "</span>" : "") + (x.topic ? "<span>· " + esc(x.topic) + "</span>" : "") + newTag(x) + '<span class="dt">' + esc(x.date || x.period || "") + "</span></div><h3>" + esc(x.title) + "</h3>";
   const m0 = arr(x.metrics)[0];
   if (x.type === "price" && m0) inner += '<div class="rz2003-pv"><span class="v">' + esc(m0.v) + '</span><span class="u">' + esc(m0.u || "") + "</span></div>";
   else inner += "<p>" + esc(x.summary || "") + "</p>";
@@ -3869,6 +4179,20 @@ function listView(title, list, filterType, note){
   const shown = filterType ? list.filter(x => x.type === filterType) : list;
   return '<div class="rz2003-head"><h1>' + esc(title) + '</h1><span class="count">' + shown.length + " 份</span>" + (shown.length ? xlBtn(() => xlList(title, shown)) : "") + "</div>" + (note ? '<p class="rz2003-note">' + esc(note) + "</p>" : "") + listBody(list, filterType);
 }
+const RECENT_SHOW = 60;
+function recentView(){
+  const all = S.items.slice().sort(byDate), types = TYPE_ORDER.filter(k => all.some(x => x.type === k)), shown = filterType ? all.filter(x => x.type === filterType) : all, fresh = shown.filter(isNew).length;
+  const today = new Date(), iso = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"), t0 = iso(today), t1 = iso(new Date(today.getTime() - 864e5));
+  const dayName = d => (d === t0 ? "今天 · " : d === t1 ? "昨天 · " : "") + d.slice(5) + (isNaN(Date.parse(d)) ? "" : " 周" + "日一二三四五六"[new Date(d + "T00:00:00").getDay()]);
+  let h = '<div class="rz2003-head"><h1>最近更新</h1><span class="count">' + shown.length + " 份" + (fresh ? " · " + fresh + " 份是 " + esc(S.since.slice(5)) + " 以来更新的" : "") + "</span>" + (shown.length ? xlBtn(() => xlList("最近更新", shown)) : "") + '</div><p class="rz2003-note">按更新日期排列，最新的在前；一行一份，点开看全文。</p>';
+  if (types.length > 1) h += '<div class="rz2003-chips" role="group" aria-label="类型"><button class="rz2003-chip" data-ft="" aria-pressed="' + !filterType + '">全部 ' + all.length + "</button>" + types.map(k => '<button class="rz2003-chip" data-ft="' + k + '" aria-pressed="' + (filterType === k) + '">' + TYPES[k].n + " " + all.filter(x => x.type === k).length + "</button>").join("") + "</div>";
+  if (!shown.length) return h + '<div class="rz2003-empty">这里还没有资料。</div>';
+  let n = 0, body = "", last = null, open = false;
+  for (const x of shown) { const d = dateKey(x).slice(0, 10), hide = n >= RECENT_SHOW;
+    if (d !== last) { if (open) body += "</ul>"; body += '<h3 class="rz2003-day' + (hide ? " x" : "") + '">' + esc(dayName(d)) + '</h3><ul class="rz2003-recent' + (hide ? " x" : "") + '">'; open = true; last = d; }
+    body += "<li" + (hide ? ' class="x"' : "") + '><a href="#/e/' + encodeURIComponent(x.id) + '"><span>' + esc(x.title) + newTag(x) + "</span>" + (x.date && x.date !== d ? "<time>" + esc(String(x.date).slice(5)) + " 的资料</time>" : "") + badge(x) + "</a></li>"; n++; }
+  return h + '<div class="rz2003-fold rz2003-days" data-ryantey2003="recent">' + body + "</ul></div>" + (shown.length > RECENT_SHOW ? '<button type="button" class="rz2003-chip rz2003-pmore" data-pmore>展开其余 ' + (shown.length - RECENT_SHOW) + " 份</button>" : "");
+}
 function lane(ch){
   const shown = new Set();
   const rows = ch.nodes.map(nd => {
@@ -3877,7 +4201,10 @@ function lane(ch){
     const ex = list.filter(x => !shown.has(x.id)).sort((a, b) => tool(a) - tool(b) || a._n.length - b._n.length || byDate(a, b)).slice(0, 2);
     ex.forEach(x => shown.add(x.id));
     const kn = knowOf(key);
-    const hd = pwHead(key) || (kn && kn.head) || "", exHtml = hd ? '<i>要点：</i><a class="hd" href="#/n/' + key + '" title="' + esc(hd) + '">' + esc(hd) + "</a>"
+    const lp = ch.k === "power" ? null : headPrice(key), hd0 = pwHead(key) || (kn && kn.head) || "";
+    // a 要点 that is itself a dated price ("…（12-09）") goes stale within days: the live SMM price stands in for it
+    const live = lp && !priceStale(lp) && (!hd0 || /（\d{2}-\d{2}）\s*$/.test(hd0)) ? '<i>最新：</i><a class="hd px" href="#/n/' + key + '" title="' + esc(lp.n + "（" + (lp.d || "") + "），SMM；涨跌为近 1 月") + '"><span>' + esc(lp.n) + " <b>" + fmtV(lp.v) + "</b> " + esc(lp.u || "") + (lp.m1 == null ? "" : ' <small>月</small> ' + chgHtml(lp.m1)) + (quoteDay(lp) ? " · " + esc(quoteDay(lp)) : "") + "</span></a>" : "";
+    const hd = live ? "" : hd0, exHtml = live ? live : hd ? '<i>要点：</i><a class="hd" href="#/n/' + key + '" title="' + esc(hd) + '">' + esc(hd) + "</a>"
       : ex.length ? "<i>例：</i>" + ex.map(x => { const f = x._c.size === 1 ? flag([...x._c][0]) : ""; return '<a href="#/e/' + encodeURIComponent(x.id) + '" title="' + esc(x.title) + '">' + (f ? '<span class="fl" aria-hidden="true">' + f + "</span>" : "") + esc(x.title) + "</a>"; }).join("") : "";
     return '<div class="rz2003-row' + (list.length ? "" : " empty") + '"><span class="up">' + esc(nd.up) + '</span><span class="ar" aria-hidden="true">→</span>' +
       '<a class="nd" href="#/n/' + key + '"><b>' + esc(nd.n) + "</b><em>" + list.length + " 份</em><small>" + esc(nd.up + " → " + nd.n + " → " + nd.down) + "</small></a>" +
@@ -3894,15 +4221,15 @@ function home(){
   let h = '<section class="rz2003-hero" data-ryantey2003="hero"><div>' +
     '<h1>光储·硅/锂研究</h1>' +
     '<p class="rz2003-lede">' + (G ? G + "个国家与地区的" : "") + N + "份光储资料：价格怎么走、政策怎么变、谁在做什么。</p>" +
-    '<form class="rz2003-hs" id="heroSearch" role="search"><input id="hq" type="search" placeholder="输入公司、产品、地区或政策" aria-label="搜索资料" autocomplete="off"><button type="submit">搜索资料 →</button></form>' +
+    '<form class="rz2003-hs" id="heroSearch" role="search"><input id="hq" type="search" placeholder="输入价格、公司、产品、省份或政策" aria-label="搜索资料和快速查找" autocomplete="off"><button type="submit">搜索资料 →</button></form>' +
     (often.length ? '<div class="rz2003-often"><span>常查：</span>' + often.map(t => '<a href="#/q/' + encodeURIComponent(t) + '">' + esc(t) + "</a>").join("") + "</div>" : "") +
     (S.exportedAt ? '<div class="rz2003-asof">资料整理 ' + esc(S.exportedAt.slice(0, 10)) + "</div>" : "") +
     '</div><figure class="rz2003-map">' + mapHtml() + legendHtml() + "</figure></section>";
   h += '<section class="rz2003-kpis" aria-label="资料概况">' + [[N, "份资料", "#/a"], [pv, "光伏相关", "#/s/pv"], [ess, "储能相关", "#/s/ess"], [G, "国家与地区", "#/g"], [recent7, "近 7 天资料", "#/w"]]
-    .map(([v, l, href]) => '<a class="rz2003-kpi" href="' + href + '"><b>' + v.toLocaleString("en-US") + "</b><span>" + l + " ↗</span></a>").join("") + "</section>";
-  h += '<section class="rz2003-flowbox" data-ryantey2003="flow"><div class="hd"><h2>光储从原料到终端，再到电力市场</h2><a href="#/p/storage-teardown">储能拆解平台 →</a></div>' + CHAINS.map(lane).join("") + "</section>";
+    .map(([v, l, href]) => '<a class="rz2003-kpi" href="' + href + '"><b>' + v.toLocaleString("en-US") + "</b><span>" + l + " ↗</span></a>").join("") + "</section>" + RZFIND.trailHtml(8);
+  h += '<section class="rz2003-flowbox" data-ryantey2003="flow"><div class="hd"><h2>光储从原料到终端，再到电力市场</h2><span class="lk"><a href="#/k">组件成本拆解 →</a><a href="#/k/ess-314">储能成本拆解 →</a><a href="#/p/storage-teardown">储能拆解平台 →</a></span></div>' + CHAINS.map(lane).join("") + "</section>";
   const rec = S.items.slice().sort(byDate).slice(0, 10);
-  h += '<div class="rz2003-sec"><h2>最近更新</h2><a class="more" href="#/r">全部 →</a></div><ul class="rz2003-recent">' + rec.map(x => '<li><a href="#/e/' + encodeURIComponent(x.id) + '"><time>' + esc(dateKey(x).slice(0, 10)) + "</time><span>" + esc(x.title) + "</span>" + badge(x) + "</a></li>").join("") + "</ul>";
+  h += '<div class="rz2003-sec"><h2>最近更新</h2><a class="more" href="#/r">全部 →</a></div><ul class="rz2003-recent">' + rec.map(x => '<li><a href="#/e/' + encodeURIComponent(x.id) + '"><time>' + esc(dateKey(x).slice(0, 10)) + "</time><span>" + esc(x.title) + newTag(x) + "</span>" + badge(x) + "</a></li>").join("") + "</ul>";
   return h;
 }
 function geoView(){
@@ -3937,8 +4264,15 @@ function reader(x){
   if (arr(x.metrics).length) h += '<div class="rz2003-metrics">' + x.metrics.map(m => '<div class="rz2003-metric"><div class="l">' + esc(m.l) + '</div><div class="v">' + esc(m.v) + (m.u ? "<small>" + esc(m.u) + "</small>" : "") + "</div>" + (m.d ? '<div class="d">' + esc(m.d) + "</div>" : "") + "</div>").join("") + "</div>";
   if (x.chart) { const svg = chartSvg(x.chart); if (svg) h += '<figure class="rz2003-chart"' + zoomable({t: x.chart.title || x.title, u: x.chart.unit || "", sub: "", rows: arr(x.chart.labels).map((l, k) => [l, Number(arr(x.chart.values)[k])]), svg: () => svg}) + '><figcaption>' + esc(x.chart.title || "") + "<span>单位：" + esc(x.chart.unit || "") + "</span></figcaption>" + svg + "</figure>"; }
   if (arr(x.takeaways).length) h += '<div class="rz2003-h">核心结论</div><ol class="rz2003-take">' + x.takeaways.map(t => "<li>" + inline(t) + "</li>").join("") + "</ol>";
-  if (x.body) h += '<div class="rz2003-body">' + md(x.body) + "</div>";
-  if (arr(x.tables).length) h += '<div class="rz2003-h">数据表</div>' + x.tables.map(tableBlock).join("");
+  const toc = []; let bodyHtml = "";
+  if (x.body) { let k = 0; bodyHtml = md(x.body).replace(/<h([34])>([\s\S]*?)<\/h\1>/g, (m, lv, inner) => { const id = "toc-" + (++k); toc.push([id, inner.replace(/<[^>]+>/g, ""), lv]); return "<h" + lv + ' id="' + id + '">' + inner + "</h" + lv + ">"; }); }
+  if (toc.length >= 4) { const top = toc.some(z => z[2] === "3") ? toc.filter(z => z[2] === "3") : toc, pick = top.length >= 3 ? top : toc;   // the upper level when there are enough of them
+    const at = h.lastIndexOf('<p class="rz2003-acts">');
+    h = h.slice(0, at) + '<nav class="rz2003-toc" aria-label="目录" data-ryantey2003="contents"><span>目录</span>' + (arr(x.takeaways).length ? '<button type="button" class="rz2003-chip" data-jump="toc-take">核心结论</button>' : "") +
+      pick.slice(0, 24).map(z => '<button type="button" class="rz2003-chip" data-jump="' + z[0] + '">' + z[1] + "</button>").join("") + (arr(x.tables).length ? '<button type="button" class="rz2003-chip" data-jump="toc-tables">数据表 ' + x.tables.length + "</button>" : "") + "</nav>" + h.slice(at); }
+  h = h.replace('<div class="rz2003-h">核心结论</div>', '<div class="rz2003-h" id="toc-take">核心结论</div>');
+  if (x.body) h += '<div class="rz2003-body">' + bodyHtml + "</div>";
+  if (arr(x.tables).length) h += '<div class="rz2003-h" id="toc-tables">数据表</div>' + x.tables.map(tableBlock).join("");
   if (arr(x.notes).length) h += '<div class="rz2003-notes"><h5>口径提示</h5><ul>' + x.notes.map(n => "<li>" + inline(n) + "</li>").join("") + "</ul></div>";
   const rel = arr(x.rel).map(id => S.byId.get(id)).filter(Boolean);
   if (rel.length) h += '<div class="rz2003-h">相关条目</div><div class="rz2003-rel">' + rel.map(r => '<a href="#/e/' + encodeURIComponent(r.id) + '">' + esc(r.title) + "</a>").join("") + "</div>";
@@ -3950,14 +4284,35 @@ function reader(x){
 }
 
 /* ---------- routing ---------- */
-let filterType = "", lastRoute = "";
+let filterType = "", lastRoute = "", keepY = false;
+/* ryantey2003 · every history entry gets a number (history.state.rz); what was on screen is kept for this tab and put back on back / forward / reload */
+const POS_KEY = "rz2003-pos";
+let POS = {}, posN = 0, posCur = null, posHash = "";
+try { const o = JSON.parse(sessionStorage.getItem(POS_KEY) || "{}") || {}; POS = o.e || {}; posN = +o.n || 0; history.scrollRestoration = "manual"; } catch (e) { POS = {}; }
+const posFolds = () => [...$("view").querySelectorAll(".rz2003-pt, .rz2003-fold")].map((el, i) => el.classList.contains("all") ? i : -1).filter(i => i >= 0);
+function posLeave(){
+  if (posCur == null) return;
+  POS[posCur] = {h: posHash, y: Math.round(window.scrollY), f: filterType, o: posFolds()};
+  const ks = Object.keys(POS).map(Number).sort((a, b) => a - b); while (ks.length > 80) delete POS[ks.shift()];
+  try { sessionStorage.setItem(POS_KEY, JSON.stringify({n: posN, e: POS})); } catch (e) {}
+}
+// → what was kept for this entry when he is returning to it, else null (a new entry, or the same one drawn again)
+function posEnter(){
+  const st = history.state, n = st && typeof st.rz === "number" ? st.rz : null;
+  if (n != null && n === posCur) return null;
+  posLeave();
+  if (n == null) { posCur = ++posN; try { history.replaceState({rz: posCur}, ""); } catch (e) {} posHash = location.hash; return null; }
+  posCur = n; posN = Math.max(posN, n); posHash = location.hash; const p = POS[n]; return p && p.h === location.hash ? p : null;
+}
+window.addEventListener("pagehide", posLeave);
 const menu = open => { document.body.classList.toggle("rz2003-menu-open", open); $("menuBtn").setAttribute("aria-expanded", String(open)); $("scrim").hidden = !open; };
 function route(){
   const hash = decodeURIComponent(location.hash.replace(/^#\/?/, "")), [kind, ...rest] = hash.split("/");
   let arg = rest.join("/"), subJump = null;
   if (kind === "n") { const m = arg.match(/^(.+)\/(\d+)$/); if (m) { arg = m[1]; subJump = m[2]; } }
   if (/^n\/(pv|ess):power(\/|$)/.test(hash)) { location.replace("#/c/power"); return; }  // the two old 电力 segments became the 电力市场 topic
-  if (hash !== lastRoute) { filterType = ""; lastRoute = hash; }
+  const back = posEnter();
+  if (hash !== lastRoute) { filterType = back ? back.f || "" : ""; lastRoute = hash; }
   let h, crumb = [], nav = "", page = kind || "home";
   ZOOM.length = 0; XLS.length = 0; closeZoom(); TI.mount = null; TI.active = ""; ctPlay(false);
   if (kind === "e") { const x = S.byId.get(arg); h = x ? reader(x) : '<div class="rz2003-empty">找不到这条资料。<br><br><a href="#/">回到首页</a></div>';
@@ -4015,7 +4370,7 @@ function route(){
   else if (kind === "s" && (arg === "pv" || arg === "ess")) { const t = arg === "pv" ? "光伏相关" : "储能相关"; h = listView(t, S.items.filter(x => x.sector === arg || x.sector === "pvess"), filterType, "含光储综合类资料。"); crumb = [[t]]; }
   else if (kind === "a") { h = listView("全部资料", S.items, filterType, ""); crumb = [["全部资料"]]; }
   else if (kind === "w") { h = listView("近 7 天资料", lastWeek(), filterType, "按资料本身的日期，统计同步日之前 7 天内的资料。"); crumb = [["近 7 天资料"]]; }
-  else if (kind === "r") { h = listView("最近更新", S.items, filterType, "按更新日期排列，最新的在前。"); crumb = [["最近更新"]]; nav = "#/r"; }
+  else if (kind === "r") { h = recentView(); crumb = [["最近更新"]]; nav = "#/r"; }
   else if (kind === "q" && arg) { $("q").value = arg; h = listView("搜索：" + arg, search(arg), filterType, ""); const ph = pwSearchHint(arg); if (ph) { const i = h.indexOf("</div>", h.indexOf('class="rz2003-head"')) + 6; h = h.slice(0, i) + ph + h.slice(i).replace("这里还没有资料。", "资料库条目里没有；价格和规则看上面这一页。"); } crumb = [["搜索"], [arg]]; page = "q"; }
   else { h = home(); page = "home"; nav = "#/"; }
   // ryantey2003 · the same product / country / company in the trade and cost libraries, right under the page head
@@ -4024,6 +4379,7 @@ function route(){
   $("view").innerHTML = h;
   xlTables($("view"));
   if (PW.pick) { PW.pick = 0; const sel = $("pwPick"); if (sel) sel.focus({preventScroll: true}); }
+  findAfter(kind);
   if (TI.mount) { const m = TI.mount; TI.mount = null; m(); }
   if (page === "k") ctMount(); else CM.hash = "";
   document.body.dataset.page = page;
@@ -4034,10 +4390,13 @@ function route(){
   if (inCh) openFold(inCh, true);
   if (kind === "n" && arg.includes(":")) openFold(arg, true);
   if (kind === "x" && arg) openFold("trade:" + arg.split("/")[0], true);
-  if (kind !== "q") { $("q").value = ""; window.scrollTo(0, 0); }
+  if (back && arr(back.o).length) { const fs = [...$("view").querySelectorAll(".rz2003-pt, .rz2003-fold")]; for (const i of back.o) { const el = fs[i]; if (el) { el.classList.add("all"); const b = el.nextElementSibling; if (b && b.matches("[data-pmore]")) b.remove(); } } }
+  if (kind !== "q") { $("q").value = ""; if (!keepY) window.scrollTo(0, back ? back.y : 0); }
+  keepY = false; barH(); fitTables(); toTopShow();
+  document.title = "知识库" + (crumb.length ? " · " + crumb[crumb.length - 1][0] : "") + " · Ryanzzy 光储研究";
   menu(false);
   if (page === "p") showPage(arg);
-  if (subJump != null) { const t = $("cd-" + subJump); if (t) requestAnimationFrame(() => t.scrollIntoView({block: "start"})); }
+  if (subJump != null && !back) { const t = $("cd-" + subJump); if (t) requestAnimationFrame(() => t.scrollIntoView({block: "start"})); }
   $("view").querySelectorAll(".rz2003-fx").forEach(fxRate);
 }
 const NAV_OPEN_KEY = "rz2003-nav-open";
@@ -4075,8 +4434,19 @@ $("view").addEventListener("focusin", mapTip);
 $("view").addEventListener("mouseleave", hideTips);
 $("view").addEventListener("focusout", hideTips);
 $("view").addEventListener("submit", ev => { if (ev.target.id !== "heroSearch") return; ev.preventDefault(); const v = $("hq").value.trim(); if (v) location.hash = "#/q/" + encodeURIComponent(v); });
-let qt; $("q").addEventListener("input", ev => { clearTimeout(qt); qt = setTimeout(() => { const v = ev.target.value.trim(); location.hash = v ? "#/q/" + encodeURIComponent(v) : "#/"; }, 250); });
+let qt, qFrom = null;
+$("q").addEventListener("input", ev => { clearTimeout(qt); qt = setTimeout(() => { const v = ev.target.value.trim(), onQ = location.hash.startsWith("#/q/");
+  if (v) { if (onQ) location.replace("#/q/" + encodeURIComponent(v)); else { qFrom = location.hash || "#/"; location.hash = "#/q/" + encodeURIComponent(v); } }
+  else if (onQ) { const f = qFrom; qFrom = null; if (f != null) history.back(); else location.hash = "#/"; } }, 250); });
 window.addEventListener("hashchange", route);
+function toTopShow(){ const b = $("toTop"); if (b) b.hidden = window.scrollY < window.innerHeight * 1.6; document.body.classList.toggle("rz2003-scrolled", window.scrollY > 240); }
+{ const b = document.createElement("button"); b.type = "button"; b.id = "toTop"; b.className = "rz2003-totop"; b.hidden = true; b.title = "回到页面顶部"; b.setAttribute("aria-label", "回到页面顶部"); b.dataset.ryantey2003 = "to-top";
+  b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V6M6 11l6-6 6 6"/></svg>';
+  b.addEventListener("click", () => window.scrollTo({top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"})); document.body.appendChild(b);
+  let tick = false; window.addEventListener("scroll", () => { if (tick) return; tick = true; requestAnimationFrame(() => { tick = false; toTopShow(); }); }, {passive: true});
+  window.addEventListener("resize", () => { barH(); fitTables(); }); }
+function barH(){ const st = document.documentElement.style, b = document.querySelector(".rz2003-bar"), s = document.querySelector("#view .rz2003-subnav"); if (b && b.offsetHeight) st.setProperty("--rz2003-bar-h", b.offsetHeight + "px"); st.setProperty("--rz2003-sub-h", (s && getComputedStyle(s).position === "sticky" ? s.offsetHeight : 0) + "px"); }
+function fitTables(){ for (const t of document.querySelectorAll("#view .rz2003-pt")) { t.classList.remove("fit"); if (t.scrollWidth <= t.clientWidth + 1) t.classList.add("fit"); } }
 const SIDE_HIDDEN_KEY = "rz2003-side-hidden", wide = () => matchMedia("(min-width:961px)").matches;
 const sideHidden = (on, focus) => {
   document.body.classList.toggle("rz2003-side-hidden", on);
@@ -4101,18 +4471,19 @@ document.addEventListener("keydown", ev => { if (ev.key === "Escape") { if ($("z
 async function refreshData(){
   const b = $("refreshBtn"); if (b.disabled) return; b.disabled = true; b.textContent = "刷新中…";
   try {
-    const box = await fetchJson(FILES.data);
+    const box = await fetchJson(FILES.data), was = S.exportedAt + "|" + (S.cd && S.cd.updated);
     if (box.kid && S.kid && box.kid !== S.kid) { location.reload(); return; }  // the key was changed: unlock again
     const data = JSON.parse(await unseal(S.dataKey, box));
-    S.pages.clear(); load(data); geoIndex(S.geo); await Promise.all([loadKnow(), loadFin(), loadChainData(), loadPower()]);
+    S.pages.clear(); load(data); geoIndex(S.geo); await Promise.all([loadKnow(), loadFin(), loadChainData(), loadPower()]); findPublish();
     const open = [...$("nav").querySelectorAll('[data-tog][aria-expanded="true"]')].map(x => x.dataset.tog);
     $("nav").innerHTML = navHtml(); open.forEach(k => openFold(k, true)); lastRoute = ""; route();
-    b.textContent = "已刷新";
+    const same = was === S.exportedAt + "|" + (S.cd && S.cd.updated); b.textContent = same ? "已是最新" : "已刷新";
+    if (same) { freshLine("已经是最新的。SMM 价格每个工作日 " + rzSmmAt() + " 后更新，资料在工作日白天每小时同步一次。"); setTimeout(() => freshLine(), 9000); }
   } catch (e) { b.textContent = "刷新失败"; }
   finally { setTimeout(() => { b.textContent = "刷新"; b.disabled = false; }, 1400); }
 }
 $("refreshBtn").addEventListener("click", refreshData);
-$("lockBtn").addEventListener("click", () => { try { localStorage.removeItem(STORE); sessionStorage.removeItem(SESSION); } catch (e) {} location.hash = ""; location.reload(); });
+$("lockBtn").addEventListener("click", () => { RZFIND.forget(); try { localStorage.removeItem(STORE); sessionStorage.removeItem(SESSION); } catch (e) {} location.hash = ""; location.reload(); });
 $("libLink").href = LIBRARY_URL;
 $("ask").addEventListener("click", ev => { ev.preventDefault(); openAI(); });
 $("nav").addEventListener("click", ev => { const a = ev.target.closest("[data-ai]"); if (a) { ev.preventDefault(); openAI(); } });
@@ -4170,7 +4541,7 @@ $("nav").addEventListener("click", ev => { const a = ev.target.closest("[data-ai
 
 
 async function enter(payload){
-  load(payload); geoIndex(await loadMap()); await Promise.all([loadKnow(), loadFin(), loadChainData(), loadPower()]);
+  load(payload); geoIndex(await loadMap()); await Promise.all([loadKnow(), loadFin(), loadChainData(), loadPower()]); findPublish();
   $("nav").innerHTML = navHtml();
   try { for (const k of JSON.parse(localStorage.getItem(NAV_OPEN_KEY) || "[]")) openFold(k, true); } catch (e) {}
   const w = S.who && S.who.s !== "owner" ? S.who : null;
