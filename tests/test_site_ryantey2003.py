@@ -394,7 +394,7 @@ class SiteTest(unittest.TestCase):
         def links(route, sel="[data-ryantey2003=lib-links] a"):
             p.goto(self.srv.url + route); p.wait_for_timeout(400)
             return [a.get_attribute("href") for a in p.locator(sel).all()]
-        self.assertEqual(links("#/n/pv:module", "a.rz2003-lib"), ["https://ryanzy21.github.io/ryanzzy-trade/#/p/module", "https://ryanzy21.github.io/ryanzzy-cost/#/p/module"])
+        self.assertEqual(links("#/n/pv:module", "a.rz2003-lib"), ["https://ryanzy21.github.io/ryanzzy-trade/#/p/module", "https://ryanzy21.github.io/ryanzzy-cost/#/p/module/topcon-210r"])   # the product whose tree is on the page
         self.assertEqual(p.get_attribute("#sec-cost a.rz2003-lib", "data-lib"), "cost")
         self.assertEqual(links("#/n/pv:bos", "a.rz2003-lib"), ["https://ryanzy21.github.io/ryanzzy-trade/#/p/inverter"])  # no cost data for inverters
         self.assertEqual(links("#/n/ess:lithium/" + "锂矿", "a.rz2003-lib"), ["https://ryanzy21.github.io/ryanzzy-trade/#/p/ore"])   # 锂矿 and 锂盐 are 环节 of their own
@@ -806,6 +806,24 @@ class SiteTest(unittest.TestCase):
         self.assertTrue(p.evaluate("() => { const a = document.querySelector('.rz2003-fx').getAnimations({subtree: true}); return a.length > 0 && a.every(x => x.playbackRate === 2); }"))
         self.assertIn("典型区间", p.inner_text(".rz2003-fx figcaption"))
         self.assertTrue(p.is_visible('.rz2003-subnav [data-jump="sec-more"]'))
+        self.assertEqual(p.errors, [])
+
+    def test_process_flow_on_the_block_pages(self):
+        """ryantey2003 · Ryan 2026-12-25: 制造工艺 of 光伏 and 储能 on their own summary pages, one 环节 at a time"""
+        p = self.page(); p.goto(self.srv.url); self.unlock(p)
+        p.goto(self.srv.url + "#/c/pv"); p.wait_for_timeout(500)
+        tabs = p.locator("#sec-flow [data-fxseg]"); names = tabs.all_inner_texts(); self.assertIn("辅材", names); self.assertEqual(len(names), len(set(names)))
+        self.assertEqual(p.locator("#sec-flow .rz2003-fx").count(), 1); self.assertEqual(p.locator('#sec-flow [data-fxseg][aria-selected="true"]').count(), 1)
+        p.click('#sec-flow [data-fxseg="pv:aux"]'); p.wait_for_timeout(200)
+        self.assertEqual(p.get_attribute('#sec-flow [data-fxseg="pv:aux"]', "aria-selected"), "true")
+        self.assertEqual(p.locator("#sec-flow .rz2003-fx").count(), 1); self.assertEqual(p.get_attribute("#sec-flow .fx-to", "href"), "#/n/pv:aux")
+        self.assertIn("+ 纯碱", p.text_content('#sec-flow .fx-lane[data-lane="0"] .feed text'))
+        self.assertFalse(p.is_visible("#sec-flow .fx-hint"))   # three steps fit: nothing to slide
+        p.click('#sec-flow [data-fx="route"][data-i="1"]'); p.wait_for_timeout(100); self.assertTrue(p.is_visible('#sec-flow .fx-lane[data-lane="1"]'))
+        p.click("#sec-flow .fx-to"); p.wait_for_timeout(400); self.assertEqual(p.evaluate("location.hash"), "#/n/pv:aux")
+        p.go_back(); p.wait_for_timeout(500); self.assertEqual(p.get_attribute('#sec-flow [data-fxseg="pv:aux"]', "aria-selected"), "true")   # the 环节 last looked at
+        p.goto(self.srv.url + "#/c/pv/flow"); p.wait_for_timeout(700); self.assertLess(p.locator("#sec-flow").bounding_box()["y"], 300)
+        p.goto(self.srv.url + "#/c/power"); p.wait_for_timeout(400); self.assertEqual(p.locator("#sec-flow").count(), 0)
         self.assertEqual(p.errors, [])
 
     def test_series_groups_and_country_ranking(self):
@@ -1251,9 +1269,12 @@ class SiteTest(unittest.TestCase):
         self.unlock(p)
         txt = lambda sel: " ".join(p.inner_text(sel).split())  # a node's lines as one string
         p.goto(self.srv.url + "#/c/pv"); p.wait_for_timeout(300)
-        self.assertEqual(p.inner_text(".rz2003-tools a >> nth=0").strip(), "组件成本拆解 →")   # first tool of the block
-        p.goto(self.srv.url + "#/k"); p.wait_for_timeout(600)
-        self.assertEqual(p.inner_text("#crumb").replace("\n", ""), "首页/光伏/组件成本拆解/TOPCon 210R")
+        self.assertNotIn("成本拆解", p.inner_text(".rz2003-tools"))   # part of 组件 now, not a tool to look for (Ryan 2026-12-25)
+        p.goto(self.srv.url + "#/n/pv:module"); p.wait_for_timeout(500)
+        self.assertEqual(p.locator("#sec-cost #ctTree .ct-nd").count(), 7); self.assertIn("组件成本拆解 TOPCon 210R · 元/W", txt("#ctBox .ct-hd h3"))
+        p.goto(self.srv.url + "#/k"); p.wait_for_timeout(900)   # the old address leads to the 成本 part of 组件
+        self.assertEqual(p.evaluate("location.hash"), "#/n/pv:module/cost"); self.assertLess(p.locator("#sec-cost").bounding_box()["y"], 300)
+        self.assertEqual(p.inner_text("#crumb").replace("\n", ""), "首页/光伏/组件")
         self.assertEqual(p.locator("#ctTree .ct-lv").count(), 4)  # the trunk is open: 组件, its items, 电池片's, 硅片's
         root = txt("#ct-n-0-BX")
         self.assertIn("组件", root); self.assertIn("0.3060", root); self.assertIn("6.99%", root)  # vs the day before: 0.306 / 0.286
@@ -1281,7 +1302,7 @@ class SiteTest(unittest.TestCase):
         det = p.inner_text('[data-ryantey2003="cost-detail"]')
         self.assertIn("硅料价格 × 硅料单耗 × 硅料系数", det)
         self.assertIn("= 40 × 0.02 × 0.08 = 0.0640", det)
-        self.assertIn("驱动价格 · N型多晶硅价格指数", det)
+        self.assertIn("驱动价格 · N型多晶硅价格指数", p.inner_text("#ctCharts"))
         # 联动测算 (Ryan 2026-12-23: 拉动原料，最终要联动到组件成本): poly +25% (40 → 50) adds 0.016 to 硅料 and, by default, to every stage above it
         self.assertEqual(p.locator("[data-ctwhat]").count(), 4)
         self.assertTrue(p.is_checked("[data-ctpass]"))
@@ -1335,8 +1356,8 @@ class SiteTest(unittest.TestCase):
         # a trunk node closes when clicked again while selected, and opens again
         p.click("#ct-n-1-BA"); p.wait_for_timeout(300)
         self.assertEqual(p.locator("#ctTree .ct-lv").count(), 5)
-        self.assertIn("电池片总成本", p.inner_text('[data-ryantey2003="cost-detail"] h2'))
-        self.assertIn("电池片市场价", p.inner_text('[data-ryantey2003="cost-detail"]'))
+        self.assertIn("电池片总成本", p.inner_text('[data-ryantey2003="cost-detail"] h3'))
+        self.assertIn("电池片市场价", p.inner_text("#ctCharts"))
         p.click("#ct-n-1-BA"); p.wait_for_timeout(300)
         self.assertEqual(p.locator("#ctTree .ct-lv").count(), 2)
         p.click("#ct-n-1-BA"); p.wait_for_timeout(1000)
@@ -1344,16 +1365,40 @@ class SiteTest(unittest.TestCase):
         p.click("#ctTab summary"); p.wait_for_timeout(300)
         self.assertIn("硅料成本", p.inner_text("#ctTabBody"))
         with p.expect_download(timeout=30000) as d:
-            p.click(".rz2003-head .rz2003-xlb")
+            p.click("#ctBox .ct-hd .rz2003-xl")
         book = read_xlsx(d.value.path())
         self.assertEqual(book["成本树"][1][1], "组件总成本")
         self.assertAlmostEqual(book["成本树"][1][2], 0.306)
         self.assertIn("公式", book)
-        p.goto(self.srv.url + "#/k/210r/wafer"); p.wait_for_timeout(500)
-        self.assertIn("on", p.get_attribute("#ct-n-2-AK", "class"))
-        self.assertIn("硅片总成本", p.inner_text('[data-ryantey2003="cost-detail"] h2'))
-        p.goto(self.srv.url + "#/n/pv:module"); p.wait_for_timeout(400)
-        self.assertEqual(p.get_attribute("#sec-cost .rz2003-glance a.go", "href"), "#/k/210r/module")
+        self.assertEqual(p.errors, [])
+
+    def test_cost_tree_on_each_page(self):
+        """ryantey2003 · 硅片, 电池片 and 组件 each show the tree of their own product: 电池片's starts at 电池片 and has nothing of 组件 in it"""
+        p = self.page(); p.goto(self.srv.url); self.unlock(p)
+        txt = lambda sel: " ".join(p.inner_text(sel).split())
+        for old, new in (("#/k/210r/wafer", "#/n/pv:wafer/cost"), ("#/k/183/cell", "#/n/pv:cell/cost/183"), ("#/k/hjt210", "#/n/pv:module/cost/hjt210"), ("#/k/ess-314-ex/cell", "#/n/ess:cell/cost/ess-314-ex"), ("#/k/ess-314/cabin", "#/n/ess:system/cost"), ("#/k/none", "#/n/pv:module/cost")):
+            p.goto(self.srv.url + old); p.wait_for_timeout(400); self.assertEqual(p.evaluate("location.hash"), new)
+        p.goto(self.srv.url + "#/n/pv:cell"); p.wait_for_timeout(500)
+        self.assertEqual(p.locator("#ctTree .ct-lv").count(), 3); self.assertIn("电池片", txt("#ct-n-0-BB")); self.assertIn("成本 0.1010 市场价 0.3000 ▲ 7.14% 利润 +0.1990", txt("#ct-n-0-BB"))
+        self.assertIn("电池片成本 0.1010 元/W", txt("#ctRes")); self.assertNotIn("组件", txt("#ctTree")); self.assertNotIn("组件环节", txt(".ct-sim"))
+        p.fill('[data-ctwhat="SMM-PV-PS-004"]', "25"); p.wait_for_timeout(300)
+        self.assertIn("成本 0.1170 ▲ 0.0160 市场价 0.3000 利润 +0.1830 ▼ 0.0160", txt("#ct-n-0-BB"))   # its own market price stays: here nobody buys it further down
+        self.assertEqual(p.get_attribute("#sec-cost a.rz2003-lib", "href"), "https://ryanzy21.github.io/ryanzzy-cost/#/p/cell/topcon-210r")
+        with p.expect_download(timeout=30000) as d:
+            p.click("#ctBox .ct-hd .rz2003-xl")
+        book = read_xlsx(d.value.path()); self.assertIn("电池片成本拆解", d.value.suggested_filename); self.assertEqual(book["成本树"][1][1], "电池片总成本")
+        self.assertNotIn("组件总成本", json.dumps(book, ensure_ascii=False)); self.assertIn("硅料成本", json.dumps(book, ensure_ascii=False))
+        # another model: the same page, day and assumption; the address and the cost library's link follow, nothing above is drawn again
+        p.evaluate("document.querySelector('#view h1').dataset.kept = '1'"); p.locator('[data-ctmodel="183"]').scroll_into_view_if_needed(); y = p.evaluate("scrollY")
+        p.click('[data-ctmodel="183"]'); p.wait_for_timeout(400)
+        self.assertEqual(p.evaluate("location.hash"), "#/n/pv:cell/cost/183"); self.assertEqual(p.evaluate("document.querySelector('#view h1').dataset.kept"), "1"); self.assertEqual(p.evaluate("scrollY"), y)
+        self.assertEqual(p.input_value('[data-ctwhat="SMM-PV-PS-004"]'), "25"); self.assertEqual(p.get_attribute("#sec-cost a.rz2003-lib", "href"), "https://ryanzy21.github.io/ryanzzy-cost/#/p/cell/topcon-183")
+        p.click('[data-ctmodel="210r"]'); p.wait_for_timeout(300); self.assertEqual(p.evaluate("location.hash"), "#/n/pv:cell/cost")
+        # another 环节 starts from today's prices again
+        p.goto(self.srv.url + "#/n/pv:wafer"); p.wait_for_timeout(500)
+        self.assertEqual(p.input_value('[data-ctwhat="SMM-PV-PS-004"]'), "0"); self.assertIn("硅片成本", txt("#ctRes")); self.assertEqual(p.locator("[data-ctpass]").count(), 0)
+        self.assertNotIn("BC 210R", p.locator('[aria-label="型号"] button').all_inner_texts())   # BC and HJT have no wafer stage of their own
+        p.goto(self.srv.url + "#/n/ess:cell/" + urllib.parse.quote("钠离子电池")); p.wait_for_timeout(300); self.assertEqual(p.locator("#ctBox").count(), 0)
         self.assertEqual(p.errors, [])
 
     def test_cost_tree_older_days(self):
@@ -1374,7 +1419,7 @@ class SiteTest(unittest.TestCase):
         # a price that only this model has does not put another model into 测算
         p.click("[data-ctreset]"); p.click("[data-ctlast]"); p.fill('[data-ctwhat="SMM-PV-SP-005"]', "20"); p.wait_for_timeout(200)
         self.assertIn("▲ 0.0100", txt("#ct-n-0-BX")); self.assertIn("测算比当天", txt("#ctLeg"))
-        p.click('[aria-label="型号"] a:has-text("TOPCon 210R")'); p.wait_for_timeout(500)
+        p.click('[aria-label="型号"] button:has-text("TOPCon 210R")'); p.wait_for_timeout(500)
         self.assertIn("较前一日", txt("#ctLeg")); self.assertFalse(p.is_visible("[data-ctreset]"))
         self.assertEqual(p.errors, [])
 
@@ -1385,8 +1430,8 @@ class SiteTest(unittest.TestCase):
         self.unlock(p)
         txt = lambda sel: " ".join(p.inner_text(sel).split())
         p.goto(self.srv.url + "#/k/bc210r/module"); p.wait_for_timeout(600)
-        self.assertEqual(p.inner_text("#crumb").replace("\n", ""), "首页/光伏/组件成本拆解/BC 210R")
-        self.assertEqual(p.locator('[aria-label="型号"] a').all_inner_texts(), ["TOPCon 210R", "TOPCon 183", "BC 210R", "HJT 210"])  # storage is not a PV model
+        self.assertEqual(p.inner_text("#crumb").replace("\n", ""), "首页/光伏/组件")
+        self.assertEqual(p.locator('[aria-label="型号"] button').all_inner_texts(), ["TOPCon 210R", "TOPCon 183", "BC 210R", "HJT 210"])  # storage is not a PV model
         self.assertEqual(p.locator("#ctTree .ct-lv").count(), 3)  # 组件, its items with 电池片 open, 电池片's items
         root = txt("#ct-n-0-M36")
         self.assertIn("0.2895", root); self.assertIn("市场价 0.7700", root); self.assertIn("利润 +0.4805", root)
@@ -1400,13 +1445,12 @@ class SiteTest(unittest.TestCase):
         p.click("#ct-n-1-M20"); p.wait_for_timeout(300); p.click("#ct-n-1-M20"); p.wait_for_timeout(300)  # select, then close
         self.assertEqual(p.locator("#ctTree .ct-lv").count(), 2)
         p.goto(self.srv.url + "#/n/ess:cell"); p.wait_for_timeout(400)
-        self.assertEqual(p.get_attribute("#sec-cost .rz2003-glance a.go", "href"), "#/k/ess-314/cell")
-        p.goto(self.srv.url + "#/c/ess"); p.wait_for_timeout(300); self.assertIn("储能成本拆解", txt(".rz2003-tools a >> nth=0"))
+        self.assertIn("储能电芯成本拆解 储能 314Ah · 含税 · 元/Wh", txt("#ctBox .ct-hd h3")); self.assertIn("电芯成本 0.3100 元/Wh", txt("#ctRes"))
         p.goto(self.srv.url + "#/k/ess-314"); p.wait_for_timeout(600)
-        self.assertEqual(p.inner_text("#crumb").replace("\n", ""), "首页/储能/储能成本拆解")
+        self.assertEqual(p.inner_text("#crumb").replace("\n", ""), "首页/储能/储能系统")
         self.assertEqual(p.locator('[aria-label="型号"]').count(), 0)
-        self.assertEqual([(e.inner_text(), e.get_attribute("aria-current")) for e in p.locator('[aria-label="口径"] a').all()], [("含税", "true"), ("不含税", None)])
-        self.assertIn("储能成本拆解", p.inner_text(".rz2003-head h1")); self.assertIn("储能 314Ah · 含税 · 元/Wh", p.inner_text(".rz2003-head .count"))
+        self.assertEqual([(e.inner_text(), e.get_attribute("aria-pressed")) for e in p.locator('[aria-label="口径"] button').all()], [("含税", "true"), ("不含税", None)])
+        self.assertIn("储能系统成本拆解 储能 314Ah · 含税 · 元/Wh", txt("#ctBox .ct-hd h3"))
         root = txt("#ct-n-0-SYS")
         self.assertIn("0.5000", root); self.assertIn("储能系统成本 0.5000 元/Wh", txt("#ctRes"))  # 0.45 cabin + 0.1 元/W PCS over 2 hours
         self.assertEqual(p.locator("#ctTree .ct-lv").count(), 4)  # system → cabin, PCS → cell, the rest → the cell's items
@@ -1423,14 +1467,14 @@ class SiteTest(unittest.TestCase):
         self.assertNotIn("▲", txt("#ct-n-0-SYS"))
         p.check("[data-ctpass]"); p.wait_for_timeout(300)
         with p.expect_download(timeout=30000) as d:
-            p.click(".rz2003-head .rz2003-xlb")
+            p.click("#ctBox .ct-hd .rz2003-xl")
         book = read_xlsx(d.value.path())
         self.assertEqual(book["成本树"][0][2], "元/Wh")
         # 不含税: the same tree, day and assumption, every figure / 1.13; the sliders keep SMM's own quotes
-        p.click('[aria-label="口径"] a >> text="不含税"'); p.wait_for_timeout(700)
-        self.assertTrue(p.url.endswith("#/k/ess-314-ex")); self.assertIn("储能 314Ah · 不含税 · 元/Wh", p.inner_text(".rz2003-head .count"))
+        p.click('[aria-label="口径"] button >> text="不含税"'); p.wait_for_timeout(700)
+        self.assertTrue(p.url.endswith("#/n/ess:system/cost/ess-314-ex")); self.assertIn("储能 314Ah · 不含税 · 元/Wh", txt("#ctBox .ct-hd h3"))
         self.assertIn("现在是不含税", p.inner_text(".ct-top"))
-        self.assertEqual(p.inner_text("#crumb").replace("\n", ""), "首页/储能/储能成本拆解")
+        self.assertEqual(p.inner_text("#crumb").replace("\n", ""), "首页/储能/储能系统")
         self.assertIn("成本 0.2786 ▲ 0.0043 市场价 0.3140 ▲ 0.0043 利润 +0.0354", txt("#ct-n-2-CELP"))   # (0.31 + 0.004851) / 1.13, (0.35 + 0.004851) / 1.13
         self.assertIn("储能系统成本 0.4468 元/Wh", txt("#ctRes"))
         p.click("[data-ctreset]"); p.wait_for_timeout(300)
@@ -1438,7 +1482,7 @@ class SiteTest(unittest.TestCase):
         p.click("#ct-n-3-SEP"); p.wait_for_timeout(300)
         self.assertIn("÷ 增值税 1.13", txt("#ctF"))
         with p.expect_download(timeout=30000) as d:
-            p.click(".rz2003-head .rz2003-xlb")
+            p.click("#ctBox .ct-hd .rz2003-xl")
         self.assertIn("不含税", d.value.suggested_filename)
         self.assertAlmostEqual(read_xlsx(d.value.path())["成本树"][1][2], 0.5 / 1.13)
         self.assertEqual(p.errors, [])
@@ -1450,7 +1494,7 @@ class SiteTest(unittest.TestCase):
                           "ct": b64(AESGCM(self.raw).encrypt(iv, gzip.compress(json.dumps(old, ensure_ascii=False).encode()), None))})
         p = self.page(); p.route("**/page_chain-data_*", lambda r: r.fulfill(body=box, content_type="application/json")); p.goto(self.srv.url); self.unlock(p)
         p.goto(self.srv.url + "#/k/ess-314"); p.wait_for_timeout(600)
-        self.assertEqual(p.locator('[aria-label="口径"]').count(), 0); self.assertIn("储能 314Ah · 元/Wh", p.inner_text(".rz2003-head .count"))
+        self.assertEqual(p.locator('[aria-label="口径"]').count(), 0); self.assertIn("储能 314Ah · 元/Wh", p.inner_text("#ctBox .ct-hd h3"))
         self.assertNotIn("含税", p.inner_text(".ct-top > p")); self.assertEqual(p.errors, [])
 
     def test_cost_tree_layout(self):
@@ -1470,7 +1514,7 @@ class SiteTest(unittest.TestCase):
         for w in ("人工", "折旧", "其他", "三费"):
             self.assertIn(w, tip)
         p.click("#ct-n-1-G5_M36"); p.wait_for_timeout(300)
-        self.assertIn("制造及三费", p.inner_text('[data-ryantey2003="cost-detail"] h2'))
+        self.assertIn("制造及三费", p.inner_text('[data-ryantey2003="cost-detail"] h3'))
         p.click("[data-ctall]"); p.wait_for_timeout(900)
         self.assertEqual(sorted(names()), sorted(["正面玻璃", "背面玻璃", "铝边框", "人工", "折旧", "其他", "组件三费"]))
         self.assertEqual(p.inner_text("[data-ctall]"), "合并小项")
@@ -1484,7 +1528,7 @@ class SiteTest(unittest.TestCase):
         self.assertIn("电池片制造成本", [r[1] for r in part]); self.assertAlmostEqual(sum(float(r[3].rstrip("%")) for r in part), 100, delta=.5)
         p.click("#ctTab summary")
         with p.expect_download(timeout=30000) as d:
-            p.click(".rz2003-head .rz2003-xlb")
+            p.click("#ctBox .ct-hd .rz2003-xl")
         book = read_xlsx(d.value.path())
         self.assertNotIn("制造及三费", json.dumps(book, ensure_ascii=False))
         self.assertAlmostEqual(book["成本树"][1][2], 0.384543)
@@ -1500,6 +1544,9 @@ class SiteTest(unittest.TestCase):
             tree, sim = box("#ctTree"), box(".ct-sim")
             if w >= 1280:
                 self.assertLess(sim["x"] + sim["width"], tree["x"] + 1); self.assertLess(abs(sim["y"] - tree["y"]), 4)
+                # Ryan 2026-12-25 「你这个左边空太多了」: both columns end together, and the charts start under them at the left edge
+                det, cht = box("#ctDetail"), box("#ctCharts"); self.assertLess(abs(sim["y"] + sim["height"] - det["y"] - det["height"]), 90, w)
+                self.assertLess(abs(cht["x"] - sim["x"]), 2); self.assertGreater(cht["width"], sim["width"] + tree["width"]); self.assertLess(cht["y"] - det["y"] - det["height"], 40)
             else:
                 self.assertGreater(sim["y"], tree["y"] + tree["height"])
         self.assertEqual(p.locator("#ctLinks").is_visible(), False)  # the phone's column draws no bands
