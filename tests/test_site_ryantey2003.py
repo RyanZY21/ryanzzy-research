@@ -71,6 +71,11 @@ CD = {"generator": RT2003 + "-chain-data", "updated": "2026-12-10", "source": "S
         [{"id": "c%d" % i, "n": "组件出口 · " + c, "u": "GW", "f": "月", "k": "bar", "m": "组件出口（分国别）", "p": [["2026-09", 1], ["2026-10", v]]}
          for i, (c, v) in enumerate([("其他", 9.5), ("荷兰", 2.07), ("沙特阿拉伯", 3.87), ("巴西", 1.09), ("印度", 0.37), ("西班牙", 0.53), ("德国", 0.16)] +
                                     [("小国%d" % j, 0.01 * (j + 1)) for j in range(8)])]}]},
+    "ess:cell": {"subs": [{"n": "储能电芯", "prices": [], "notes": {"储能电芯产能（分企业）": "测试说明一句。"}, "series": [
+        {"id": "co%s%s" % (k, who), "n": "储能电芯产能%s · %s" % (part, who), "u": "GWh", "f": "月", "k": "line", "m": "储能电芯产能（分企业）", "p": [["2025-11", a], ["2026-10", b], ["2026-11", c]]}
+        for k, part, who, a, b, c in [("a", "", "合计", 20, 25, 30), ("a", "", "测试乙", 10, 10, 10), ("a", "", "测试甲", 10, 15, 20), ("a", "", "测试丙（海外）", 1, 1, 1),
+                                      ("g", "（电力储能）", "合计", 16, 20, 24), ("g", "（电力储能）", "测试甲", 9, 13, 18), ("g", "（电力储能）", "测试乙", 7, 7, 6),
+                                      ("s", "（小储）", "合计", 4, 5, 6), ("s", "（小储）", "测试甲", 1, 2, 2), ("s", "（小储）", "测试乙", 3, 3, 4)]]}]},
     "ess:material": {"subs": [{"n": "正极", "series": [], "prices": [
         {"c": "T-LFP-0", "n": "停报的磷酸铁锂（测试）", "s": "", "u": "元/吨", "d": "2026-07-17", "v": 60000, "m1": 0, "m3": 0, "p": [["2026-07-10", 60000], ["2026-07-17", 60000]]},
         {"c": "T-LFP-1", "n": "磷酸铁锂（测试）", "s": "", "u": "元/吨", "d": "2026-12-10", "v": 40585, "m1": -2.1, "m3": -6.5,
@@ -346,11 +351,6 @@ class SiteTest(unittest.TestCase):
         self.unlock(p)
         self.assertTrue(p.is_visible("#app"))
         self.assertIn(str(len(ITEMS)), p.inner_text("#stats"))
-        view = p.inner_text("#view")
-        # AIDC sits right after 系统集成 in the storage chain; electricity is a line of its own after both chains
-        i_sys = view.find("系统集成")
-        i_aidc, i_tender, i_power = view.find("AIDC", i_sys), view.find("招标与项目", i_sys), view.find("现货市场", i_sys)
-        self.assertTrue(0 <= i_sys < i_aidc < i_tender < i_power, view[:600])
         p.goto(self.srv.url + "#/n/ess:aidc"); p.wait_for_timeout(500)
         self.assertIn("AIDC 备电方案", p.inner_text("#view"))
         p.goto(self.srv.url + "#/n/power:spot"); p.wait_for_timeout(500)
@@ -358,7 +358,7 @@ class SiteTest(unittest.TestCase):
         for old in ("#/n/ess:power", "#/n/pv:power/2"):  # the two old 电力 segments lead to the topic
             p.goto(self.srv.url + old); p.wait_for_timeout(500)
             self.assertTrue(p.url.endswith("#/c/power"), p.url)
-            self.assertEqual(p.inner_text("#view h1"), "电力市场")
+            self.assertEqual(p.inner_text("#view h1"), "电力")
         self.assertEqual(p.errors, [])
 
     def test_library_switcher_and_session_key(self):
@@ -387,13 +387,15 @@ class SiteTest(unittest.TestCase):
         ctx.close()
 
     def test_links_to_trade_and_cost_libraries(self):
-        """ryantey2003 · node, trade, country, company and cost-tree pages link to the same thing in the other libraries."""
+        """ryantey2003 · a 环节 links to its own page in the other libraries from its 进出口 and 成本 heads; trade, country and company pages from under the title."""
         p = self.page(); p.goto(self.srv.url); self.unlock(p)
-        def links(route):
+        def links(route, sel="[data-ryantey2003=lib-links] a"):
             p.goto(self.srv.url + route); p.wait_for_timeout(400)
-            return [a.get_attribute("href") for a in p.locator("[data-ryantey2003=lib-links] a").all()]
-        self.assertEqual(links("#/n/pv:module"), ["https://ryanzy21.github.io/ryanzzy-trade/#/p/module", "https://ryanzy21.github.io/ryanzzy-cost/#/p/module"])
-        self.assertEqual(links("#/n/pv:bos"), ["https://ryanzy21.github.io/ryanzzy-trade/#/p/inverter"])  # no cost data for inverters
+            return [a.get_attribute("href") for a in p.locator(sel).all()]
+        self.assertEqual(links("#/n/pv:module", "a.rz2003-lib"), ["https://ryanzy21.github.io/ryanzzy-trade/#/p/module", "https://ryanzy21.github.io/ryanzzy-cost/#/p/module"])
+        self.assertEqual(p.get_attribute("#sec-cost a.rz2003-lib", "data-lib"), "cost")
+        self.assertEqual(links("#/n/pv:bos", "a.rz2003-lib"), ["https://ryanzy21.github.io/ryanzzy-trade/#/p/inverter"])  # no cost data for inverters
+        self.assertEqual(links("#/n/ess:lithium/" + "锂矿", "a.rz2003-lib"), ["https://ryanzy21.github.io/ryanzzy-trade/#/p/ore"])   # 锂矿 and 锂盐 are 环节 of their own
         self.assertIn("https://ryanzy21.github.io/ryanzzy-trade/#/p/module", links("#/x/gtt/module"))
         self.assertEqual(links("#/g/IND"), ["https://ryanzy21.github.io/ryanzzy-trade/#/c/IND"])
         self.assertEqual(links("#/f/c/999001"), ["https://ryanzy21.github.io/ryanzzy-trade/#/co/999001"])
@@ -418,12 +420,12 @@ class SiteTest(unittest.TestCase):
         p = self.page(); p.goto(self.srv.url)
         self.unlock(p)
         nav = p.inner_text("#nav")
-        for label in ("01", "资料库首页", "光伏产业链", "储能产业链", "国家与地区", "价格数据"):
+        for label in ("01", "资料库首页", "问资料库", "产业链", "光伏", "储能", "电力", "AIDC", "研究报告", "政策", "会议小结", "其他"):
             self.assertIn(label, nav)
-        self.assertEqual(p.inner_text(".rz2003-kpi b >> nth=0"), str(len(ITEMS)))
-        self.assertEqual(p.inner_text(".rz2003-kpi b >> nth=3"), "5")  # 中国 印度 印尼 + 东南亚 欧洲
-        self.assertEqual(p.inner_text(".rz2003-kpi b >> nth=4"), "5")  # dated within 7 days of the sync
-        self.assertIn("光储从原料到终端", p.inner_text("#view"))
+        self.assertIn("5个国家与地区的%d份光储资料" % len(ITEMS), p.inner_text(".rz2003-lede"))  # 中国 印度 印尼 + 东南亚 欧洲
+        self.assertEqual(p.locator(".rz2003-blocks > div").count(), 4)   # the four blocks, each with all its 环节
+        self.assertEqual([" ".join(x.split()) for x in p.locator(".rz2003-blocks .hd b").all_inner_texts()], ["光伏", "储能", "电力", "AIDC"])
+        self.assertEqual(p.get_attribute(".rz2003-blocks > div:nth-child(2) p a:nth-child(3)", "href"), "#/n/ess:material/" + urllib.parse.quote("正极"))
         self.assertGreater(p.locator(".rz2003-mapbox path[data-i]").count(), 150)
         self.assertIn("t1", p.get_attribute('.rz2003-mapbox path[data-i="CHN"] >> nth=0', "class"))
         self.assertEqual(p.get_attribute('.rz2003-mapbox path[data-i="VNM"]', "class"), "tr")  # only its region 东南亚
@@ -432,41 +434,95 @@ class SiteTest(unittest.TestCase):
         self.assertEqual(p.locator(".rz2003-tile .si").count() + p.locator(".rz2003-tile .li").count(), 6)  # Si and Li badge: lock screen, sidebar, top bar (shown when the sidebar is folded)
         self.assertEqual(p.errors, [])
 
-    def test_chain_segments_in_directory(self):
+    def test_directory_in_four_parts(self):
+        """ryantey2003 · Ryan, 2026-12-25: 首页 and 问资料库 on top, then the four blocks with every 环节, then 研究报告 / 政策 / 会议小结, all the rest folded under 其他."""
         p = self.page(); p.goto(self.srv.url)
         self.unlock(p)
-        self.assertFalse(p.is_visible('#nav a[href="#/n/ess:aidc"]'))  # chains start folded
+        nav = p.inner_text("#nav")
+        self.assertEqual([x.strip() for x in nav.split("\n") if x.strip() and not x.strip().isdigit()],
+                         ["资料库首页", "问资料库（AI）", "产业链", "光伏", "储能", "电力", "AIDC", "报告与政策", "研究报告", "政策", "会议小结", "其他"])
+        for hidden in ("国家与地区", "财报分析", "贸易数据", "最近更新", "价格数据"):
+            self.assertNotIn(hidden, nav)   # folded away
+        p.click('#nav [data-fold="more"] > .row .rz2003-navmore'); p.wait_for_timeout(200)
+        more = p.inner_text('#nav [data-fold="more"]')
+        for x in ("最近更新", "贸易数据", "财报分析", "国家与地区", "价格数据", "未归入环节"):
+            self.assertIn(x, more)
+        # a block opens to its 环节, one block at a time
+        self.assertFalse(p.is_visible('#nav a[href="#/n/ess:tender"]'))
         p.click('#nav [data-tog="ess"]'); p.wait_for_timeout(150)
         self.assertEqual(p.get_attribute('#nav [data-tog="ess"]', "aria-expanded"), "true")
-        head, kid = p.locator('#nav [data-tog="ess"]').bounding_box(), p.locator('#nav a[href="#/n/ess:aidc"]').bounding_box()
-        self.assertGreater(kid["y"], head["y"] + head["height"] - 1)  # segments sit below the chain heading, not beside it
-        self.assertLess(kid["x"], head["x"])
-        nav = p.inner_text("#nav")
-        i_ess, i_aidc, i_other = nav.find("储能产业链"), nav.find("AIDC"), nav.find("未归入环节")
-        self.assertTrue(0 <= i_ess < i_aidc < i_other, nav)
-        p.click('#nav a[href="#/n/ess:aidc"]'); p.wait_for_timeout(400)
-        self.assertIn("AIDC 备电方案", p.inner_text("#view"))
-        self.assertEqual(p.get_attribute('#nav a[aria-current="page"]', "href"), "#/n/ess:aidc")
-        p.click('#nav [data-tog="ess"]'); p.wait_for_timeout(100)  # fold it again by hand
-        self.assertFalse(p.is_visible('#nav a[href="#/n/ess:tender"]'))
-        p.goto(self.srv.url + "#/n/pv:cell"); p.wait_for_timeout(400)  # the chain you are in opens by itself
-        self.assertTrue(p.is_visible('#nav a[href="#/n/pv:cell"]'))
+        self.assertFalse(p.is_visible('#nav [data-fold="more"] > .kids'))
+        names = lambda k: [x.strip() for x in p.locator('#nav [data-fold="%s"] > .kids > a.kid' % k).all_inner_texts()]
+        self.assertEqual(names("ess"), ["锂矿", "锂盐", "正极", "负极", "电解液", "隔膜", "铜箔铝箔", "钠电材料", "电芯", "储能系统", "招标与项目", "装机与需求", "政策与市场"])
+        self.assertEqual(names("aidc"), ["电力接入", "现场发电", "变压器与 SST", "UPS 与 800V 直流", "备电电池", "数据中心储能", "液冷", "机房与算力"])
+        self.assertEqual(len(names("pv")), 10); self.assertEqual(len(names("power")), 8)   # every 环节 is listed, with or without data
+        p.goto(self.srv.url + "#/n/pv:cell"); p.wait_for_timeout(400)  # the block you are in opens by itself, the other closes
+        self.assertTrue(p.is_visible('#nav a[href="#/n/pv:cell"]')); self.assertFalse(p.is_visible('#nav a[href="#/n/ess:tender"]'))
         self.assertEqual(p.get_attribute('#nav a[aria-current="page"]', "href"), "#/n/pv:cell")
         self.assertIn("in", p.get_attribute('#nav .rz2003-chain[data-chain="pv"]', "class"))
-        self.assertEqual(p.locator('#nav .rz2003-chain[data-chain="pv"] .kids a.kid:not(.sub):not(.pg)').count(), 10)  # ten segments (plus the whole-chain page line); 电力 is its own line now
-        self.assertEqual([t.strip() for t in p.locator('#nav .rz2003-chain[data-chain="power"] .kids a.kid:not(.sub)').all_inner_texts()],
-                         ["按省份查", "市场规则", "发电与消纳", "现货市场", "中长期与零售", "新能源机制电价", "分时电价", "容量与辅助服务", "绿电绿证", "海外电力市场"])
-        nav = p.inner_text("#nav")
-        # the two chains lead the directory (01, 02), then 电力市场; home, latest and the assistant come after them
-        self.assertEqual([p.inner_text('#nav a[data-nav="#/c/%s"] em' % k) for k in ("pv", "ess", "power")], ["01", "02", "03"])
-        self.assertTrue(0 <= nav.find("光伏产业链") < nav.find("储能产业链") < nav.find("财报分析") < nav.find("资料库首页") < nav.find("最近更新") < nav.find("国家与地区"), nav)
-        self.assertTrue(nav.find("储能产业链") < nav.find("电力市场") < nav.find("财报分析") < nav.find("资料类型") < nav.find("未归入环节"), nav)  # 财报 after the chains, 未归入 at the bottom
-        p.goto(self.srv.url + "#/n/pv:aux/1"); p.wait_for_timeout(600)  # a segment opens to its sub-industries; a sub link jumps to its section
-        self.assertEqual(p.get_attribute('#nav a[aria-current="page"]', "href"), "#/n/pv:aux/1")
-        self.assertEqual([t.strip() for t in p.locator('#nav .rz2003-fold[data-fold="pv:aux"] a.sub').all_inner_texts()], ["光伏玻璃", "银浆"])
-        self.assertLess(p.locator("#cd-1").bounding_box()["y"], 400)
+        # AIDC became a block: the old address leads there, its entries and facts are shared out to its 环节
+        p.goto(self.srv.url + "#/n/ess:aidc"); p.wait_for_timeout(500)
+        self.assertEqual(p.evaluate("location.hash"), "#/c/aidc"); self.assertIn("AIDC 备电方案", p.inner_text("#view"))
+        p.goto(self.srv.url + "#/n/aidc:backup"); p.wait_for_timeout(400)
+        self.assertIn("AIDC 备电方案", p.inner_text("#sec-rel"))
+        # a split 环节 and an old sub-industry address
+        p.goto(self.srv.url + "#/n/ess:material/" + "正极"); p.wait_for_timeout(500)
+        self.assertEqual(p.inner_text("#view h1").strip(), "储能 · 正极"); self.assertEqual(p.get_attribute('#nav a[aria-current="page"]', "href"), "#/n/ess:material/" + urllib.parse.quote("正极"))
+        p.goto(self.srv.url + "#/n/pv:aux/1"); p.wait_for_timeout(600)
+        self.assertEqual(p.evaluate("decodeURIComponent(location.hash)"), "#/n/pv:aux/银浆")
+        self.assertEqual(p.inner_text("#view h1").strip(), "光伏 · 辅材 · 银浆"); self.assertEqual(p.locator("#sec-price .rz2003-pt tbody tr").count(), 1)
+        self.assertEqual(p.get_attribute('#nav a[aria-current="page"]', "href"), "#/n/pv:aux")
         p.goto(self.srv.url + "#/f"); p.wait_for_timeout(400)
-        self.assertEqual(p.get_attribute('#nav [data-tog="fin"]', "aria-expanded"), "true")
+        self.assertEqual(p.get_attribute('#nav [data-tog="fin"]', "aria-expanded"), "true"); self.assertTrue(p.is_visible('#nav a[href="#/f"]'))
+        self.assertEqual(p.errors, [])
+
+    def test_every_segment_page_has_the_same_four_parts(self):
+        """ryantey2003 · 价格, 产能产量, 进出口, 成本 on every 环节 page, in that order, marked 暂无 where there is nothing; a block page is one table with the same four columns."""
+        p = self.page(); p.goto(self.srv.url)
+        self.unlock(p)
+        for h in ("pv:aux", "pv:module", "pv:equip", "ess:cell", "ess:material/" + "负极", "power:spot", "aidc:cool"):
+            p.goto(self.srv.url + "#/n/" + h); p.wait_for_timeout(350)
+            self.assertEqual([x.strip() for x in p.locator("#sec-price h2, #sec-cap > .hd h2, #sec-trade > .hd h2, #sec-cost > .hd h2").all_inner_texts()][:4], ["价格", "产能产量", "进出口", "成本"], h)
+            for sec in ("price", "cap", "trade", "cost"):
+                empty = "none" in p.get_attribute("#sec-" + sec, "class")
+                self.assertEqual(empty, "暂无数据" in p.inner_text("#sec-%s > .hd" % sec), h + " " + sec)
+                self.assertEqual(p.locator('.rz2003-subnav [data-jump="sec-%s"]' % sec).count(), 0 if empty else 1, h + " " + sec)
+        p.goto(self.srv.url + "#/c/pv"); p.wait_for_timeout(400)
+        self.assertEqual([x.strip() for x in p.locator(".rz2003-blk th").all_inner_texts()], ["环节", "价格", "产能产量", "进出口", "成本"])
+        self.assertEqual(p.locator(".rz2003-blk tbody tr").count(), 10)
+        aux = p.locator('.rz2003-blk tr:has(td.nm b:text-is("辅材"))')
+        for x in ("17", "元/平方米", "3.2mm 镀膜玻璃", "148.8", "▼ 0.8%", "产量"):
+            self.assertIn(x, aux.inner_text())
+        with p.expect_download(timeout=30000) as d:
+            p.click(".rz2003-head .rz2003-xlb")
+        book = read_xlsx(d.value.path())
+        row = next(r for r in book["总表"][1:] if r[0] == "辅材")
+        self.assertEqual(row[1:4], ["3.2mm 镀膜玻璃", 17, "元/平方米"]); self.assertEqual(row[6], 148.8)
+        aux.locator('a[href$="/cap"]').click(); p.wait_for_timeout(700)   # a cell opens that part of the 环节
+        self.assertEqual(p.evaluate("location.hash"), "#/n/pv:aux/cap")
+        box = p.locator("#sec-cap").bounding_box(); self.assertLess(box["y"], 400)
+        # parts drawn on demand: closed at first, opened by the button, opened again on the way back
+        p.goto(self.srv.url + "#/n/pv:trade"); p.wait_for_timeout(400)
+        self.assertEqual(p.locator(".rz2003-lz .rz2003-sc").count(), 0)
+        p.click("#sec-trade [data-lz]"); p.wait_for_timeout(300)
+        n = p.locator("#sec-trade .rz2003-lz .rz2003-sc").count(); self.assertGreater(n, 10)
+        p.goto(self.srv.url + "#/n/pv:cell"); p.wait_for_timeout(300); p.go_back(); p.wait_for_timeout(600)
+        self.assertEqual(p.locator("#sec-trade .rz2003-lz .rz2003-sc").count(), n)
+        self.assertEqual(p.errors, [])
+
+    def test_capacity_by_company(self):
+        """ryantey2003 · a 「（分企业）」 group is one table: total first, companies by size, foreign ones outside the total."""
+        p = self.page(); p.goto(self.srv.url)
+        self.unlock(p)
+        p.goto(self.srv.url + "#/n/ess:cell/cap"); p.wait_for_timeout(600)
+        rows = p.locator(".rz2003-co tbody tr")
+        cells = lambda i: [" ".join(x.split()) for x in rows.nth(i).locator("td").all_inner_texts()]
+        self.assertEqual([cells(i)[1] for i in range(4)], ["合计", "测试甲", "测试乙", "测试丙（海外）"])
+        self.assertEqual(cells(0)[2:8], ["30", "100.0%", "24", "6", "▲ 5", "▲ 50.0%"])
+        self.assertEqual(cells(1)[2:8], ["20", "66.7%", "18", "2", "▲ 5", "▲ 100.0%"])
+        self.assertEqual(cells(3)[3], "—")   # no share: not in the total
+        self.assertIn("测试说明一句", p.inner_text("#sec-cap"))
+        rows.nth(1).click(); p.wait_for_timeout(300); self.assertIn("测试甲", p.inner_text("#zoomT"))
         self.assertEqual(p.errors, [])
 
     def test_ask_trade_data_tool(self):
@@ -591,8 +647,8 @@ class SiteTest(unittest.TestCase):
         p.hover("#tick", position={"x": 20, "y": 10}); p.wait_for_timeout(100)  # hovering the tape stops it
         self.assertEqual(p.evaluate("document.getElementById('tickTrack').getAnimations()[0].playState"), "paused")
         p.click(first + " a.t >> nth=0"); p.wait_for_timeout(600)
-        self.assertEqual(p.evaluate("location.hash"), "#/n/pv:aux/0")
-        self.assertEqual(p.get_attribute('#nav a[aria-current="page"]', "href"), "#/n/pv:aux/0")
+        self.assertEqual(p.evaluate("location.hash"), "#/n/pv:aux/" + urllib.parse.quote("光伏玻璃"))
+        self.assertEqual(p.get_attribute('#nav a[aria-current="page"]', "href"), "#/n/pv:aux")
         self.assertEqual(p.errors, [])
 
     def test_refresh_button(self):
@@ -609,12 +665,10 @@ class SiteTest(unittest.TestCase):
         p = self.page(); p.goto(self.srv.url)
         self.unlock(p)
         self.assertNotIn("储能拆解平台", p.inner_text("#nav"))  # part of the storage chain, not a directory line of its own
-        self.assertEqual([a.get_attribute("href") for a in p.locator(".rz2003-flowbox .hd a").all()], ["#/k", "#/k/ess-314", "#/p/storage-teardown"])   # the cost trees and the teardown, one click from home
         p.goto(self.srv.url + "#/n/ess:system"); p.wait_for_timeout(500)
-        self.assertEqual(p.locator('.rz2003-subnav a[href="#/p/storage-teardown"]').count(), 1)
-        p.click('.rz2003-pagecard[href="#/p/storage-teardown"]'); p.wait_for_timeout(800)
+        p.click('#sec-more a[href="#/p/storage-teardown"]'); p.wait_for_timeout(800)
         self.assertEqual(p.get_attribute('#nav a[aria-current="page"]', "href"), "#/n/ess:system")
-        self.assertEqual(p.locator("#crumb a, #crumb span").all_inner_texts(), ["首页", "储能产业链", "系统集成", "储能拆解平台"])
+        self.assertEqual(p.locator("#crumb a, #crumb span").all_inner_texts(), ["首页", "储能", "储能系统", "储能拆解平台"])
         self.assertIn("allow-scripts", p.get_attribute("#pageFrame iframe", "sandbox"))
         self.assertNotIn("allow-same-origin", p.get_attribute("#pageFrame iframe", "sandbox"))
         self.assertEqual(p.frame_locator("#pageFrame iframe").locator("#m").inner_text(), "拆解台测试页 ok")
@@ -626,51 +680,40 @@ class SiteTest(unittest.TestCase):
         self.assertEqual(w.evaluate("document.title"), "储能拆解平台")
         w.close()
         p.goto(self.srv.url + "#/c/ess"); p.wait_for_timeout(400)
-        self.assertEqual(p.locator('.rz2003-pagecard[href="#/p/storage-teardown"]').count(), 1)
+        self.assertEqual(p.locator('.rz2003-tools a[href="#/p/storage-teardown"]').count(), 1)
         self.assertEqual(p.errors, [])
 
     def test_whole_chain_page(self):
         p = self.page(); p.goto(self.srv.url)
         self.unlock(p)
-        link = '#nav a.kid.pg[href="#/p/pv2027"]'
-        self.assertEqual(p.locator(link).count(), 1)  # first line in the 光伏产业链 fold
-        p.click('#nav [data-tog="pv"]'); p.wait_for_timeout(150)
-        first = p.locator('#nav [data-fold="pv"] > .kids > *').first
-        self.assertEqual(first.get_attribute("href"), "#/p/pv2027")
-        p.click(link); p.wait_for_timeout(800)
-        self.assertEqual(p.get_attribute('#nav a[aria-current="page"]', "href"), "#/p/pv2027")
-        self.assertEqual(p.locator("#crumb a, #crumb span").all_inner_texts(), ["首页", "光伏产业链", "光伏2027环节×区域全景"])
+        self.assertNotIn("光伏2027环节×区域全景", p.inner_text("#nav"))   # the directory lists 环节 only; whole-block pages are tools on the block page
+        p.goto(self.srv.url + "#/c/pv"); p.wait_for_timeout(400)
+        p.click('.rz2003-tools a[href="#/p/pv2027"]'); p.wait_for_timeout(800)
+        self.assertEqual(p.get_attribute('#nav a[aria-current="page"]', "href"), "#/c/pv")
+        self.assertEqual(p.locator("#crumb a, #crumb span").all_inner_texts(), ["首页", "光伏", "光伏2027环节×区域全景"])
         self.assertNotIn("allow-same-origin", p.get_attribute("#pageFrame iframe", "sandbox"))
         self.assertEqual(p.frame_locator("#pageFrame iframe").locator("#m").inner_text(), "光伏2027测试页 ok")
-        p.goto(self.srv.url + "#/"); p.wait_for_timeout(200); p.click('#nav [data-tog="pv"]'); p.wait_for_timeout(100)  # fold it
-        p.goto(self.srv.url + "#/p/pv2027"); p.wait_for_timeout(600)
-        self.assertEqual(p.get_attribute('#nav [data-tog="pv"]', "aria-expanded"), "true")  # opening the page opens its chain
-        p.goto(self.srv.url + "#/c/pv"); p.wait_for_timeout(400)
-        self.assertEqual(p.locator('.rz2003-pagecard[href="#/p/pv2027"]').count(), 1)
+        self.assertEqual(p.get_attribute('#nav [data-tog="pv"]', "aria-expanded"), "true")  # opening the page opens its block
         p.goto(self.srv.url + "#/n/pv:install"); p.wait_for_timeout(400)
-        self.assertEqual(p.locator('.rz2003-pagecard[href="#/p/pv2027"]').count(), 0)  # not tied to one segment
+        self.assertEqual(p.locator('#view a[href="#/p/pv2027"]').count(), 0)  # not tied to one 环节
         self.assertEqual(p.errors, [])
 
     def test_chain_knowledge(self):
         p = self.page(); p.goto(self.srv.url)
         self.unlock(p)
-        self.assertIn("314Ah 占比测试", p.inner_text(".rz2003-flowbox"))  # the home flow shows the node's headline figure
         p.goto(self.srv.url + "#/n/ess:cell"); p.wait_for_timeout(500)
-        know = p.inner_text(".rz2003-know")
-        self.assertIn("核心数据", know)
+        know = p.inner_text("#sec-know")
+        self.assertIn("要点", know)
         self.assertIn("测试企业：2026 年储能电芯出货 100 GWh", know)
         self.assertEqual(p.locator(".rz2003-seg > span").count(), 4)  # 3 parts + the unlisted 5%
         self.assertIn("314Ah 70%", p.get_attribute(".rz2003-seg", "aria-label"))
         self.assertEqual(p.get_attribute(".rz2003-know .from a >> nth=0", "href"), "#/e/t-cellnote")
-        secs = p.locator(".rz2003-sec h2").all_inner_texts()
-        self.assertEqual(secs, ["相关资料", "会议小结"])  # meetings listed apart, at the bottom
-        self.assertNotIn("储能电芯客户交流", p.locator(".rz2003-know ~ .rz2003-cards").first.inner_text())
-        self.assertIn("储能电芯客户交流", p.locator(".rz2003-cards").last.inner_text())
+        self.assertEqual(p.locator("#sec-rel .rz2003-cards").count(), 1)   # one list, one line an entry, whatever its kind
+        self.assertIn("储能电芯客户交流", p.inner_text("#sec-rel")); self.assertIn("储能电芯出货格局", p.inner_text("#sec-rel"))
         p.goto(self.srv.url + "#/c/ess"); p.wait_for_timeout(500)
-        self.assertIn("各环节核心数据", p.inner_text("#view"))
-        self.assertIn("全部 3 条", p.inner_text(".rz2003-kn"))
+        self.assertIn("最新要点", p.inner_text("#view")); self.assertEqual(p.locator('.rz2003-picks a[href="#/n/ess:cell/know"]').count(), 1)
         p.goto(self.srv.url + "#/n/pv:cell"); p.wait_for_timeout(400)
-        self.assertEqual(p.locator(".rz2003-know").count(), 0)  # no knowledge yet: just the entries
+        self.assertEqual(p.locator("#sec-know").count(), 0)  # no knowledge yet: just the entries
         self.assertEqual(p.errors, [])
 
     def test_process_flow(self):
@@ -678,6 +721,8 @@ class SiteTest(unittest.TestCase):
         self.unlock(p)
         self.assertEqual(sorted(p.evaluate("window.RZ2003_FX_ICONS")), FLOW_ICONS)  # every icon the data can name is drawn
         p.goto(self.srv.url + "#/n/pv:aux"); p.wait_for_timeout(500)
+        self.assertEqual(p.locator(".rz2003-fx").count(), 0)   # drawn when asked for
+        p.click("#sec-more [data-lz]"); p.wait_for_timeout(300)
         fx = p.locator(".rz2003-fx")
         self.assertEqual(fx.count(), 1)
         lane0, lane1 = '.rz2003-fx .fx-lane[data-lane="0"]', '.rz2003-fx .fx-lane[data-lane="1"]'
@@ -697,23 +742,26 @@ class SiteTest(unittest.TestCase):
         self.assertEqual(p.get_attribute('.rz2003-fx [data-fx="rate"][data-r="2"]', "aria-pressed"), "true")
         self.assertTrue(p.evaluate("() => { const a = document.querySelector('.rz2003-fx').getAnimations({subtree: true}); return a.length > 0 && a.every(x => x.playbackRate === 2); }"))
         self.assertIn("典型区间", p.inner_text(".rz2003-fx figcaption"))
-        self.assertTrue(p.is_visible('.rz2003-subnav [data-jump="cd-proc"]'))
+        self.assertTrue(p.is_visible('.rz2003-subnav [data-jump="sec-more"]'))
         self.assertEqual(p.errors, [])
 
     def test_series_groups_and_country_ranking(self):
         p = self.page(); p.goto(self.srv.url)
         self.unlock(p)
         p.goto(self.srv.url + "#/n/pv:trade"); p.wait_for_timeout(500)
-        heads = [" ".join(t.split()) for t in p.locator(".rz2003-sgh").all_inner_texts()]
+        rank = p.locator("#sec-trade > .rz2003-rank")   # the leading by-country group: its ten largest
+        self.assertEqual(rank.count(), 1); self.assertEqual(rank.locator("em").count(), 10)
+        p.click("#sec-trade [data-lz]"); p.wait_for_timeout(300)
+        heads = [" ".join(t.split()) for t in p.locator(".rz2003-lz .rz2003-sgh[data-grp]").all_inner_texts()]
         self.assertEqual(heads, ["进出口 2", "组件出口（分国别） 15"])
         # a group shows 12 charts; the rest wait behind 展开其余
-        self.assertEqual(p.locator(".rz2003-scs").count(), 3)
+        self.assertEqual(p.locator(".rz2003-lz .rz2003-scs").count(), 3)
         more = p.locator(".rz2003-more")
         self.assertEqual(more.locator("summary").inner_text().strip(), "展开其余 3 张图")
         self.assertFalse(more.locator(".rz2003-sc").first.is_visible())
         more.locator("summary").click(); p.wait_for_timeout(200)
         self.assertTrue(more.locator(".rz2003-sc").first.is_visible())
-        rank = p.locator(".rz2003-rank")
+        rank = p.locator(".rz2003-lz .rz2003-rank")
         self.assertEqual(rank.count(), 1)
         self.assertIn("2026-10", rank.locator("p").inner_text())
         names = rank.locator("span").all_inner_texts()
@@ -722,9 +770,9 @@ class SiteTest(unittest.TestCase):
         self.assertEqual(rank.locator("em").first.inner_text(), "3.87")
         w = [float(b.get_attribute("style").split(":")[1].rstrip("%")) for b in rank.locator("b").all()]
         self.assertEqual(w[-1], 100.0)  # bars share one scale
-        # a sub with few charts stays one grid, no headings
+        # few charts: one grid, nothing to expand
         p.goto(self.srv.url + "#/n/pv:aux"); p.wait_for_timeout(500)
-        self.assertEqual(p.locator(".rz2003-sgh").count(), 0)
+        self.assertEqual(p.locator("#sec-cap .rz2003-sgh, #sec-cap [data-lz]").count(), 0)
 
     def test_reads_the_way_he_works(self):
         """ryantey2003 · 2026-12-24: a price says how it moved since the last quote and over a week; one SMM stopped quoting never stands for today's;
@@ -738,18 +786,19 @@ class SiteTest(unittest.TestCase):
         self.assertIn("40,585", tick); self.assertNotIn("60,000", tick)   # 正极: the price quoted on the data date, not the first in the list (last quoted in July)
         p.goto(self.srv.url + "#/n/ess:material"); p.wait_for_timeout(500)
         self.assertEqual(p.title(), "知识库 · 电池材料 · Ryanzzy 光储研究")
-        self.assertIn("磷酸铁锂（测试）", p.inner_text(".rz2003-glance")); self.assertNotIn("停报", p.inner_text(".rz2003-glance"))
-        self.assertIn("较上期 ▼ 115 · 周 ▼ 1.0%", p.inner_text(".rz2003-glance"))
-        rows = p.locator("#cd-0 .rz2003-pt tbody tr")
+        p.goto(self.srv.url + "#/c/ess"); p.wait_for_timeout(400); row = p.locator('.rz2003-blk tr:has(td.nm b:text-is("正极"))').inner_text()   # the block's table takes the price quoted on the data date too
+        self.assertIn("40,585", row); self.assertIn("▼ 115", row); self.assertNotIn("停报", row)
+        p.goto(self.srv.url + "#/n/ess:material"); p.wait_for_timeout(500)
+        rows = p.locator("#sec-price .rz2003-pt tbody tr")
         self.assertEqual([t.strip() for t in rows.nth(0).locator("td").all_inner_texts()[4:8]], ["▼ 115", "▼ 1.0%", "▼ 2.1%", "▼ 6.5%"])   # 涨跌 (the number itself), 近 1 周, 近 1 月, 近 3 月
         self.assertIn("old", rows.nth(1).get_attribute("class")); self.assertIn("停更 07-17", " ".join(rows.nth(1).inner_text().split()))   # still listed, at the bottom
         self.assertEqual(p.locator(".rz2003-pt.fit").count(), 1)   # the table fits: its column names stay in sight while it scrolls
         rows.nth(0).locator("[data-star]").click(); p.wait_for_timeout(300)   # ☆: kept on this device; the row's own click (the history) is not triggered
         self.assertEqual(json.loads(p.evaluate("localStorage.getItem('rz2003-star-prices')")), ["T-LFP-1"])
-        self.assertIn("star", p.locator("#cd-0 .rz2003-pt tbody tr").nth(0).get_attribute("class")); self.assertFalse(p.is_visible("#zoom"))
-        p.locator("#cd-0 .rz2003-pt tbody tr").nth(1).locator("[data-star]").click(); p.wait_for_timeout(300)
-        p.locator("#cd-0 .rz2003-pt tbody tr [data-star=T-LFP-1]").click(); p.wait_for_timeout(300)   # now only the stopped one is starred: it leads its table and tile, with its date
-        self.assertIn("停报的磷酸铁锂", p.locator("#cd-0 .rz2003-pt tbody tr").nth(0).inner_text()); self.assertIn("07-17", p.inner_text(".rz2003-glance"))
+        self.assertIn("star", p.locator("#sec-price .rz2003-pt tbody tr").nth(0).get_attribute("class")); self.assertFalse(p.is_visible("#zoom"))
+        p.locator("#sec-price .rz2003-pt tbody tr").nth(1).locator("[data-star]").click(); p.wait_for_timeout(300)
+        p.locator("#sec-price .rz2003-pt tbody tr [data-star=T-LFP-1]").click(); p.wait_for_timeout(300)   # now only the stopped one is starred: it leads its table and tile, with its date
+        self.assertIn("停报的磷酸铁锂", p.locator("#sec-price .rz2003-pt tbody tr").nth(0).inner_text())
         self.assertNotIn("60,000", p.inner_text("#tick .grp:first-child"))   # and still never runs in the ticker as today's price
         p.evaluate("localStorage.removeItem('rz2003-star-prices')")
         # Back: the list filter and the place on the page come back
@@ -801,7 +850,7 @@ class SiteTest(unittest.TestCase):
         self.assertEqual(p.evaluate("location.hash"), "#/q/" + urllib.parse.quote("镀膜"))   # the page behind still searches the entries
         p.set_viewport_size({"width": 1440, "height": 320})   # a page much longer than the window, as the real segment pages are
         p.keyboard.press("ArrowDown"); p.keyboard.press("Enter"); p.wait_for_timeout(900)
-        self.assertEqual(p.evaluate("location.hash"), "#/n/pv:aux/0")
+        self.assertEqual(p.evaluate("location.hash"), "#/n/pv:aux/" + urllib.parse.quote("光伏玻璃"))
         self.assertEqual(p.locator("tr.rz2003-found").count(), 1)   # the row it pointed at is marked
         self.assertIn("3.2mm 镀膜玻璃", p.inner_text("tr.rz2003-found"))
         box = p.locator("tr.rz2003-found").bounding_box()
@@ -831,8 +880,8 @@ class SiteTest(unittest.TestCase):
         trail = p.locator(".rz2003-trail")
         self.assertIn("常用", trail.inner_text()); self.assertIn("储能 · 电芯", trail.inner_text()); self.assertIn("光伏 · 辅材", trail.inner_text())
         self.assertEqual(trail.locator('a[href="#/n/ess:cell"]').count(), 1)   # pinned: not repeated under 最近看过
-        self.assertEqual([a.get_attribute("href") for a in trail.locator('a[href^="#/n/pv:aux"]').all()], ["#/n/pv:aux"])   # one page whichever sub-industry the address named
-        p.goto(self.srv.url + "#/n/ess:cell/0"); p.wait_for_timeout(400)
+        self.assertEqual([a.get_attribute("href") for a in trail.locator('a[href^="#/n/pv:aux"]').all()], ["#/n/pv:aux/" + urllib.parse.quote("光伏玻璃")])   # one page whichever part of it the address named
+        p.goto(self.srv.url + "#/n/ess:cell/cap"); p.wait_for_timeout(400)
         self.assertEqual(p.get_attribute("#view .rz2003-head h1 .rz2003-pin", "aria-pressed"), "true")
         p.goto(self.srv.url + "#/"); p.wait_for_timeout(500); trail = p.locator(".rz2003-trail")
         p.click("#hq"); p.wait_for_timeout(300)
@@ -856,7 +905,7 @@ class SiteTest(unittest.TestCase):
         self.unlock(p)
         self.assertIn("山东日前", p.inner_text("#tick"))   # the ticker carries each province's day-ahead price
         p.goto(self.srv.url + "#/c/power"); p.wait_for_timeout(600)
-        self.assertEqual(p.inner_text("#view h1"), "电力市场")
+        self.assertEqual(p.inner_text("#view h1"), "电力")
         tiles = p.locator("#pwBoard .tiles .t")
         self.assertEqual(tiles.count(), 33)
         self.assertEqual(p.get_attribute('#pwBoard [data-pwm][aria-pressed="true"]', "data-pwm"), "stage")
@@ -874,11 +923,10 @@ class SiteTest(unittest.TestCase):
         p.click('#pwBoard [data-pwm="abs"]'); p.wait_for_timeout(200)   # SMM's 河北 covers both Hebei grids
         for area in ("冀北", "冀南"):
             self.assertIn("90", p.locator("#pwBoard .t", has_text=area).inner_text())
-        self.assertEqual(p.locator(".rz2003-segs .seg").count(), 8)
-        self.assertIn("八个板块", p.inner_text(".rz2003-segs"))
+        self.assertEqual(p.locator(".rz2003-blk tbody tr").count(), 8)
         self.assertIn("全国市场交易电量测试句", p.inner_text("#view"))
         # every area side by side; a heading sorts
-        p.click('.pw-doors a[href="#/m"]'); p.wait_for_timeout(500)
+        p.click('.rz2003-tools a[href="#/m"]'); p.wait_for_timeout(500)
         self.assertEqual(p.locator(".pw-cmp tbody tr").count(), 33)
         p.click(".pw-cmp th:nth-child(4) button"); p.wait_for_timeout(200)   # 峰谷价差, largest first
         self.assertEqual(p.inner_text(".pw-cmp tbody tr:first-child td:first-child").strip(), "山东")
@@ -886,7 +934,7 @@ class SiteTest(unittest.TestCase):
         p.focus(".pw-cmp th:nth-child(4) button"); p.keyboard.press("Enter"); p.wait_for_timeout(200)   # the keyboard sorts too
         self.assertEqual(p.get_attribute(".pw-cmp th:nth-child(4)", "aria-sort"), "ascending")
         self.assertEqual(p.locator(".pw-cmp").get_attribute("data-noxl"), "")   # its own export button, not the generic one that reads cells
-        self.assertEqual(p.get_attribute('#nav a[aria-current="page"]', "href"), "#/m")
+        self.assertEqual(p.get_attribute('#nav a[aria-current="page"]', "href"), "#/c/power")
         # one province
         p.click('.pw-cmp tbody a[href="#/m/%E5%B1%B1%E4%B8%9C"]'); p.wait_for_timeout(600)
         self.assertEqual(p.inner_text("#view h1"), "山东电力市场")
@@ -922,14 +970,14 @@ class SiteTest(unittest.TestCase):
         self.assertIn("报道日期", p.inner_text(".pw-doc:first-child time"))
         p.click('#pwDocs [data-pwg="现货"]'); p.wait_for_timeout(200)
         self.assertEqual(p.locator(".pw-doc").count(), 1)
-        self.assertEqual(p.get_attribute('#nav a[aria-current="page"]', "href"), "#/m/rules")
+        self.assertEqual(p.get_attribute('#nav a[aria-current="page"]', "href"), "#/c/power")
         # the boards carry their own tables
         p.goto(self.srv.url + "#/n/power:tou"); p.wait_for_timeout(500)
-        rows = p.locator("#cd-0 .pw-t tbody tr")
+        rows = p.locator("#sec-price .pw-t tbody tr")
         self.assertEqual(rows.count(), 3)   # every price zone SMM lists, widest spread first
         self.assertIn("珠三角六市", rows.first.inner_text())
-        self.assertIn("2026-12", rows.nth(2).inner_text()); self.assertNotIn("2027-01", p.inner_text("#cd-0"))   # a month shows once its three main periods are in; a 0 is "does not apply"
-        self.assertEqual(p.locator("#cd-0 .rz2003-sc").count(), 0)   # one table, not a chart per period
+        self.assertIn("2026-12", rows.nth(2).inner_text()); self.assertNotIn("2027-01", p.inner_text("#sec-price"))   # a month shows once its three main periods are in; a 0 is "does not apply"
+        self.assertEqual(p.locator("#sec-price .rz2003-sc").count(), 0)   # one table, not a chart per period
         self.assertIn("低谷测试第一行", p.inner_text("#pw-b"))
         p.goto(self.srv.url + "#/n/power:capacity"); p.wait_for_timeout(500)
         view = p.inner_text("#view")
@@ -975,7 +1023,7 @@ class SiteTest(unittest.TestCase):
         p.goto(self.srv.url + "#/q/" + "山东能源集团"); p.wait_for_timeout(500)   # a company that carries a province's name is not a power-market search
         self.assertEqual(p.locator(".pw-doors").count(), 0)
         p.goto(self.srv.url + "#/n/ess:market"); p.wait_for_timeout(500)
-        self.assertEqual(p.locator('.pw-doors a[href="#/c/power"]').count(), 1)
+        self.assertEqual(p.locator('#sec-more a[href="#/c/power"]').count(), 1)
         # a phone: the board still fits
         ph = self.page(390, 844); ph.goto(self.srv.url); self.unlock(ph)
         ph.goto(self.srv.url + "#/m/" + "山东"); ph.wait_for_timeout(600)
@@ -988,48 +1036,40 @@ class SiteTest(unittest.TestCase):
     def test_chain_data(self):
         p = self.page(); p.goto(self.srv.url)
         self.unlock(p)
-        p.goto(self.srv.url + "#/c/pv"); p.wait_for_timeout(500)
-        segs = p.locator(".rz2003-segs .seg")
-        self.assertEqual(segs.count(), 10)  # 工业硅 … 贸易与政策
-        self.assertEqual(segs.first.locator("b").first.inner_text(), "工业硅")
-        aux = p.locator('.rz2003-segs .seg[href="#/n/pv:aux"]').inner_text()
-        for t in ("光伏玻璃 · 银浆", "3.2mm 镀膜玻璃", "17", "2 个价格 · 2 组数据"):
-            self.assertIn(t, aux)
-        self.assertEqual(p.locator(".rz2003-flowbox").count(), 0)  # the segment cards replace the flow lane here
         p.goto(self.srv.url + "#/n/pv:aux"); p.wait_for_timeout(500)
-        self.assertEqual([" ".join(t.split()) for t in p.locator(".rz2003-subnav button").all_inner_texts()], ["光伏玻璃 3", "银浆 1", "工艺与材料", "相关资料"])   # the jump row also reaches 相关资料 (and 核心数据 where the segment has it)
-        self.assertEqual(p.locator(".rz2003-glance > div").count(), 2)
+        self.assertEqual([" ".join(t.split()) for t in p.locator(".rz2003-subnav button").all_inner_texts()], ["价格 2", "产能产量 2", "工艺与工具"])
+        self.assertEqual([x.strip() for x in p.locator(".rz2003-prods a").all_inner_texts()], ["全部", "光伏玻璃", "银浆"])
         self.assertEqual(p.locator(".rz2003-pt tbody tr").count(), 2)
-        down = p.locator("#cd-1 .rz2003-chg.dn").first
+        down = p.locator("#sec-price .rz2003-pt").nth(1).locator(".rz2003-chg.dn").first
         self.assertEqual(down.inner_text(), "▼ 14.7%")  # arrow and number, not colour alone
-        self.assertEqual(p.locator("#cd-0 .rz2003-chg").first.inner_text(), "▲ 0.7")   # 涨跌: 17 against 16.3 at the quote before, as the number itself
-        self.assertEqual(p.locator("#cd-0 .rz2003-pt tbody td:nth-child(7) .rz2003-chg").inner_text(), "持平")   # 近 1 月
-        p.click("#cd-0 .rz2003-pt tbody tr >> nth=0"); p.wait_for_timeout(300)  # a price row opens its whole history
+        self.assertEqual(p.locator("#sec-price .rz2003-chg").first.inner_text(), "▲ 0.7")   # 涨跌: 17 against 16.3 at the quote before, as the number itself
+        self.assertEqual(p.locator("#sec-price .rz2003-pt").first.locator("tbody td:nth-child(7) .rz2003-chg").inner_text(), "持平")   # 近 1 月
+        p.click("#sec-price .rz2003-pt tbody tr >> nth=0"); p.wait_for_timeout(300)  # a price row opens its whole history
         self.assertTrue(p.is_visible("#zoom"))
         self.assertIn("3.2mm 镀膜玻璃", p.inner_text("#zoomT"))
         self.assertEqual(p.locator("#zoom .tb tbody tr").count(), 3)
         p.keyboard.press("Escape"); p.wait_for_timeout(200)
         self.assertFalse(p.is_visible("#zoom"))
-        self.assertEqual(p.locator("#cd-0 .rz2003-sc").count(), 2)
-        self.assertEqual(p.locator("#cd-0 .rz2003-sc").first.locator("rect.b").count(), 2)  # a flow: bars
-        self.assertEqual(p.locator("#cd-0 .rz2003-sc").nth(1).locator("path.l").count(), 1)  # a level: a line
-        self.assertEqual(p.locator("#cd-0 .rz2003-sc rect.hit").nth(1).get_attribute("data-t"), "2026-10：148.8 万吨")
-        self.assertIn("测试工艺来源", p.inner_text(".rz2003-proc"))
-        p.click('.rz2003-subnav [data-jump="cd-proc"]'); p.wait_for_timeout(900)
+        self.assertEqual(p.locator("#sec-cap .rz2003-sc").count(), 2)
+        self.assertEqual(p.locator("#sec-cap .rz2003-sc").first.locator("rect.b").count(), 2)  # a flow: bars
+        self.assertEqual(p.locator("#sec-cap .rz2003-sc").nth(1).locator("path.l").count(), 1)  # a level: a line
+        self.assertEqual(p.locator("#sec-cap .rz2003-sc rect.hit").nth(1).get_attribute("data-t"), "2026-10：148.8 万吨")
+        p.click('.rz2003-subnav [data-jump="sec-more"]'); p.wait_for_timeout(900)
         self.assertGreater(p.evaluate("scrollY"), 0)
-        y = p.locator("#cd-proc").bounding_box()["y"]
+        y = p.locator("#sec-more").bounding_box()["y"]
         self.assertTrue(p.locator(".rz2003-bar").bounding_box()["height"] - 2 <= y < 900, y)  # on screen, not under the sticky bar
+        p.click("#sec-more [data-lz]"); p.wait_for_timeout(300); self.assertIn("测试工艺来源", p.inner_text(".rz2003-proc"))
         # pointing at a chart shows that period's value with a guide line
-        h = p.locator("#cd-0 .rz2003-sc >> nth=0").locator("rect.hit").nth(1)
+        h = p.locator("#sec-cap .rz2003-sc >> nth=0").locator("rect.hit").nth(1)
         p.wait_for_function("() => new Promise(r => { const y = scrollY; setTimeout(() => r(scrollY === y), 300); })")  # smooth scrolling has stopped
         h.hover(); p.wait_for_timeout(300)
         self.assertTrue(p.is_visible(".rz2003-tipbox"))
         self.assertEqual(p.inner_text(".rz2003-tipbox"), "2026-10：148.8 万吨")
-        self.assertEqual(p.locator("#cd-0 .rz2003-sc >> nth=0").locator("line.xh").count(), 1)
+        self.assertEqual(p.locator("#sec-cap .rz2003-sc >> nth=0").locator("line.xh").count(), 1)
         p.mouse.move(5, 5); p.wait_for_timeout(100)
         self.assertFalse(p.is_visible(".rz2003-tipbox"))
         # a chart opens large with its numbers, newest first; Esc closes
-        p.click("#cd-0 .rz2003-sc >> nth=0"); p.wait_for_timeout(200)
+        p.click("#sec-cap .rz2003-sc >> nth=0"); p.wait_for_timeout(200)
         self.assertTrue(p.is_visible("#zoom"))
         self.assertIn("光伏玻璃月度产量（测试）", p.inner_text("#zoom h3"))
         self.assertEqual(p.locator("#zoom tbody tr").count(), 2)
@@ -1037,10 +1077,8 @@ class SiteTest(unittest.TestCase):
         self.assertGreater(p.locator("#zoom .ch svg").bounding_box()["width"], 700)
         p.keyboard.press("Escape"); p.wait_for_timeout(100)
         self.assertFalse(p.is_visible("#zoom"))
-        p.goto(self.srv.url + "#/n/ess:system"); p.wait_for_timeout(500)
+        p.goto(self.srv.url + "#/n/ess:system"); p.wait_for_timeout(500); p.click("#sec-more [data-lz]"); p.wait_for_timeout(200)
         self.assertIn("含 12 个电池簇", p.inner_text(".rz2003-proc"))
-        p.goto(self.srv.url + "#/n/pv:cell"); p.wait_for_timeout(400)
-        self.assertEqual(p.locator(".rz2003-cd, .rz2003-subnav, .rz2003-glance").count(), 0)  # no data for this node: nothing empty shown
         self.assertEqual(p.errors, [])
 
     def test_fold_sidebar(self):
@@ -1103,8 +1141,9 @@ class SiteTest(unittest.TestCase):
         p = self.page(); p.goto(self.srv.url)
         self.unlock(p)
         nav = p.inner_text("#nav")
-        self.assertTrue(nav.find("储能产业链") < nav.find("贸易数据") < nav.find("财报分析"), nav)
-        kids = [t.strip() for t in p.locator('#nav [data-fold="trade"] .kids a').all_inner_texts()]
+        self.assertNotIn("贸易数据", nav); p.click("#nav .rz2003-navmore"); p.wait_for_timeout(150); nav = p.inner_text("#nav")
+        self.assertTrue(0 < nav.find("其他") < nav.find("贸易数据") < nav.find("财报分析"), nav)
+        kids = [t.strip() for t in p.locator('#nav [data-fold="trade"] .kids a').all_text_contents()]
         self.assertEqual(kids, ["腾道", "电池片", "组件", "锂盐", "GTT", "多晶硅", "硅片", "电池片", "组件", "逆变器", "锂盐", "锂电池", "SMM 海关数据", "组件"])
         p.goto(self.srv.url + "#/x"); p.wait_for_timeout(400)
         self.assertEqual(p.locator(".rz2003-segs .seg").count(), 3)
@@ -1148,9 +1187,10 @@ class SiteTest(unittest.TestCase):
         p = self.page(); p.goto(self.srv.url)
         self.unlock(p)
         txt = lambda sel: " ".join(p.inner_text(sel).split())  # a node's lines as one string
-        self.assertEqual(p.locator('#nav [data-fold="pv"] .kids a >> nth=1').inner_text().strip(), "组件成本拆解")  # after the whole-chain page
+        p.goto(self.srv.url + "#/c/pv"); p.wait_for_timeout(300)
+        self.assertEqual(p.inner_text(".rz2003-tools a >> nth=0").strip(), "组件成本拆解 →")   # first tool of the block
         p.goto(self.srv.url + "#/k"); p.wait_for_timeout(600)
-        self.assertEqual(p.inner_text("#crumb").replace("\n", ""), "首页/光伏产业链/组件成本拆解/TOPCon 210R")
+        self.assertEqual(p.inner_text("#crumb").replace("\n", ""), "首页/光伏/组件成本拆解/TOPCon 210R")
         self.assertEqual(p.locator("#ctTree .ct-lv").count(), 4)  # the trunk is open: 组件, its items, 电池片's, 硅片's
         root = txt("#ct-n-0-BX")
         self.assertIn("组件", root); self.assertIn("0.3060", root); self.assertIn("6.99%", root)  # vs the day before: 0.306 / 0.286
@@ -1250,7 +1290,7 @@ class SiteTest(unittest.TestCase):
         self.assertIn("on", p.get_attribute("#ct-n-2-AK", "class"))
         self.assertIn("硅片总成本", p.inner_text('[data-ryantey2003="cost-detail"] h2'))
         p.goto(self.srv.url + "#/n/pv:module"); p.wait_for_timeout(400)
-        self.assertEqual(p.get_attribute('[data-ryantey2003="cost-card"]', "href"), "#/k/210r/module")
+        self.assertEqual(p.get_attribute("#sec-cost .rz2003-glance a.go", "href"), "#/k/210r/module")
         self.assertEqual(p.errors, [])
 
     def test_cost_tree_older_days(self):
@@ -1282,7 +1322,7 @@ class SiteTest(unittest.TestCase):
         self.unlock(p)
         txt = lambda sel: " ".join(p.inner_text(sel).split())
         p.goto(self.srv.url + "#/k/bc210r/module"); p.wait_for_timeout(600)
-        self.assertEqual(p.inner_text("#crumb").replace("\n", ""), "首页/光伏产业链/组件成本拆解/BC 210R")
+        self.assertEqual(p.inner_text("#crumb").replace("\n", ""), "首页/光伏/组件成本拆解/BC 210R")
         self.assertEqual(p.locator('[aria-label="型号"] a').all_inner_texts(), ["TOPCon 210R", "TOPCon 183", "BC 210R", "HJT 210"])  # storage is not a PV model
         self.assertEqual(p.locator("#ctTree .ct-lv").count(), 3)  # 组件, its items with 电池片 open, 电池片's items
         root = txt("#ct-n-0-M36")
@@ -1297,10 +1337,10 @@ class SiteTest(unittest.TestCase):
         p.click("#ct-n-1-M20"); p.wait_for_timeout(300); p.click("#ct-n-1-M20"); p.wait_for_timeout(300)  # select, then close
         self.assertEqual(p.locator("#ctTree .ct-lv").count(), 2)
         p.goto(self.srv.url + "#/n/ess:cell"); p.wait_for_timeout(400)
-        self.assertEqual(p.get_attribute('[data-ryantey2003="cost-card"]', "href"), "#/k/ess-314/cell")
-        self.assertIn("储能成本拆解", txt('#nav [data-fold="ess"] .kids a >> nth=0'))
+        self.assertEqual(p.get_attribute("#sec-cost .rz2003-glance a.go", "href"), "#/k/ess-314/cell")
+        p.goto(self.srv.url + "#/c/ess"); p.wait_for_timeout(300); self.assertIn("储能成本拆解", txt(".rz2003-tools a >> nth=0"))
         p.goto(self.srv.url + "#/k/ess-314"); p.wait_for_timeout(600)
-        self.assertEqual(p.inner_text("#crumb").replace("\n", ""), "首页/储能产业链/储能成本拆解")
+        self.assertEqual(p.inner_text("#crumb").replace("\n", ""), "首页/储能/储能成本拆解")
         self.assertEqual(p.locator('[aria-label="型号"]').count(), 0)
         self.assertEqual([(e.inner_text(), e.get_attribute("aria-current")) for e in p.locator('[aria-label="口径"] a').all()], [("含税", "true"), ("不含税", None)])
         self.assertIn("储能成本拆解", p.inner_text(".rz2003-head h1")); self.assertIn("储能 314Ah · 含税 · 元/Wh", p.inner_text(".rz2003-head .count"))
@@ -1327,7 +1367,7 @@ class SiteTest(unittest.TestCase):
         p.click('[aria-label="口径"] a >> text="不含税"'); p.wait_for_timeout(700)
         self.assertTrue(p.url.endswith("#/k/ess-314-ex")); self.assertIn("储能 314Ah · 不含税 · 元/Wh", p.inner_text(".rz2003-head .count"))
         self.assertIn("现在是不含税", p.inner_text(".ct-top"))
-        self.assertEqual(p.inner_text("#crumb").replace("\n", ""), "首页/储能产业链/储能成本拆解")
+        self.assertEqual(p.inner_text("#crumb").replace("\n", ""), "首页/储能/储能成本拆解")
         self.assertIn("成本 0.2786 ▲ 0.0043 市场价 0.3140 ▲ 0.0043 利润 +0.0354", txt("#ct-n-2-CELP"))   # (0.31 + 0.004851) / 1.13, (0.35 + 0.004851) / 1.13
         self.assertIn("储能系统成本 0.4468 元/Wh", txt("#ctRes"))
         p.click("[data-ctreset]"); p.wait_for_timeout(300)
@@ -1442,9 +1482,10 @@ class SiteTest(unittest.TestCase):
         self.assertEqual(book["价格历史"][0][0], "日期")
         self.assertTrue(isinstance(book["价格历史"][1][0], float))  # dates are Excel dates
         self.assertIn("说明", book)
-        sub = grab("#cd-0 .hd .rz2003-xl")
+        p.goto(self.srv.url + "#/n/pv:aux/" + "光伏玻璃"); p.wait_for_timeout(500)
+        sub = grab(".rz2003-head .rz2003-xlb")
         self.assertTrue(all(r[0] == "光伏玻璃" for r in sub["价格"][1:]))
-        p.click("#cd-0 .rz2003-pt tbody tr >> nth=0"); p.wait_for_timeout(300)
+        p.click("#sec-price .rz2003-pt tbody tr >> nth=0"); p.wait_for_timeout(300)
         zoom = grab("#zoom .rz2003-xlb")
         first = [k for k in zoom if not k.startswith("_") and k != "说明"][0]
         self.assertEqual(zoom[first][0][0], "期间")
@@ -1468,14 +1509,14 @@ class SiteTest(unittest.TestCase):
         p = self.page(); p.goto(self.srv.url)
         self.unlock(p)
         nav = p.inner_text("#nav")
-        self.assertTrue(nav.find("光伏产业链") < nav.find("储能产业链") < nav.find("财报分析"), nav)
+        self.assertNotIn("财报分析", nav); p.click("#nav .rz2003-navmore"); p.wait_for_timeout(150)
         p.click('#nav a[href="#/f"]'); p.wait_for_timeout(500)
         view = p.inner_text("#view")
         self.assertIn("1 / 3", view)  # loss-making companies in 2025
         self.assertEqual(p.locator(".rz2003-fbar").count(), 3)  # PV: two segments; storage: one
         self.assertEqual([t.split()[0] for t in p.locator(".rz2003-fch").all_inner_texts()], ["光伏", "储能"])
         self.assertEqual(p.evaluate("getComputedStyle(document.querySelector('.rz2003-fbar i.neg')).backgroundColor"), "rgb(168, 48, 44)")  # losses stay red under the blue design
-        self.assertIn("储能", p.inner_text('#nav .rz2003-fold[data-fold="fin"] .rz2003-navlab >> nth=1'))
+        self.assertIn("储能", p.text_content('#nav .rz2003-fold[data-fold="fin"] .rz2003-navlab >> nth=1'))
         self.assertIn("测试财报来源", view)
         p.click('.rz2003-tw a[href="#/f/%E7%BB%84%E4%BB%B6%2F%E4%B8%80%E4%BD%93%E5%8C%96"]'); p.wait_for_timeout(500)
         self.assertIn("测试组件A", p.inner_text(".rz2003-tw"))
@@ -1488,13 +1529,13 @@ class SiteTest(unittest.TestCase):
         self.assertIn("资产负债率", table)
         self.assertEqual(p.inner_text("#crumb").replace("\n", ""), "首页/财报分析/组件/一体化/测试组件A")
         p.goto(self.srv.url + "#/n/pv:module"); p.wait_for_timeout(400)
-        self.assertIn("组件/一体化 1 家", p.inner_text(".rz2003-fcard"))
+        self.assertIn("组件/一体化 1 家", p.inner_text("#sec-more .rz2003-tools"))
         # a PV company with a storage business shows under the storage segment too
         p.goto(self.srv.url + "#/f/" + "%E7%94%B5%E8%8A%AF"); p.wait_for_timeout(400)
         seg = p.inner_text(".rz2003-tw")
         self.assertIn("测试电芯C", seg); self.assertIn("测试逆变器B", seg); self.assertIn("主列逆变器", seg)
         p.goto(self.srv.url + "#/c/ess"); p.wait_for_timeout(400)
-        self.assertIn("2 家 A 股储能上市公司", p.inner_text(".rz2003-fcard"))
+        self.assertEqual(p.locator('.rz2003-tools a[href="#/f"]').count(), 1)
         self.assertEqual(p.errors, [])
 
     def test_lock_screen_controls(self):
@@ -1532,7 +1573,7 @@ class SiteTest(unittest.TestCase):
         p.click("#menuBtn"); p.wait_for_timeout(400)
         self.assertGreaterEqual(p.locator("#side").bounding_box()["x"], -1)
         p.click('#nav a[href="#/c/ess"]'); p.wait_for_timeout(500)
-        self.assertIn("储能产业链", p.inner_text("#view"))
+        self.assertEqual(p.inner_text("#view h1").strip(), "储能")
         self.assertLess(p.locator("#side").bounding_box()["x"], -100)
         self.assertEqual(p.errors, [])
 
