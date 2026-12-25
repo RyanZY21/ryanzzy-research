@@ -787,7 +787,7 @@ class SiteTest(unittest.TestCase):
         p.on("pageerror", lambda e: p.errors.append(str(e)))
         p.goto(self.srv.url)
         # what the other two libraries left in this tab: listed when it is for the same data key, ignored otherwise
-        p.evaluate("""() => { sessionStorage.setItem('rz2003-find-cost', JSON.stringify({v: 1, kid: 'testkid00001', t: [['测试组件 成本', '成本 0.62 元/W · SMM 价 0.70', '#/p/module/x', 'node', '']]}));
+        p.evaluate("""() => { sessionStorage.setItem('rz2003-find-cost', JSON.stringify({v: 1, kid: 'testkid00001', t: [['测试组件 成本', '成本 0.62 元/W · SMM 价 0.70', '#/p/module/x', 'node', ''], ['TOPCon 210R 成本拆解（虚构）', '', '#/p/cell/x', 'node', '']]}));
           sessionStorage.setItem('rz2003-find-trade', JSON.stringify({v: 1, kid: 'another-key', t: [['测试组件出口', '', '#/p/module', 'node', '']]})); }""")
         self.unlock(p)
         n = p.evaluate("JSON.parse(sessionStorage.getItem('rz2003-find-research')).t.length")
@@ -799,10 +799,20 @@ class SiteTest(unittest.TestCase):
         row = p.locator("#rzFind a", has_text="3.2mm 镀膜玻璃")
         self.assertIn("17 元/平方米", row.inner_text())   # the latest price, in the list
         self.assertEqual(p.evaluate("location.hash"), "#/q/" + urllib.parse.quote("镀膜"))   # the page behind still searches the entries
-        p.keyboard.press("ArrowDown"); p.keyboard.press("Enter"); p.wait_for_timeout(800)
+        p.set_viewport_size({"width": 1440, "height": 320})   # a page much longer than the window, as the real segment pages are
+        p.keyboard.press("ArrowDown"); p.keyboard.press("Enter"); p.wait_for_timeout(900)
         self.assertEqual(p.evaluate("location.hash"), "#/n/pv:aux/0")
         self.assertEqual(p.locator("tr.rz2003-found").count(), 1)   # the row it pointed at is marked
         self.assertIn("3.2mm 镀膜玻璃", p.inner_text("tr.rz2003-found"))
+        box = p.locator("tr.rz2003-found").bounding_box()
+        self.assertTrue(box["y"] >= 0 and box["y"] + box["height"] <= 320, box)   # and it is on screen: the jump to the sub-industry does not run after it
+        p.click("#q"); p.fill("#q", ""); p.keyboard.type("镀膜"); p.wait_for_timeout(500)   # the same pick again, the page already open: no navigation, the row is shown again
+        p.evaluate("window.scrollTo(0, 0)"); p.keyboard.press("ArrowDown"); p.keyboard.press("Enter"); p.wait_for_timeout(700)
+        self.assertEqual(p.locator("tr.rz2003-found").count(), 1)
+        p.set_viewport_size({"width": 1440, "height": 900})
+        p.click("#q"); p.fill("#q", ""); p.keyboard.type("210 r"); p.wait_for_timeout(500)   # a second word must not match inside the first word's <mark>
+        self.assertEqual(p.locator("#rzFind a", has_text="成本拆解（虚构）").locator(".l").inner_html(), "TOPCon <mark>210</mark><mark>R</mark> 成本拆解（虚构）")
+        p.keyboard.press("Escape"); p.fill("#q", ""); p.wait_for_timeout(600)
         p.click("#q"); p.keyboard.type("山东"); p.wait_for_timeout(500)
         self.assertEqual(p.inner_text("#rzFind a >> nth=0 >> .l"), "山东电力市场")   # a province leads with its page
         p.fill("#q", ""); p.keyboard.type("测试组件"); p.wait_for_timeout(500)
@@ -821,6 +831,10 @@ class SiteTest(unittest.TestCase):
         trail = p.locator(".rz2003-trail")
         self.assertIn("常用", trail.inner_text()); self.assertIn("储能 · 电芯", trail.inner_text()); self.assertIn("光伏 · 辅材", trail.inner_text())
         self.assertEqual(trail.locator('a[href="#/n/ess:cell"]').count(), 1)   # pinned: not repeated under 最近看过
+        self.assertEqual([a.get_attribute("href") for a in trail.locator('a[href^="#/n/pv:aux"]').all()], ["#/n/pv:aux"])   # one page whichever sub-industry the address named
+        p.goto(self.srv.url + "#/n/ess:cell/0"); p.wait_for_timeout(400)
+        self.assertEqual(p.get_attribute("#view .rz2003-head h1 .rz2003-pin", "aria-pressed"), "true")
+        p.goto(self.srv.url + "#/"); p.wait_for_timeout(500); trail = p.locator(".rz2003-trail")
         p.click("#hq"); p.wait_for_timeout(300)
         self.assertIn("常用", p.inner_text("#rzFind")); self.assertIn("最近看过", p.inner_text("#rzFind"))
         p.keyboard.press("Escape")
@@ -828,7 +842,12 @@ class SiteTest(unittest.TestCase):
         self.assertIn("储能 · 电芯", p.inner_text(".rz2003-trail"))   # survives a reload of this tab
         self.assertNotIn(RT2003, p.inner_text("body"))
         p.click("#lockBtn"); p.wait_for_timeout(1500)   # 锁定 forgets all of it
-        self.assertEqual(p.evaluate("Object.keys(sessionStorage).concat(Object.keys(localStorage)).filter(k => /find|trail/.test(k))"), [])
+        self.assertEqual(p.evaluate("Object.keys(sessionStorage).concat(Object.keys(localStorage)).filter(k => /find|trail|rz2003-pos/.test(k))"), [])   # nor the addresses and search words of the session
+        # a saved key that no longer opens the data (the key was changed, a visitor's access ended) takes the readable lists with it
+        p.evaluate("""() => { localStorage.setItem('rz2003-research-key', JSON.stringify({kid: 'an-old-key', k: 'AAAA', s: 'owner'}));
+          for (const k of ['rz2003-find-research', 'rz2003-find-cost', 'rz2003-trail']) localStorage.setItem(k, JSON.stringify({v: 1, kid: 'an-old-key', t: [], pins: [], seen: []})); }""")
+        p.reload(); p.wait_for_selector("#pw", timeout=15000); p.wait_for_timeout(800)
+        self.assertEqual(p.evaluate("Object.keys(localStorage).filter(k => /find|trail|research-key/.test(k))"), [])
         self.assertEqual(p.errors, []); ctx.close()
 
     def test_power_market(self):

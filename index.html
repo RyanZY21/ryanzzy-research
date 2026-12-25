@@ -1495,7 +1495,7 @@ async function unlockRemembered(){
     let saved = null; try { saved = JSON.parse(store.getItem(name) || "null"); } catch (e) {}
     if (!saved || !saved.k) continue;
     key = key || await fetchJson(FILES.key);
-    const forget = () => { try { store.removeItem(name); } catch (e) {} };
+    const forget = () => { try { store.removeItem(name); } catch (e) {} try { RZFIND.forget(); } catch (e) {} };   // with the key go the find lists and the trail
     if (key.kid !== saved.kid) { forget(); continue; }
     // a person's password that was stopped (slot gone) or has run out no longer opens this device either
     if (saved.s && saved.s !== "owner" && (!arr(key.slots).some(s => s.id === saved.s) || (saved.x && saved.x < today()))) { forget(); continue; }
@@ -1531,8 +1531,9 @@ function seenInit(){
   if (S.since != null) return;
   const now = Date.now(), day = t => { const d = new Date(t); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
   let o = null; try { o = JSON.parse(localStorage.getItem(SEEN_KEY) || "null"); } catch (e) {}
-  if (!o || !(o.at > 0)) o = {at: now, prev: 0}; else if (now - o.at > 6 * 36e5) o = {at: now, prev: o.at};
-  try { localStorage.setItem(SEEN_KEY, JSON.stringify(o)); } catch (e) {}
+  if (!o || !(o.at > 0)) o = {at: now, prev: 0}; else if (now - (o.last || o.at) > 6 * 36e5) o = {at: now, prev: o.at};
+  o.last = now; try { localStorage.setItem(SEEN_KEY, JSON.stringify(o)); } catch (e) {}
+  window.addEventListener("pagehide", () => { try { const p = JSON.parse(localStorage.getItem(SEEN_KEY) || "null"); if (p) { p.last = Date.now(); localStorage.setItem(SEEN_KEY, JSON.stringify(p)); } } catch (e) {} });
   S.since = o.prev ? day(o.prev) : "";
 }
 const isNew = x => !!S.since && dateKey(x).slice(0, 10) >= S.since;
@@ -3007,6 +3008,7 @@ const zoomDated = z => !z.cols && !!z.svgR && z.rows.length >= 14 && /^\d{4}-\d{
 function openZoom(i, keep){
   const z0 = ZOOM[i]; if (!z0) return;
   const ranged = zoomDated(z0), all0 = z0.cols ? z0.rows : z0.rows.filter(r => r[1] != null && !isNaN(r[1])), cut = ranged && zRange !== "all" ? lastMonths(all0, +zRange) : all0, part = cut.length >= 2 && cut.length < all0.length;
+  const zOpts = ranged ? ZRANGES.filter(r => { if (r[0] === "all") return true; const n = lastMonths(all0, +r[0]).length; return n >= 2 && n < all0.length; }) : [], zOn = part ? zRange : "all";
   const z = part ? Object.assign({}, z0, {rows: cut, svg: () => z0.svgR(cut), sub: [z0.sub, (ZRANGES.find(r => r[0] === zRange) || [])[1]].filter(Boolean).join(" · ")}) : z0;
   let box = $("zoom");
   if (!box) { box = document.createElement("div"); box.id = "zoom"; box.className = "rz2003-zoom"; box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "true"); box.dataset.ryantey2003 = "zoom";
@@ -3016,9 +3018,9 @@ function openZoom(i, keep){
   const rows = z.cols ? z.rows : z.rows.filter(r => r[1] != null && !isNaN(r[1])), unit = z.u ? "（" + esc(z.u) + "）" : "";
   const tr = z.cols ? rows.map(r => "<tr><td>" + esc(r[0]) + "</td>" + r.slice(1).map(v => "<td>" + (v == null ? "—" : fmtV(v)) + "</td>").join("") + "</tr>").reverse().join("") : rows.map((r, k) => { const prev = k ? rows[k - 1][1] : null, ch = prev ? (r[1] - prev) / Math.abs(prev) * 100 : null;
     return "<tr><td>" + esc(r[0]) + "</td><td>" + fmtV(r[1]) + "</td><td>" + (ch == null || !isFinite(ch) ? "—" : chgHtml(ch)) + "</td></tr>"; }).reverse().join("");
-  const f0 = rows.length > 1 && !z.cols ? +rows[0][1] : NaN, f1 = rows.length > 1 && !z.cols ? +rows[rows.length - 1][1] : NaN, span = ranged && f0 > 0 && f1 > 0 ? " · 这段 " + chgHtml((f1 / f0 - 1) * 100) : "";
+  const f0 = rows.length > 1 && !z.cols ? +rows[0][1] : NaN, f1 = rows.length > 1 && !z.cols ? +rows[rows.length - 1][1] : NaN, span = zOpts.length > 1 && f0 > 0 && f1 > 0 ? " · 这段 " + chgHtml((f1 / f0 - 1) * 100) : "";
   box.innerHTML = '<div class="box"><div class="hd"><div><h3 id="zoomT">' + esc(z.t) + "</h3><span>" + esc([z.sub, z.u ? "单位：" + z.u : "", rows.length + " 期"].filter(Boolean).join(" · ")) + span + '</span></div>' +
-    (ranged ? '<span class="zr" role="group" aria-label="时间范围">' + ZRANGES.map(r => '<button type="button" class="rz2003-chip" data-zr="' + r[0] + '" aria-pressed="' + (zRange === r[0]) + '">' + r[1] + "</button>").join("") + "</span>" : "") +
+    (zOpts.length > 1 ? '<span class="zr" role="group" aria-label="时间范围">' + zOpts.map(r => '<button type="button" class="rz2003-chip" data-zr="' + r[0] + '" aria-pressed="' + (zOn === r[0]) + '">' + r[1] + "</button>").join("") + "</span>" : "") +
     xlBtn(() => xlZoom(z)) + '<button type="button" class="rz2003-btn" data-zcopy>复制数据</button><button type="button" class="rz2003-btn" data-zclose>关闭</button></div>' +
     (z.lg ? '<div class="zlg">' + z.lg + "</div>" : "") + '<div class="ch">' + z.svg() + '</div><div class="rz2003-tw tb"><table><thead><tr>' + (z.cols ? "<th>期间</th>" + z.cols.map(c => "<th>" + esc(c) + unit + "</th>").join("") : "<th>期间</th><th>数值" + unit + "</th><th>较上期</th>") + "</tr></thead><tbody>" + tr + "</tbody></table></div></div>";
   const src = document.querySelector('[data-zoom="' + i + '"]'), zc = src ? getComputedStyle(src).getPropertyValue("--c").trim() : "";
@@ -3360,7 +3362,7 @@ function priceTable(list0){
 }
 // ☆: before the row's own click (which opens the history)
 document.addEventListener("click", ev => { const b = ev.target.closest && ev.target.closest("[data-star]"); if (!b) return; ev.preventDefault(); ev.stopPropagation();
-  starToggle(b.dataset.star); const y = window.scrollY; keepY = true; route(); window.scrollTo(0, y); renderTicker(); }, true);
+  starToggle(b.dataset.star); const y = window.scrollY, o = posFolds(); keepY = true; route(); foldsOpen(o); window.scrollTo({top: y, behavior: "instant"}); renderTicker(); }, true);
 document.addEventListener("keydown", ev => { if ((ev.key === "Enter" || ev.key === " ") && ev.target.closest && ev.target.closest("[data-star]")) ev.stopPropagation(); }, true);
 const PT_SHOW = 20;  // price rows shown before "展开其余"
 document.addEventListener("click", ev => { const b = ev.target.closest("[data-pmore]"); if (!b) return; const t = b.previousElementSibling; if (t) t.classList.add("all"); b.remove(); });
@@ -3658,7 +3660,9 @@ const RZFIND = (() => {
       (seen.length ? '<div><b>最近看过</b>' + seen.map(chip).join("") + "</div>" : "") + "</div>" : "";
   }
   /* the list under a search box */
-  const mark = (s, toks) => { let h = esc(s); for (const w of toks) { if (!w) continue; const i = h.toLowerCase().indexOf(esc(w)); if (i >= 0 && !/[<>&]/.test(w)) h = h.slice(0, i) + "<mark>" + h.slice(i, i + esc(w).length) + "</mark>" + h.slice(i + esc(w).length); } return h; };
+  // marks are cut on the raw text and each piece escaped once (a later word must never match inside an earlier <mark>)
+  const mark = (s0, toks) => { const s = String(s0), low = s.toLowerCase(), cut = []; if (low.length === s.length) for (const w of toks) { if (!w) continue; const i = low.indexOf(w); if (i >= 0) cut.push([i, i + w.length]); }
+    cut.sort((a, b) => a[0] - b[0]); let h = "", at = 0; for (const [a, b] of cut) { if (a < at) continue; h += esc(s.slice(at, a)) + "<mark>" + esc(s.slice(a, b)) + "</mark>"; at = b; } return h + esc(s.slice(at)); };
   const hint = s => esc(s).replace(/(▲[\d.,]+%?)/g, '<em class="up">$1</em>').replace(/(▼[\d.,]+%?)/g, '<em class="dn">$1</em>');
   function draw(){
     if (!input) return; const q = input.value.trim(), toks = q.toLowerCase().split(/[\s,，、/]+/).filter(Boolean); let h = "";
@@ -3681,7 +3685,8 @@ const RZFIND = (() => {
   function move(d){ const n = rows.length; if (!n) return; cur = (cur + d + n + (cur < 0 && d < 0 ? 1 : 0)) % n; box.querySelectorAll("a").forEach((a, i) => a.classList.toggle("on", i === cur));
     const a = box.querySelector("a.on"); if (a) { a.scrollIntoView({block: "nearest"}); input.setAttribute("aria-activedescendant", a.id); } }
   // remember which row to show on the page it opens (land() finds it there)
-  function go(r){ if (!r) return; try { sessionStorage.setItem(KF, JSON.stringify({lib: r.lib, text: r.t[0], at: Date.now()})); } catch (e) {} close(); if (input) input.blur(); }
+  function go(r){ if (!r) return; try { sessionStorage.setItem(KF, JSON.stringify({lib: r.lib, text: r.t[0], at: Date.now()})); } catch (e) {} close(); if (input) input.blur();
+    if (r.lib === me && r.t[2] === location.hash) setTimeout(() => land(document.getElementById("view")), 0); }   // already on that page: no navigation will come, show the row now
   function attach(el, opt){
     inputs = inputs.filter(e => e.isConnected); if (!el || inputs.includes(el)) return; inputs.push(el); const first = !!(opt && opt.first);
     if (!box) { box = document.createElement("div"); box.className = "rz2003-find"; box.id = "rzFind"; box.hidden = true; box.setAttribute("role", "listbox"); box.setAttribute("aria-label", "快速查找"); box.dataset.ryantey2003 = "find"; document.body.appendChild(box);
@@ -3748,14 +3753,17 @@ const rzSmmAt = () => { const d = new Date(Date.UTC(2026, 0, 5, 5, 15)); return 
 function freshLine(note){ $("synced").innerHTML = note ? esc(note) : (S.exportedAt ? "<span>资料同步 " + esc(rzWhen(S.exportedAt)) + "</span>" : "") + (S.cd && S.cd.updated ? "<span>SMM 价格到 " + esc(String(S.cd.updated).slice(5)) + "</span><span>工作日 " + rzSmmAt() + " 后有新价格</span>" : ""); }
 const PIN_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/></svg>';
 // after a page is drawn: the home search box, the row the quick find pointed at, the trail, and the pin beside the title
+// a segment page is one page whichever sub-industry the address points at: one entry in 最近看过, one ☆
+const pinHash = () => location.hash.replace(/^(#\/n\/[^/]+)\/\d+$/, "$1");
 function findAfter(kind){
-  RZFIND.attach($("hq")); RZFIND.land($("view"));
-  const h1 = document.querySelector("#view .rz2003-head h1, #view .rz2003-reader h1"), title = h1 ? h1.textContent.trim().slice(0, 40) : "", hash = location.hash;
-  if (kind === "q" || !title || hash.length < 3) return;
+  RZFIND.attach($("hq")); const landed = RZFIND.land($("view"));
+  const h1 = document.querySelector("#view .rz2003-head h1, #view .rz2003-reader h1"), title = h1 ? h1.textContent.trim().slice(0, 40) : "", hash = pinHash();
+  if (kind === "q" || !title || hash.length < 3) return landed;
   RZFIND.visit(hash, title);
   if (!h1.querySelector(".rz2003-pin")) h1.insertAdjacentHTML("beforeend", '<button type="button" class="rz2003-pin" data-pin data-lib="research" aria-pressed="' + RZFIND.pinned(hash) + '" title="设为常用：在搜索框和首页一点就到" aria-label="设为常用">' + PIN_SVG + "</button>");
+  return landed;
 }
-document.addEventListener("click", ev => { const b = ev.target.closest && ev.target.closest("[data-pin]"); if (!b) return; const h1 = b.closest("h1"), title = h1 ? h1.textContent.trim().slice(0, 40) : ""; b.setAttribute("aria-pressed", RZFIND.pin(location.hash, title)); });
+document.addEventListener("click", ev => { const b = ev.target.closest && ev.target.closest("[data-pin]"); if (!b) return; const h1 = b.closest("h1"), title = h1 ? h1.textContent.trim().slice(0, 40) : ""; b.setAttribute("aria-pressed", RZFIND.pin(pinHash(), title)); });
 
 /* ---------- 电力市场 ----------
    ryantey2003 · the power-market topic, a third line beside the PV and storage chains. Prices and volumes are the SMM series under
@@ -4291,6 +4299,8 @@ const POS_KEY = "rz2003-pos";
 let POS = {}, posN = 0, posCur = null, posHash = "";
 try { const o = JSON.parse(sessionStorage.getItem(POS_KEY) || "{}") || {}; POS = o.e || {}; posN = +o.n || 0; history.scrollRestoration = "manual"; } catch (e) { POS = {}; }
 const posFolds = () => [...$("view").querySelectorAll(".rz2003-pt, .rz2003-fold")].map((el, i) => el.classList.contains("all") ? i : -1).filter(i => i >= 0);
+// open again the 「展开其余」 lists that were open (o: their positions among the page's folds)
+function foldsOpen(o){ if (!arr(o).length) return; const fs = [...$("view").querySelectorAll(".rz2003-pt, .rz2003-fold")]; for (const i of o) { const el = fs[i]; if (el) { el.classList.add("all"); const b = el.nextElementSibling; if (b && b.matches("[data-pmore]")) b.remove(); } } }
 function posLeave(){
   if (posCur == null) return;
   POS[posCur] = {h: posHash, y: Math.round(window.scrollY), f: filterType, o: posFolds()};
@@ -4380,7 +4390,7 @@ function route(){
   $("view").innerHTML = h;
   xlTables($("view"));
   if (PW.pick) { PW.pick = 0; const sel = $("pwPick"); if (sel) sel.focus({preventScroll: true}); }
-  findAfter(kind);
+  const landed = findAfter(kind), kept = keepY;
   if (TI.mount) { const m = TI.mount; TI.mount = null; m(); }
   if (page === "k") ctMount(); else CM.hash = "";
   document.body.dataset.page = page;
@@ -4391,13 +4401,14 @@ function route(){
   if (inCh) openFold(inCh, true);
   if (kind === "n" && arg.includes(":")) openFold(arg, true);
   if (kind === "x" && arg) openFold("trade:" + arg.split("/")[0], true);
-  if (back && arr(back.o).length) { const fs = [...$("view").querySelectorAll(".rz2003-pt, .rz2003-fold")]; for (const i of back.o) { const el = fs[i]; if (el) { el.classList.add("all"); const b = el.nextElementSibling; if (b && b.matches("[data-pmore]")) b.remove(); } } }
-  if (kind !== "q") { $("q").value = ""; if (!keepY) window.scrollTo(0, back ? back.y : 0); }
+  if (back) foldsOpen(back.o);
+  if (kind !== "q") $("q").value = "";
+  if (!keepY && (back || kind !== "q")) window.scrollTo({top: back ? back.y : 0, behavior: "instant"});
   keepY = false; barH(); fitTables(); toTopShow();
   document.title = "知识库" + (crumb.length ? " · " + crumb[crumb.length - 1][0] : "") + " · Ryanzzy 光储研究";
   menu(false);
   if (page === "p") showPage(arg);
-  if (subJump != null && !back) { const t = $("cd-" + subJump); if (t) requestAnimationFrame(() => t.scrollIntoView({block: "start"})); }
+  if (subJump != null && !back && !landed && !kept) { const t = $("cd-" + subJump); if (t) requestAnimationFrame(() => t.scrollIntoView({block: "start"})); }
   $("view").querySelectorAll(".rz2003-fx").forEach(fxRate);
 }
 const NAV_OPEN_KEY = "rz2003-nav-open";
@@ -4484,7 +4495,7 @@ async function refreshData(){
   finally { setTimeout(() => { b.textContent = "刷新"; b.disabled = false; }, 1400); }
 }
 $("refreshBtn").addEventListener("click", refreshData);
-$("lockBtn").addEventListener("click", () => { RZFIND.forget(); try { localStorage.removeItem(STORE); sessionStorage.removeItem(SESSION); } catch (e) {} location.hash = ""; location.reload(); });
+$("lockBtn").addEventListener("click", () => { RZFIND.forget(); posCur = null; POS = {}; try { localStorage.removeItem(STORE); sessionStorage.removeItem(SESSION); sessionStorage.removeItem(POS_KEY); sessionStorage.removeItem("rz2003-find-focus"); } catch (e) {} location.hash = ""; location.reload(); });
 $("libLink").href = LIBRARY_URL;
 $("ask").addEventListener("click", ev => { ev.preventDefault(); openAI(); });
 $("nav").addEventListener("click", ev => { const a = ev.target.closest("[data-ai]"); if (a) { ev.preventDefault(); openAI(); } });
