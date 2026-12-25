@@ -132,3 +132,12 @@
   - 图（Ryan：「折线图…圆润一点，不然很乱的」）：线用 `rzCurve`，柱角圆，小图只留 2–3 条淡网格线和首尾两个日期。
   - 改掉的函数：`subNav`、`subSections`、`priceGlance`、`segGrid`、`lane`、`chainKnow`、`knowBlock`、`relatedHtml`、`pwHome`、`costCard`、`finCard` 都没有了。
   - 测试 `test_directory_in_four_parts`、`test_every_segment_page_has_the_same_four_parts`、`test_capacity_by_company`。
+  - 上线后独立复查指出的 22 处都改了：
+    - 折线抽稀（`rzThin`）每一段都保留最高和最低点，放大图不抽稀，免得把尖峰抹掉；季度数据写 `2026Q3`（`perD`）。
+    - 大块总表每格写清楚是什么：数、单位、涨跌、名称、日期；领头价格在 `LEAD_PRICE`、领头指标在 `LEAD` 指定（铜箔铝箔用 6μm 铜箔加工费、钠电材料用 NFPP）；电力的现货、中长期用广东；手机上每个环节一张卡，四格两两排。Excel 多了较上期、开工率、利润几列。
+    - 成本段的市场价写明是 SMM 哪个价格（从成本树公式里的 `P("编码")` 找，`soldAs`）；储能系统那格写「整套系统（含 PCS）」，旁边的价格是直流舱。
+    - 「展开全部」打开后按钮变「收起」，按「刷新」保持展开；「其他」的箭头和文字都能开合。
+    - 拆开的环节（锂矿 / 锂盐、正极 / 负极…）只列提到自己的要点和资料，右上角链接到合在一起的全部资料；AIDC 里没说到哪个环节、也不是讲数据中心的条目不再放进「机房与算力」。
+    - 光伏「贸易与政策」借用组件的出口量和出口额（`BORROW`）；快速查找能直达各类型的资料列表。
+    - 正极、负极、电解液、隔膜在 `RZMAP` 里的贸易库地址改成 `material/正极` 这种，直接到自己那一页。
+  - 测试 `test_block_table_on_a_phone`、`test_lines_keep_their_peaks`。

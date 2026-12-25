@@ -447,6 +447,10 @@ class SiteTest(unittest.TestCase):
         more = p.inner_text('#nav [data-fold="more"]')
         for x in ("最近更新", "贸易数据", "财报分析", "国家与地区", "价格数据", "未归入环节"):
             self.assertIn(x, more)
+        # both the word and its arrow open and close it
+        caret = p.locator('#nav [data-fold="more"] > .row .rz2003-caret'); self.assertEqual(caret.get_attribute("aria-expanded"), "true")
+        caret.click(); self.assertFalse(p.is_visible('#nav [data-fold="more"] > .kids')); self.assertEqual(caret.get_attribute("aria-expanded"), "false")
+        caret.click(); self.assertTrue(p.is_visible('#nav [data-fold="more"] > .kids'))
         # a block opens to its 环节, one block at a time
         self.assertFalse(p.is_visible('#nav a[href="#/n/ess:tender"]'))
         p.click('#nav [data-tog="ess"]'); p.wait_for_timeout(150)
@@ -497,7 +501,8 @@ class SiteTest(unittest.TestCase):
             p.click(".rz2003-head .rz2003-xlb")
         book = read_xlsx(d.value.path())
         row = next(r for r in book["总表"][1:] if r[0] == "辅材")
-        self.assertEqual(row[1:4], ["3.2mm 镀膜玻璃", 17, "元/平方米"]); self.assertEqual(row[6], 148.8)
+        self.assertEqual(row[1:4], ["3.2mm 镀膜玻璃", 17, "元/平方米"]); self.assertEqual(row[7], 148.8)
+        self.assertEqual(book["总表"][0][:13], ["环节", "价格指标", "价格", "单位", "日期", "较上期", "产能产量指标", "产能产量", "单位", "日期", "较上期", "开工率", "进出口指标"])
         aux.locator('a[href$="/cap"]').click(); p.wait_for_timeout(700)   # a cell opens that part of the 环节
         self.assertEqual(p.evaluate("location.hash"), "#/n/pv:aux/cap")
         box = p.locator("#sec-cap").bounding_box(); self.assertLess(box["y"], 400)
@@ -506,9 +511,56 @@ class SiteTest(unittest.TestCase):
         self.assertEqual(p.locator(".rz2003-lz .rz2003-sc").count(), 0)
         p.click("#sec-trade [data-lz]"); p.wait_for_timeout(300)
         n = p.locator("#sec-trade .rz2003-lz .rz2003-sc").count(); self.assertGreater(n, 10)
+        b = p.locator("#sec-trade [data-lz]"); self.assertEqual(b.inner_text(), "收起")   # the button stays, at the end of the part, and folds it again
+        b.focus(); p.keyboard.press("Enter"); p.wait_for_timeout(200)
+        self.assertEqual(p.locator("#sec-trade .rz2003-lz .rz2003-sc").count(), 0); self.assertTrue(b.inner_text().startswith("展开"))
+        self.assertTrue(p.evaluate("document.activeElement.matches('[data-lz]')"))
+        p.keyboard.press("Enter"); p.wait_for_timeout(200); self.assertEqual(p.locator("#sec-trade .rz2003-lz .rz2003-sc").count(), n)
+        p.click("#refreshBtn"); p.wait_for_timeout(1500); self.assertEqual(p.locator("#sec-trade .rz2003-lz .rz2003-sc").count(), n)   # 刷新 leaves open what was open
         p.goto(self.srv.url + "#/n/pv:cell"); p.wait_for_timeout(300); p.go_back(); p.wait_for_timeout(600)
         self.assertEqual(p.locator("#sec-trade .rz2003-lz .rz2003-sc").count(), n)
         self.assertEqual(p.errors, [])
+
+    def test_segment_pages_draw_with_every_kind_of_series(self):
+        """ryantey2003 · each 环节 once more with a trade, a by-country and a cost series of its own: the leading ones are chosen per 环节 (LEAD, TRADE_LEAD), and a page must never fail on them"""
+        cd = json.loads(json.dumps(CD)); mk = lambda i, n, m: {"id": i, "n": n, "u": "吨", "f": "月", "k": "bar", "m": m, "p": [["2026-09", 11], ["2026-10", 12]]}
+        for key, node in cd["nodes"].items():
+            if node.get("subs"):
+                node["subs"][0].setdefault("series", []).extend([mk("z1", "测试品月度出口量", "进出口"), mk("z2", "测试品月度进口量", "进出口"), mk("z3", "测试品成本（测试）", "成本与利润")] +
+                                                                [mk("y%d" % i, "测试品出口 · 国家%d" % i, "测试品出口（分国别）") for i in range(5)])
+        iv = os.urandom(12)
+        box = json.dumps({"kid": "testkid00001", "iv": b64(iv), "ct": b64(AESGCM(self.raw).encrypt(iv, gzip.compress(json.dumps(cd, ensure_ascii=False).encode()), None))})
+        p = self.page(); p.route("**/page_chain-data_*", lambda r: r.fulfill(body=box, content_type="application/json")); p.goto(self.srv.url)
+        self.unlock(p)
+        for key in cd["nodes"]:
+            p.goto(self.srv.url + "#/n/" + key); p.wait_for_timeout(200)
+            self.assertEqual(p.errors, [], key); self.assertTrue(p.inner_text("#view h1").strip(), key)
+            if key in ("pv:aux", "pv:module", "ess:cell"):
+                self.assertIn("测试品月度出口量", p.inner_text("#sec-trade"), key)
+
+    def test_block_table_on_a_phone(self):
+        """ryantey2003 · on a phone each 环节 is a card with its four numbers two by two, each under its column's name; nothing to slide sideways"""
+        p = self.page(390, 844); p.goto(self.srv.url)
+        self.unlock(p)
+        p.goto(self.srv.url + "#/c/pv"); p.wait_for_timeout(500)
+        self.assertFalse(p.locator(".rz2003-blk thead").is_visible()); self.assertLessEqual(p.evaluate("document.documentElement.scrollWidth"), 391)
+        self.assertLessEqual(p.evaluate("(e => e.scrollWidth - e.clientWidth)(document.querySelector('.rz2003-blk'))"), 1)
+        td = p.locator('.rz2003-blk tr:has(td.nm b:text-is("辅材")) td'); b = [td.nth(i).bounding_box() for i in range(5)]
+        self.assertEqual(td.evaluate_all("x => x.slice(1).map(e => getComputedStyle(e, '::before').content)"), ['"价格"', '"产能产量"', '"进出口"', '"成本"'])
+        self.assertEqual(b[1]["y"], b[2]["y"]); self.assertEqual(b[3]["y"], b[4]["y"]); self.assertGreater(b[3]["y"], b[1]["y"]); self.assertEqual(b[1]["x"], b[3]["x"])
+        self.assertEqual(p.errors, [])
+
+    def test_lines_keep_their_peaks(self):
+        """ryantey2003 · a long line drawn small has fewer points, but never loses its highest or lowest one, its first or its last; quarters read 2026Q3"""
+        with open(os.path.join(ROOT, "index.html"), encoding="utf-8") as f:
+            src = f.read()
+        fn = re.search(r"function rzThin\(.*?\n}\n", src, re.S).group(0); per = re.search(r"const perD = .*?;\n", src, re.S).group(0)
+        p = self.page()
+        got = p.evaluate("() => { %s const a = [...Array(700)].map((_, i) => [i, 50 + Math.sin(i / 9)]); a[333][1] = 99; a[512][1] = 1; const t = rzThin(a, 48); return [t.length, t.map(x => x[0]), rzThin(a.slice(0, 40), 48).length]; }" % fn)
+        self.assertLessEqual(got[0], 48); self.assertEqual(got[1], sorted(set(got[1]))); self.assertEqual(got[2], 40)
+        for i in (0, 333, 512, 699):
+            self.assertIn(i, got[1])
+        self.assertEqual(p.evaluate("() => { const shortD = d => d; %s return [perD('2026-09', '季'), perD('2026-09', '季', true), perD('2026-09', '月')]; }" % per), ["2026Q3", "26Q3", "2026-09"])
 
     def test_capacity_by_company(self):
         """ryantey2003 · a 「（分企业）」 group is one table: total first, companies by size, foreign ones outside the total."""
