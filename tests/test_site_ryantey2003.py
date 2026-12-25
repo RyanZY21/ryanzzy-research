@@ -71,7 +71,8 @@ CD = {"generator": RT2003 + "-chain-data", "updated": "2026-12-10", "source": "S
         [{"id": "c%d" % i, "n": "组件出口 · " + c, "u": "GW", "f": "月", "k": "bar", "m": "组件出口（分国别）", "p": [["2026-09", 1], ["2026-10", v]]}
          for i, (c, v) in enumerate([("其他", 9.5), ("荷兰", 2.07), ("沙特阿拉伯", 3.87), ("巴西", 1.09), ("印度", 0.37), ("西班牙", 0.53), ("德国", 0.16)] +
                                     [("小国%d" % j, 0.01 * (j + 1)) for j in range(8)])]}]},
-    "ess:cell": {"subs": [{"n": "储能电芯", "prices": [], "notes": {"储能电芯产能（分企业）": "测试说明一句。"}, "series": [
+    "ess:cell": {"flow": {"routes": [{"n": "电芯（测试）", "st": [{"k": "roll", "n": "极片", "o": "powder"}, {"k": "cell", "n": "电芯"}]}]},
+                 "subs": [{"n": "储能电芯", "prices": [], "notes": {"储能电芯产能（分企业）": "测试说明一句。"}, "series": [
         {"id": "co%s%s" % (k, who), "n": "储能电芯产能%s · %s" % (part, who), "u": "GWh", "f": "月", "k": "line", "m": "储能电芯产能（分企业）", "p": [["2025-11", a], ["2026-10", b], ["2026-11", c]]}
         for k, part, who, a, b, c in [("a", "", "合计", 20, 25, 30), ("a", "", "测试乙", 10, 10, 10), ("a", "", "测试甲", 10, 15, 20), ("a", "", "测试丙（海外）", 1, 1, 1),
                                       ("g", "（电力储能）", "合计", 16, 20, 24), ("g", "（电力储能）", "测试甲", 9, 13, 18), ("g", "（电力储能）", "测试乙", 7, 7, 6),
@@ -809,8 +810,13 @@ class SiteTest(unittest.TestCase):
         self.assertEqual(p.errors, [])
 
     def test_process_flow_on_the_block_pages(self):
-        """ryantey2003 · Ryan 2026-12-25: 制造工艺 of 光伏 and 储能 on their own summary pages, one 环节 at a time"""
+        """ryantey2003 · Ryan 2026-12-25: 制造工艺 of 光伏 and 储能 at the top of their own summary pages, one 环节 at a time"""
         p = self.page(); p.goto(self.srv.url); self.unlock(p)
+        for k in ("ess", "pv"):
+            p.goto(self.srv.url + "#/c/" + k); p.wait_for_timeout(500)
+            self.assertLess(p.locator("#sec-flow").bounding_box()["y"], p.locator("#sec-blk").bounding_box()["y"])
+            self.assertEqual(p.locator(".rz2003-subnav [data-jump]").first.get_attribute("data-jump"), "sec-flow")
+            p.click('.rz2003-subnav [data-jump="sec-tbl"]'); p.wait_for_timeout(900); self.assertLess(p.locator("#sec-tbl").bounding_box()["y"], 300)
         p.goto(self.srv.url + "#/c/pv"); p.wait_for_timeout(500)
         tabs = p.locator("#sec-flow [data-fxseg]"); names = tabs.all_inner_texts(); self.assertIn("辅材", names); self.assertEqual(len(names), len(set(names)))
         self.assertEqual(p.locator("#sec-flow .rz2003-fx").count(), 1); self.assertEqual(p.locator('#sec-flow [data-fxseg][aria-selected="true"]').count(), 1)

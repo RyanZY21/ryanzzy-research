@@ -1466,7 +1466,7 @@ function rzThin(p, max){
 }
 /* ---------- end of the shared map ---------- */
 const CHAINS = [
-  {k:"pv", n:"光伏", sub:"硅", c:"var(--pv)", lead:"从工业硅到电站，每个环节看四样：价格、产能产量、进出口、成本。点一格直接到那一段。", sectors:["pv","pvess","other",""], nodes:[
+  {k:"pv", n:"光伏", sub:"硅", c:"var(--pv)", lead:"从工业硅到电站，每个环节看四样：价格、产能产量、进出口、成本。", sectors:["pv","pvess","other",""], nodes:[
     {k:"silicon", n:"工业硅", up:"硅石 · 还原剂", down:"多晶硅 · 有机硅", re:/工业硅|金属硅|硅石|有机硅|metallurgical silicon/i},
     {k:"poly", n:"多晶硅", up:"工业硅", down:"硅片", re:/多晶硅|硅料|颗粒硅|polysilicon/i},
     {k:"wafer", n:"硅片", up:"拉晶 · 切片", down:"电池片", re:/硅片|wafer/i},
@@ -1477,7 +1477,7 @@ const CHAINS = [
     {k:"equip", n:"设备", up:"整线 · 技改", down:"各环节产能", re:/设备|整线|技改/i},
     {k:"install", n:"装机与项目", up:"开发商 · 招标", down:"并网发电", re:/装机|项目库|电站|PPA|RUPTL|PLN|开发商|招标|需求|installation/i},
     {k:"trade", n:"贸易与政策", up:"关税 · 本地含量", down:"海外市场", re:/出口|进口|贸易|关税|232|双反|AD\/CVD|301|ALMM|DCR|TKDN|本地含量|本土含量|政策|消费税|能效|NZIA|CBAM|原产地/i}]},
-  {k:"ess", n:"储能", sub:"锂", c:"var(--ess)", lead:"从锂矿到储能电站，每个环节看四样：价格、产能产量、进出口、成本。点一格直接到那一段。", sectors:["ess","pvess","other",""], nodes:[
+  {k:"ess", n:"储能", sub:"锂", c:"var(--ess)", lead:"从锂矿到储能电站，每个环节看四样：价格、产能产量、进出口、成本。", sectors:["ess","pvess","other",""], nodes:[
     {k:"lithium", n:"锂资源与锂盐", up:"锂辉石 · 盐湖", down:"正极材料", re:/碳酸锂|氢氧化锂|锂矿|锂辉石|锂云母|盐湖|锂资源|锂盐|lithium/i},
     {k:"material", n:"电池材料", up:"正负极 · 电解液", down:"电芯", re:/正极|负极|电解液|隔膜|磷酸铁锂|LFP|三元|前驱体|石墨|钠电|钠离子|六氟|铜箔|主材/i},
     {k:"cell", n:"电芯", up:"314Ah · 587Ah", down:"储能系统", re:/电芯|储能电池|动力电池|314Ah|587|588|大电芯|宁德|海辰|亿纬|比亚迪|中创新航|楚能|瑞浦|国轩|CATL|Hithium|EVE/i},
@@ -3661,7 +3661,7 @@ function flowHtml(key, color, sub, to){
     '<div class="fx-scroll">' + rs.map((r, i) => fxLane(r, i, FX_ROUTE_COLORS[i] || color)).join("") + "</div>" +
     (S.cd && S.cd.flow_note ? "<figcaption>" + esc(S.cd.flow_note) + "</figcaption>" : "") + "</figure>";
 }
-/* 制造工艺 on a block page (Ryan 2026-12-25: 「之前那个制造工艺，光伏和储能的，你帮我在点开产业链汇总那个部分，加上去」): one flow at a time, a button per 环节 that has one */
+/* 制造工艺 on a block page (Ryan 2026-12-25: 「之前那个制造工艺，光伏和储能的，你帮我在点开产业链汇总那个部分，加上去」, first thing on the page): one flow at a time, a button per 环节 that has one */
 const flowSegs = ch => SEG_ALL.filter(s => s.b.k === ch.k && flowRoutes(s.key, s.sub).length);
 const flowSeg = (s, color) => flowHtml(s.key, color, s.sub, '<a class="fx-to" href="' + segHref(s) + '">' + esc(s.n) + "的价格、产能、成本 →</a>");
 function blockFlow(ch){
@@ -4474,7 +4474,7 @@ function blockView(ch, list, filterType){
   const picks = [], seen = new Set(); for (const s of segs) { const f = segFact(s); if (f && !seen.has(f.t)) { seen.add(f.t); picks.push([s, f]); } }
   const at = f => { const e = S.byId.get(f.src); return String((e && e.date) || f.asof || ""); }; picks.sort((x, y) => at(y[1]).localeCompare(at(x[1])));
   const flow = blockFlow(ch);
-  return '<div class="rz2003-head"><h1>' + esc(ch.n) + "</h1>" + (ch.k === "power" ? xlBtn(xlPwAll) : segs.some(s => cdSubs(s.key).length) ? xlBtn(() => xlBlock(ch)) : "") + '</div><p class="rz2003-note">' + esc(ch.lead) + "</p>" + (flow ? '<nav class="rz2003-subnav" aria-label="本页">' + [["blk", "各环节总表"], ["flow", "制造工艺"], picks.length ? ["picks", "最新要点"] : null, list.length ? ["rel", "资料"] : null].filter(Boolean).map(([k, t]) => '<button type="button" class="rz2003-chip" data-jump="sec-' + k + '">' + t + "</button>").join("") + "</nav>" : "") + blockTable(b) + (segs.some(s => cdSubs(s.key).length) ? cdSource() : "") + flow +
+  return '<div class="rz2003-head"><h1>' + esc(ch.n) + "</h1>" + (ch.k === "power" ? xlBtn(xlPwAll) : segs.some(s => cdSubs(s.key).length) ? xlBtn(() => xlBlock(ch)) : "") + '</div><p class="rz2003-note">' + esc(ch.lead) + "</p>" + (flow ? '<nav class="rz2003-subnav" aria-label="本页">' + [["flow", "制造工艺"], ["tbl", "各环节总表"], picks.length ? ["picks", "最新要点"] : null, list.length ? ["rel", "资料"] : null].filter(Boolean).map(([k, t]) => '<button type="button" class="rz2003-chip" data-jump="sec-' + k + '">' + t + "</button>").join("") + "</nav>" : "") + flow + (flow ? '<div class="rz2003-sec" id="sec-tbl"><h2>各环节总表</h2><span class="n">点一格直接到那一段</span></div>' : "") + blockTable(b) + (segs.some(s => cdSubs(s.key).length) ? cdSource() : "") +
     (tools.length ? '<div class="rz2003-tools"><span>工具</span>' + tools.map(([h, n]) => '<a class="rz2003-chip pg" href="' + h + '">' + esc(n) + " →</a>").join("") + "</div>" : "") +
     (ch.k === "power" ? pwBoardBox() + pwFacts(pwRows("traded")) : "") +
     (picks.length ? '<div class="rz2003-sec" id="sec-picks"><h2>最新要点</h2></div><div class="rz2003-know nl rz2003-picks">' + picks.slice(0, 6).map(([s, f]) => '<div><a class="rz2003-chip" href="' + segHref(s) + '/know">' + esc(s.n) + "</a>" + factHtml(f) + "</div>").join("") + "</div>" : "") +
