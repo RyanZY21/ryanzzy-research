@@ -85,6 +85,8 @@ CD = {"generator": RT2003 + "-chain-data", "updated": "2026-12-10", "source": "S
 # the 电力市场 topic: SMM series under power:* and the hand-kept rules page (site-pages/power-market_ryantey2003.json in the private repo)
 DAYS = ["2026-%02d-%02d" % (m, d) for m in (10, 11, 12) for d in range(1, 29)][:80]
 CD["nodes"].update({
+    "aidc:idc": {"subs": [{"n": "算力租赁价（测试）", "series": [], "prices": [
+        {"c": "T-GPU-1", "n": "综合指数（测试）", "s": "", "u": "元/卡·时", "d": DAYS[-1], "v": 5, "m1": 1.0, "m3": None, "p": [[d, 4 if i < 70 else 5] for i, d in enumerate(DAYS)]}]}]},
     "power:spot": {"subs": [{"n": "现货均价", "series": [], "prices": [
         {"c": "T-PW-1", "n": "山东 · 日前市场发电侧均价", "s": "电力交易中心现货市场", "u": "元/兆瓦时", "d": DAYS[-1], "v": 400, "m1": 5.0, "m3": None, "p": [[d, 200 if i < 50 else 400] for i, d in enumerate(DAYS)]},
         {"c": "T-PW-2", "n": "山东 · 实时市场发电侧均价", "s": "", "u": "元/兆瓦时", "d": DAYS[-1], "v": -20, "m1": None, "m3": None, "p": [[d, 300 - i] for i, d in enumerate(DAYS[:-1])] + [[DAYS[-1], -20]]},
@@ -457,13 +459,17 @@ class SiteTest(unittest.TestCase):
         self.assertEqual(p.get_attribute('#nav [data-tog="ess"]', "aria-expanded"), "true")
         self.assertFalse(p.is_visible('#nav [data-fold="more"] > .kids'))
         names = lambda k: [x.strip() for x in p.locator('#nav [data-fold="%s"] > .kids > a.kid' % k).all_inner_texts()]
-        self.assertEqual(names("ess"), ["锂矿", "锂盐", "正极", "负极", "电解液", "隔膜", "铜箔铝箔", "钠电材料", "电芯", "储能系统", "招标与项目", "装机与需求", "政策与市场"])
+        self.assertEqual(names("ess"), ["锂矿", "锂盐", "正极", "负极", "电解液", "隔膜", "铜箔铝箔", "钠电材料", "电芯", "储能系统", "招标与项目", "装机与需求", "电池回收", "政策与市场"])
         self.assertEqual(names("aidc"), ["电力接入", "现场发电", "变压器与 SST", "UPS 与 800V 直流", "备电电池", "数据中心储能", "液冷", "机房与算力"])
         self.assertEqual(len(names("pv")), 10); self.assertEqual(len(names("power")), 8)   # every 环节 is listed, with or without data
         p.goto(self.srv.url + "#/n/pv:cell"); p.wait_for_timeout(400)  # the block you are in opens by itself, the other closes
         self.assertTrue(p.is_visible('#nav a[href="#/n/pv:cell"]')); self.assertFalse(p.is_visible('#nav a[href="#/n/ess:tender"]'))
         self.assertEqual(p.get_attribute('#nav a[aria-current="page"]', "href"), "#/n/pv:cell")
         self.assertIn("in", p.get_attribute('#nav .rz2003-chain[data-chain="pv"]', "class"))
+        # the current line is brought into sight when the block runs under the foot of the side column
+        p.set_viewport_size({"width": 1440, "height": 760}); p.goto(self.srv.url + "#/n/ess:market"); p.wait_for_timeout(500)
+        cur, foot = p.locator('#nav a[aria-current="page"]').bounding_box(), p.locator("#side .rz2003-side-foot").bounding_box()
+        self.assertLessEqual(cur["y"] + cur["height"], foot["y"]); self.assertGreater(cur["y"], 0)
         # AIDC became a block: the old address leads there, its entries and facts are shared out to its 环节
         p.goto(self.srv.url + "#/n/ess:aidc"); p.wait_for_timeout(500)
         self.assertEqual(p.evaluate("location.hash"), "#/c/aidc"); self.assertIn("AIDC 备电方案", p.inner_text("#view"))
@@ -491,6 +497,11 @@ class SiteTest(unittest.TestCase):
                 empty = "none" in p.get_attribute("#sec-" + sec, "class")
                 self.assertEqual(empty, "暂无数据" in p.inner_text("#sec-%s > .hd" % sec), h + " " + sec)
                 self.assertEqual(p.locator('.rz2003-subnav [data-jump="sec-%s"]' % sec).count(), 0 if empty else 1, h + " " + sec)
+        # a price table without a single 规格 has no such column; the others keep it
+        p.goto(self.srv.url + "#/n/aidc:idc"); p.wait_for_timeout(350)
+        self.assertEqual(p.locator("#sec-price .rz2003-pt th").all_inner_texts()[:3], ["价格", "最新", "单位"]); self.assertEqual(p.locator("#sec-price .rz2003-pt td").count(), 9)
+        p.goto(self.srv.url + "#/n/power:spot"); p.wait_for_timeout(350)
+        self.assertEqual(p.locator("#sec-price .rz2003-pt th").all_inner_texts()[:3], ["价格", "规格", "最新"])
         p.goto(self.srv.url + "#/c/pv"); p.wait_for_timeout(400)
         self.assertEqual([x.strip() for x in p.locator(".rz2003-blk th").all_inner_texts()], ["环节", "价格", "产能产量", "进出口", "成本"])
         self.assertEqual(p.locator(".rz2003-blk tbody tr").count(), 10)
@@ -684,8 +695,8 @@ class SiteTest(unittest.TestCase):
         self.unlock(p)
         self.assertTrue(p.is_visible("#tick"))
         first = "#tick .grp:first-child"
-        self.assertEqual(p.locator(first + " a.t").count(), 5)  # lead price of each sub-industry in the test data, then each province's day-ahead power price
-        self.assertEqual([t.strip() for t in p.locator(first + " a.t b").all_inner_texts()][2:], ["正极", "山东日前", "蒙西实时"])
+        self.assertEqual(p.locator(first + " a.t").count(), 6)  # lead price of each sub-industry in the test data, each province's day-ahead power price, then AIDC
+        self.assertEqual([t.strip() for t in p.locator(first + " a.t b").all_inner_texts()][2:], ["正极", "山东日前", "蒙西实时", "综合指数（测试）"])   # an AIDC price goes by its own name
         self.assertEqual(p.get_attribute(first + " a.t >> nth=3", "href"), "#/m/%E5%B1%B1%E4%B8%9C")
         self.assertEqual(p.inner_text(first + " .ch"), "光伏")
         t = p.inner_text(first + " a.t >> nth=0")
@@ -842,7 +853,7 @@ class SiteTest(unittest.TestCase):
         self.assertIn("40,585", row); self.assertIn("▼ 115", row); self.assertNotIn("停报", row)
         p.goto(self.srv.url + "#/n/ess:material"); p.wait_for_timeout(500)
         rows = p.locator("#sec-price .rz2003-pt tbody tr")
-        self.assertEqual([t.strip() for t in rows.nth(0).locator("td").all_inner_texts()[4:8]], ["▼ 115", "▼ 1.0%", "▼ 2.1%", "▼ 6.5%"])   # 涨跌 (the number itself), 近 1 周, 近 1 月, 近 3 月
+        self.assertEqual([t.strip() for t in rows.nth(0).locator("td").all_inner_texts()[3:7]], ["▼ 115", "▼ 1.0%", "▼ 2.1%", "▼ 6.5%"])   # 涨跌 (the number itself), 近 1 周, 近 1 月, 近 3 月
         self.assertIn("old", rows.nth(1).get_attribute("class")); self.assertIn("停更 07-17", " ".join(rows.nth(1).inner_text().split()))   # still listed, at the bottom
         self.assertEqual(p.locator(".rz2003-pt.fit").count(), 1)   # the table fits: its column names stay in sight while it scrolls
         rows.nth(0).locator("[data-star]").click(); p.wait_for_timeout(300)   # ☆: kept on this device; the row's own click (the history) is not triggered
