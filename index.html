@@ -3342,7 +3342,7 @@ function chgWeek(r){
   for (let i = p.length - 2; i >= 0; i--) if (Date.parse(String(p[i][0]).slice(0, 10)) <= t) return +p[i][1] > 0 && +last[1] > 0 && t - Date.parse(String(p[i][0]).slice(0, 10)) < 10 * 864e5 ? (+last[1] / +p[i][1] - 1) * 100 : null;
   return null;
 }
-const fmtMove = d => { const a = Math.abs(d); return a >= 1000 ? Math.round(a).toLocaleString("en-US") : a >= 1 ? fmtV(+a.toFixed(2)) : fmtV(+a.toPrecision(3)); };
+const fmtMove = d => { const a = Math.abs(d); return a >= 1000 ? Math.round(a).toLocaleString("en-US") : a >= 1 ? fmtV(+a.toFixed(2)) : (+a.toPrecision(3)).toLocaleString("en-US", {maximumFractionDigits: 8}); };   // 0.00004 stays 0.00004, never "0"
 function moveHtml(r){
   const c = chgLast(r); if (!c) return '<span class="rz2003-chg">—</span>';
   const tip = ' title="较上一个报价日（' + esc(shortD(String(c.from))) + "）" + (c.pct != null && c.d ? (c.d > 0 ? " +" : " ") + c.pct.toFixed(2) + "%" : "") + '"';
@@ -3618,7 +3618,7 @@ const RZFIND = (() => {
   function all(){
     if (cache) return cache;
     cache = own.map(t => [me, t]);
-    for (const lib of Object.keys(LIBS)) if (lib !== me) { const d = get(K + lib); if (d && d.v === VERSION && d.kid === kid) for (const t of d.t) cache.push([lib, t]); }
+    for (const lib of Object.keys(LIBS)) if (lib !== me) { const d = get(K + lib); if (d && d.v === VERSION && d.kid === kid && Array.isArray(d.t)) for (const t of d.t) if (Array.isArray(t) && typeof t[0] === "string" && typeof t[2] === "string") cache.push([lib, t]); }
     return cache;
   }
   function init(o){ me = o.lib; sites = o.sites; kid = o.kid || ""; cache = null; }
@@ -3639,9 +3639,10 @@ const RZFIND = (() => {
     const n = {}, kept = []; for (const r of out) { const k = r.t[3]; n[k] = (n[k] || 0) + 1; if (n[k] <= (PER[k] || 4)) kept.push(r); if (kept.length >= (limit || 22)) break; }
     return kept;
   }
-  const href = (lib, hash) => (lib === me ? "" : sites[lib] || "") + hash;
+  const href = (lib, hash) => (lib === me ? "" : sites[lib] || "") + (String(hash).charAt(0) === "#" ? hash : "#/");   // only in-page addresses: what is read back from storage is not trusted
   /* the trail */
-  const trail = () => { const d = get(KT); return d && d.kid === kid ? d : {kid, pins: [], seen: []}; };
+  const okRow = r => Array.isArray(r) && !!LIBS[r[0]] && typeof r[1] === "string" && r[1].charAt(0) === "#" && typeof r[2] === "string";
+  const trail = () => { const d = get(KT); return d && d.kid === kid && Array.isArray(d.pins) && Array.isArray(d.seen) ? {kid, pins: d.pins.filter(okRow), seen: d.seen.filter(okRow)} : {kid, pins: [], seen: []}; };
   function visit(hash, title){
     if (!title || !hash || hash === "#/" || hash === "#") return; const d = trail(), same = r => r[0] === me && r[1] === hash;
     d.seen = [[me, hash, title, Date.now()], ...d.seen.filter(r => !same(r))].slice(0, 24); put(KT, d);

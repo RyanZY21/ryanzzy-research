@@ -72,9 +72,9 @@ CD = {"generator": RT2003 + "-chain-data", "updated": "2026-12-10", "source": "S
          for i, (c, v) in enumerate([("其他", 9.5), ("荷兰", 2.07), ("沙特阿拉伯", 3.87), ("巴西", 1.09), ("印度", 0.37), ("西班牙", 0.53), ("德国", 0.16)] +
                                     [("小国%d" % j, 0.01 * (j + 1)) for j in range(8)])]}]},
     "ess:material": {"subs": [{"n": "正极", "series": [], "prices": [
-        {"c": "T-LFP-0", "n": "停报的磷酸铁锂（测试）", "s": "", "u": "元/吨", "d": "2026-07-17", "v": 57500, "m1": 0, "m3": 0, "p": [["2026-07-10", 57500], ["2026-07-17", 57500]]},
-        {"c": "T-LFP-1", "n": "磷酸铁锂（测试）", "s": "", "u": "元/吨", "d": "2026-12-10", "v": 42585, "m1": -2.1, "m3": -6.5,
-         "p": [["2026-12-02", 43100], ["2026-12-03", 43000], ["2026-12-09", 42700], ["2026-12-10", 42585]]}]}]},
+        {"c": "T-LFP-0", "n": "停报的磷酸铁锂（测试）", "s": "", "u": "元/吨", "d": "2026-07-17", "v": 60000, "m1": 0, "m3": 0, "p": [["2026-07-10", 60000], ["2026-07-17", 60000]]},
+        {"c": "T-LFP-1", "n": "磷酸铁锂（测试）", "s": "", "u": "元/吨", "d": "2026-12-10", "v": 40585, "m1": -2.1, "m3": -6.5,
+         "p": [["2026-12-02", 41100], ["2026-12-03", 41000], ["2026-12-09", 40700], ["2026-12-10", 40585]]}]}]},
     "ess:system": {"subs": [], "proc": {"src": "储能拆解平台", "levels": [{"v": "5.016 MWh", "n": "储能系统", "m": "含 12 个电池簇"}, {"v": "418 kWh", "n": "电池簇", "m": ""}]}}},
     "flow_note": "温度是该工序的典型区间（测试）"}
 # the 电力市场 topic: SMM series under power:* and the hand-kept rules page (site-pages/power-market_ryantey2003.json in the private repo)
@@ -735,7 +735,7 @@ class SiteTest(unittest.TestCase):
         p.evaluate("localStorage.setItem('rz2003-seen', JSON.stringify({at: new Date(2026, 11, 11, 9).getTime(), prev: 0}))")   # his last visit: 12-11
         self.unlock(p)
         tick = p.inner_text("#tick .grp:first-child")
-        self.assertIn("42,585", tick); self.assertNotIn("57,500", tick)   # 正极: the price quoted on the data date, not the first in the list (last quoted in July)
+        self.assertIn("40,585", tick); self.assertNotIn("60,000", tick)   # 正极: the price quoted on the data date, not the first in the list (last quoted in July)
         p.goto(self.srv.url + "#/n/ess:material"); p.wait_for_timeout(500)
         self.assertEqual(p.title(), "知识库 · 电池材料 · Ryanzzy 光储研究")
         self.assertIn("磷酸铁锂（测试）", p.inner_text(".rz2003-glance")); self.assertNotIn("停报", p.inner_text(".rz2003-glance"))
@@ -750,7 +750,7 @@ class SiteTest(unittest.TestCase):
         p.locator("#cd-0 .rz2003-pt tbody tr").nth(1).locator("[data-star]").click(); p.wait_for_timeout(300)
         p.locator("#cd-0 .rz2003-pt tbody tr [data-star=T-LFP-1]").click(); p.wait_for_timeout(300)   # now only the stopped one is starred: it leads its table and tile, with its date
         self.assertIn("停报的磷酸铁锂", p.locator("#cd-0 .rz2003-pt tbody tr").nth(0).inner_text()); self.assertIn("07-17", p.inner_text(".rz2003-glance"))
-        self.assertNotIn("57,500", p.inner_text("#tick .grp:first-child"))   # and still never runs in the ticker as today's price
+        self.assertNotIn("60,000", p.inner_text("#tick .grp:first-child"))   # and still never runs in the ticker as today's price
         p.evaluate("localStorage.removeItem('rz2003-star-prices')")
         # Back: the list filter and the place on the page come back
         p.set_viewport_size({"width": 1440, "height": 300})
