@@ -2130,7 +2130,7 @@ function ctSwitch(mk){
   const box = $("ctBox"), key = CM.key; if (!box || !ctModels(key).some(z => z.k === mk)) return;
   ctPlay(false); box.innerHTML = ctHtml(key, mk); ctMount();
   const a = document.querySelector("#sec-cost > .hd a[data-lib=cost]"); if (a) a.href = LIB.cost + "#/p/" + ctLib(key, CM.m);
-  const h = decodeURIComponent(location.hash).replace(/\/(?:price|cap|trade|cost(?:\/[a-z0-9-]+)?|know|rel|rule|more)$/, "") + "/cost" + (mk === ctModels(key)[0].k ? "" : "/" + mk);
+  const h = decodeURIComponent(location.hash).replace(/\/(?:price|cap|trade|cost(?:\/[a-z0-9-]+)?|know|rel|rule|more|flow)$/, "") + "/cost" + (mk === ctModels(key)[0].k ? "" : "/" + mk);
   try { history.replaceState(history.state, "", h); posHash = location.hash; lastRoute = decodeURIComponent(location.hash.replace(/^#\/?/, "")); } catch (e) {}
   const b = box.querySelector('[data-ctmodel="' + mk + '"]'); if (b) b.focus({preventScroll: true});
 }
@@ -3618,10 +3618,10 @@ const FX_ICONS = {
 };
 window.RZ2003_FX_ICONS = Object.keys(FX_ICONS);  // read by tests/test_site_ryantey2003.py
 const fxState = o => "o-" + (o || "solid");
-function fxTarget(to){
+function fxTarget(to, label){
   if (!to) return "";
   const [node, sub] = String(to).split("|"), i = sub ? cdSubs(node).findIndex(z => z.n === sub) : -1;
-  return "#/n/" + node + (i >= 0 ? "/" + i : "");
+  return "#/n/" + node + (i >= 0 ? "/" + i : "") + (/价格/.test(label || "") ? "/price" : "");   // the page opens with its own flow: a price link goes past it
 }
 function fxLane(r, ri, color){
   const st = arr(r.st), n = st.length; if (!n) return "";
@@ -3635,7 +3635,7 @@ function fxLane(r, ri, color){
     if (s.f) icons += '<g transform="translate(' + x + ' 0)" class="feed"><text x="75" y="9" text-anchor="middle">+ ' + esc(s.f) + '</text><path class="fpipe" d="M75 14v18"/><g class="' + fxState(st[Math.max(0, i - 1)].o) + ' fdrop"><circle cx="75" cy="14" r="2.4"/><circle cx="75" cy="14" r="2.4" style="animation-delay:-.6s"/></g></g>';
     icons += '<g transform="translate(' + x + ' 0)" class="ico" data-k="' + esc(s.k) + '">' + (FX_ICONS[s.k] || FX_ICONS.drum)() + "</g>";
   });
-  const labels = st.map(s => { const href = fxTarget(s.to);
+  const labels = st.map(s => { const href = fxTarget(s.to, s.l);
     return "<div><b>" + esc(s.n) + "</b>" + (s.a ? '<small class="a">' + esc(s.a) + "</small>" : "") + (s.b ? '<small class="b">' + esc(s.b) + "</small>" : "") +
       (s.l && href ? '<a class="go" href="' + href + '">' + esc(s.l) + "</a>" : "") + "</div>"; }).join("");
   return '<div class="fx-lane" data-lane="' + ri + '" style="--rc:' + color + ";--n:" + n + '"' + (ri ? " hidden" : "") + ">" +
@@ -3646,7 +3646,8 @@ function fxLane(r, ri, color){
 const FX_ROUTE_COLORS = ["", "var(--r1)", "var(--r2)", "var(--r3)", "var(--r4)"];
 // the routes of a 环节: where one node holds several of them (正极, 负极 …) a route goes to the one it names, and 锂矿 / 锂盐 share the lithium routes under 锂盐
 function flowRoutes(key, sub){
-  const d = cdOf(key), rs = d && d.flow ? arr(d.flow.routes) : []; if (!sub || !SEG_SPLIT.has(key)) return rs;
+  const d = cdOf(key), rs = d && d.flow ? arr(d.flow.routes) : []; if (!sub) return rs;
+  if (!SEG_SPLIT.has(key)) { const own = rs.filter(r => String(r.n).startsWith(sub)); return own.length ? own : rs; }
   return rs.filter(r => { const own = SEG_ALL.find(s => s.key === key && s.sub && String(r.n).startsWith(s.sub)); return own ? own.sub === sub : key === "ess:lithium" && sub === "锂盐"; });
 }
 function flowHtml(key, color, sub, to){
@@ -3663,7 +3664,7 @@ function flowHtml(key, color, sub, to){
 }
 /* 制造工艺 on a block page (Ryan 2026-12-25: 「之前那个制造工艺，光伏和储能的，你帮我在点开产业链汇总那个部分，加上去」, first thing on the page): one flow at a time, a button per 环节 that has one */
 const flowSegs = ch => SEG_ALL.filter(s => s.b.k === ch.k && flowRoutes(s.key, s.sub).length);
-const flowSeg = (s, color) => flowHtml(s.key, color, s.sub, '<a class="fx-to" href="' + segHref(s) + '">' + esc(s.n) + "的价格、产能、成本 →</a>");
+const flowSeg = (s, color) => flowHtml(s.key, color, s.sub, '<a class="fx-to" href="' + segHref(s) + '/price">' + esc(s.n) + "的价格、产能、成本 →</a>");
 function blockFlow(ch){
   const ss = flowSegs(ch); if (!ss.length) return ""; const on = ss.find(s => s.at === FX.seg[ch.k]) || ss[0];
   return '<section class="rz2003-cd" id="sec-flow" style="--c:' + ch.c + '" data-ryantey2003="block-flow">' + secHead("制造工艺", "点一个环节，看它从原料到产品的工序") + '<div class="rz2003-fxsegs" role="tablist" aria-label="环节">' +
@@ -3702,11 +3703,10 @@ document.addEventListener("click", ev => {
     if (document.fullscreenElement) document.exitFullscreen(); else if (fig.requestFullscreen) fig.requestFullscreen().catch(() => {});
   }
 });
-function procHtml(key, color, sub){
-  const d = cdOf(key), fl = flowHtml(key, color, sub), pr = (d && d.proc) || (fl ? {} : null); if (!pr) return "";
+function procHtml(key, color, sub){   // materials, parts and equipment; the flow itself opens the page (flowTop), so 原料 → 产品 and the plain steps are left to pages without one
+  const d = cdOf(key), fl = flowRoutes(key, sub).length > 0, pr = d && d.proc; if (!pr || (fl && !["levels", "kpis", "mat", "parts", "bom", "equip"].some(k => arr(pr[k]).length) && !pr.desc)) return "";
   const sup = a => arr(a).length ? '<small class="sup">代表企业：' + arr(a).map(esc).join("、") + "</small>" : "";
-  let h = '<section class="rz2003-proc" id="cd-proc" style="--c:' + color + '" data-ryantey2003="process"><div class="kh"><h2>工艺与材料</h2>' + (pr.src ? "<span>来源：" + esc(pr.src) + "</span>" : "") + "</div>";
-  h += fl;
+  let h = '<section class="rz2003-proc" id="cd-proc" style="--c:' + color + '" data-ryantey2003="process"><div class="kh"><h2>材料与设备</h2>' + (pr.src ? "<span>来源：" + esc(pr.src) + "</span>" : "") + "</div>";
   if (!fl && (pr.in || pr.out)) h += '<div class="rz2003-io"><span>' + esc(pr.in || "") + '</span><i aria-hidden="true">→</i><b>' + esc(pr.out || "") + "</b></div>";
   if (!fl && arr(pr.steps).length) h += '<ol class="rz2003-steps">' + pr.steps.map(t => "<li>" + esc(t) + "</li>").join("") + "</ol>";
   if (arr(pr.levels).length) h += '<ol class="rz2003-steps lv">' + pr.levels.map(l => "<li><b>" + esc(l.v) + "</b>" + esc(l.n) + (l.m ? "<small>" + esc(l.m) + "</small>" : "") + "</li>").join("") + "</ol>";
@@ -3718,6 +3718,12 @@ function procHtml(key, color, sub){
   if (arr(pr.bom).length) h += "<h3>" + esc(pr.bomTitle || "材料用量") + '</h3><div class="rz2003-tw"><table><thead><tr><th>材料</th><th>每 GWh 用量</th>' + (pr.bom[0][2] ? "<th>每个 5 MWh 舱</th>" : "") + "</tr></thead><tbody>" + pr.bom.map(b => '<tr><td class="txt">' + esc(b[0]) + "</td><td>" + esc(b[1]) + "</td>" + (b[2] ? "<td>" + esc(b[2]) + "</td>" : "") + "</tr>").join("") + "</tbody></table></div>";
   if (arr(pr.equip).length) h += '<h3>关键设备</h3><div class="rz2003-tags">' + pr.equip.map(t => "<span>" + esc(t) + "</span>").join("") + "</div>";
   return h + "</section>";
+}
+// the first section of a 环节 page (Ryan 2026-12-26: 「环节页工艺也置顶」): the flow drawn at once, materials and equipment behind a button
+function flowTop(key, color, sub, node, proc){
+  const fl = flowHtml(key, color, sub); if (!fl) return "";
+  const other = sub && !SEG_SPLIT.has(key) && !flowRoutes(key, sub).every(r => String(r.n).startsWith(sub)) && cdSubs(key).findIndex(z => z.n === sub) > 0;   // 有机硅 has no flow of its own: say whose this is
+  return '<section class="rz2003-cd" id="sec-flow" style="--c:' + color + '" data-ryantey2003="node-flow">' + secHead("制造工艺" + (other ? " · " + node : ""), "从原料到产品的工序") + fl + (proc ? lazyHtml("展开材料与设备", proc) : "") + "</section>";
 }
 function cdSource(){ return S.cd ? '<p class="rz2003-cdsrc">价格与数据：' + esc(S.cd.source || "SMM") + (S.cd.updated ? "，取数 " + esc(S.cd.updated) : "") + "。价格看「日期」列；月度数据是各指标最近一期。</p>" : ""; }
 // a chain's segments as cards: sub-industries, headline price, how much data sits behind each
@@ -3884,7 +3890,7 @@ function freshLine(note){ $("synced").innerHTML = note ? esc(note) : (S.exported
 const PIN_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/></svg>';
 // after a page is drawn: the home search box, the row the quick find pointed at, the trail, and the pin beside the title
 // a 环节 is one page whichever 段 the address points at: one entry in 最近看过, one ☆
-const pinHash = () => location.hash.replace(/^(#\/n\/.+?)\/(?:price|cap|trade|cost(?:\/[a-z0-9-]+)?|know|rel|rule|more)$/, "$1").replace(/^(#\/c\/[a-z]+)\/flow$/, "$1");
+const pinHash = () => location.hash.replace(/^(#\/n\/.+?)\/(?:price|cap|trade|cost(?:\/[a-z0-9-]+)?|know|rel|rule|more|flow)$/, "$1").replace(/^(#\/c\/[a-z]+)\/flow$/, "$1");
 function findAfter(kind){
   RZFIND.attach($("hq")); const landed = RZFIND.land($("view"));
   const h1 = document.querySelector("#view .rz2003-head h1, #view .rz2003-reader h1"), title = h1 ? h1.textContent.trim().slice(0, 40) : "", hash = pinHash();
@@ -4407,15 +4413,15 @@ function segView(key, sub, filterType){
   let h = '<div class="rz2003-head"><h1>' + esc(title) + "</h1>" + (subs.length || nk || (pwr && S.pm) ? xlBtn(() => xlNode(key, sub)) : "") + "</div>";
   h += pwr ? pwLead(key) : '<p class="rz2003-note">' + esc((s ? s.up : nd.up) + " → " + (s && split ? s.n : nd.n) + " → " + (s ? s.down : nd.down)) + "</p>";
   if (subs.length > 1 && !SEG_WHOLE.has(key) && !(split && sub)) h += '<nav class="rz2003-prods" aria-label="细分产业"><span>细分</span><a class="rz2003-chip" href="' + base + '" aria-pressed="' + !sub + '">全部</a>' + subs.map(z => '<a class="rz2003-chip" href="' + base + "/" + encodeURIComponent(z.n) + '" aria-pressed="' + (z.n === sub) + '">' + esc(z.n) + "</a>").join("") + "</nav>";
-  const jump = (id, t, c) => '<button type="button" class="rz2003-chip" data-jump="sec-' + id + '">' + esc(t) + (c ? " <small>" + c + "</small>" : "") + "</button>", rules = pwr ? (topIn ? "" : top) + pwNodeDocs(key) : "", proc = !pwr && procHtml(key, color, split ? sub : ""), pages = [...Object.entries(PAGES).filter(([, pg]) => pg.node === key).map(([k, pg]) => ["#/p/" + k, pg.n, pg.lead]), ...(["pv:install", "ess:system", "ess:market"].includes(key) ? [["#/c/power", "电力", "各省现货价、峰谷价差、机制电价、容量电价和规则"]] : [])], fin = finStages(key).filter(z => !(split && sub) || (SPLIT_RE[sub] && SPLIT_RE[sub].test(z.n)));
-  h += '<nav class="rz2003-subnav" aria-label="本页">' + SECS.map(([sk, t]) => body[sk] ? jump(sk, t, n[sk]) : '<span class="rz2003-chip off">' + t + " <small>暂无</small></span>").join("") + (rules ? jump("rule", "规则与文件") : "") + (nk ? jump("know", "要点", nk) : "") + (list.length ? jump("rel", "资料", list.length) : "") + (proc || pages.length || fin.length ? jump("more", "工艺与工具") : "") + "</nav>";
+  const jump = (id, t, c) => '<button type="button" class="rz2003-chip" data-jump="sec-' + id + '">' + esc(t) + (c ? " <small>" + c + "</small>" : "") + "</button>", rules = pwr ? (topIn ? "" : top) + pwNodeDocs(key) : "", fxSub = SEG_WHOLE.has(key) ? "" : sub, mats = !pwr && procHtml(key, color, fxSub) ? () => procHtml(key, color, fxSub) : null, flow = pwr ? "" : flowTop(key, color, fxSub, nd.n, mats), proc = !flow && mats, pages = [...Object.entries(PAGES).filter(([, pg]) => pg.node === key).map(([k, pg]) => ["#/p/" + k, pg.n, pg.lead]), ...(["pv:install", "ess:system", "ess:market"].includes(key) ? [["#/c/power", "电力", "各省现货价、峰谷价差、机制电价、容量电价和规则"]] : [])], fin = finStages(key).filter(z => !(split && sub) || (SPLIT_RE[sub] && SPLIT_RE[sub].test(z.n)));
+  h += '<nav class="rz2003-subnav" aria-label="本页">' + (flow ? jump("flow", "制造工艺") : "") + SECS.map(([sk, t]) => body[sk] ? jump(sk, t, n[sk]) : '<span class="rz2003-chip off">' + t + " <small>暂无</small></span>").join("") + (rules ? jump("rule", "规则与文件") : "") + (nk ? jump("know", "要点", nk) : "") + (list.length ? jump("rel", "资料", list.length) : "") + (proc || pages.length || fin.length ? jump("more", proc ? "材料与工具" : "工具") : "") + "</nav>" + flow;
   const go = {price: "", cap: "", trade: libGo("trade", s), cost: libGo("cost", s).replace(/#\/p\/[^"]*/, z => ctHas(key, sub) && CM.m ? "#/p/" + ctLib(key, CM.m) : z)};
   for (const [sk, t] of SECS) h += '<section class="rz2003-cd' + (body[sk] ? "" : " none") + '" id="sec-' + sk + '" style="--c:' + color + '" data-ryantey2003="section">' + secHead(t, (body[sk] ? "" : "暂无数据") + go[sk]) + body[sk] + "</section>";
   if (subs.length) h += cdSource();
   if (rules) h += '<div class="rz2003-cd bare" id="sec-rule">' + rules + "</div>";
   if (nk) h += '<section class="rz2003-cd" id="sec-know" style="--c:' + color + '" data-ryantey2003="knowledge">' + secHead("要点", "从 " + knowSources([...know.mix, ...know.facts]) + " 份资料提炼" + (S.know.updated ? " · 整理 " + esc(S.know.updated) : "")) + '<div class="rz2003-know nl">' + factsHtml(know) + "</div></section>";
   if (list.length) h += '<section class="rz2003-cd" id="sec-rel" style="--c:' + color + '">' + secHead("资料", list.length + " 份，新的在前" + (list.length < every.length ? ' · <a href="' + base + '/rel">' + esc(nd.n) + "全部 " + every.length + " 份 →</a>" : "")) + foldCards(listBody(list, filterType), (filterType ? list.filter(x => x.type === filterType) : list).length) + "</section>";
-  if (proc || pages.length || fin.length) h += '<section class="rz2003-cd" id="sec-more" style="--c:' + color + '">' + secHead("工艺与工具", "") + '<div class="rz2003-tools">' + pages.map(([to, n, lead]) => '<a class="rz2003-chip pg" href="' + to + '" title="' + esc(lead) + '">' + esc(n) + " →</a>").join("") + fin.map(z => '<a class="rz2003-chip pg" href="#/f/' + encodeURIComponent(z.n) + '">财报 · ' + esc(z.n) + " " + finCos(z.n).length + " 家 →</a>").join("") + "</div>" + (proc ? lazyHtml("展开工艺流程与材料", () => procHtml(key, color, split ? sub : "")) : "") + "</section>";
+  if (proc || pages.length || fin.length) h += '<section class="rz2003-cd" id="sec-more" style="--c:' + color + '">' + secHead(proc ? "材料与工具" : "工具", "") + '<div class="rz2003-tools">' + pages.map(([to, n, lead]) => '<a class="rz2003-chip pg" href="' + to + '" title="' + esc(lead) + '">' + esc(n) + " →</a>").join("") + fin.map(z => '<a class="rz2003-chip pg" href="#/f/' + encodeURIComponent(z.n) + '">财报 · ' + esc(z.n) + " " + finCos(z.n).length + " 家 →</a>").join("") + "</div>" + (proc ? lazyHtml("展开材料与设备", proc) : "") + "</section>";
   return {h, title, crumb: [[ch.n, "#/c/" + ch.k], ...(split && sub ? [[s ? s.n : sub]] : [[s && !s.sub ? s.n : nd.n, sub && !SEG_WHOLE.has(key) ? base : ""], ...(sub && !SEG_WHOLE.has(key) ? [[sub]] : [])])], nav: s ? segHref(s) : base};
 }
 function factsHtml(k){
@@ -4636,7 +4642,7 @@ function route(){
   let arg = rest.join("/"), sub = "", sec = "";
   if (kind === "k") { location.replace(ctAddr(arg)); return; }   // the cost pages of their own became the 成本 part of the 环节 pages
   if (kind === "c" && /\/flow$/.test(arg)) { arg = arg.slice(0, -5); sec = "flow"; }
-  if (kind === "n") { const p = arg.split("/"); arg = p.shift(); CM.mk = p.length > 1 && p[p.length - 2] === "cost" ? p.pop() : ""; if (/^(price|cap|trade|cost|know|rel|rule|more)$/.test(p[p.length - 1])) sec = p.pop(); sub = p.join("/");
+  if (kind === "n") { const p = arg.split("/"); arg = p.shift(); CM.mk = p.length > 1 && p[p.length - 2] === "cost" ? p.pop() : ""; if (/^(price|cap|trade|cost|know|rel|rule|more|flow)$/.test(p[p.length - 1])) sec = p.pop(); sub = p.join("/");
     // old addresses: a sub-industry by its number, and the module's subs, which are parts of one page now
     if (/^\d+$/.test(sub) || (sub && SEG_WHOLE.has(arg))) { const z = SEG_WHOLE.has(arg) ? null : cdSubs(arg)[+sub]; location.replace("#/n/" + arg + (z && cdSubs(arg).length > 1 ? "/" + encodeURIComponent(z.n) : "") + (sec ? "/" + sec : "")); return; }
     if (arg === "ess:aidc") { location.replace("#/c/aidc"); return; } }

@@ -785,8 +785,10 @@ class SiteTest(unittest.TestCase):
         self.unlock(p)
         self.assertEqual(sorted(p.evaluate("window.RZ2003_FX_ICONS")), FLOW_ICONS)  # every icon the data can name is drawn
         p.goto(self.srv.url + "#/n/pv:aux"); p.wait_for_timeout(500)
-        self.assertEqual(p.locator(".rz2003-fx").count(), 0)   # drawn when asked for
-        p.click("#sec-more [data-lz]"); p.wait_for_timeout(300)
+        # Ryan 2026-12-26: 「环节页工艺也置顶」 — the flow is the first section, drawn at once; materials and equipment open below it
+        self.assertEqual(p.locator("#view > section").first.get_attribute("id"), "sec-flow")
+        self.assertEqual(p.locator(".rz2003-subnav > *").first.get_attribute("data-jump"), "sec-flow")
+        self.assertEqual(p.locator(".rz2003-proc").count(), 0)
         fx = p.locator(".rz2003-fx")
         self.assertEqual(fx.count(), 1)
         lane0, lane1 = '.rz2003-fx .fx-lane[data-lane="0"]', '.rz2003-fx .fx-lane[data-lane="1"]'
@@ -806,7 +808,14 @@ class SiteTest(unittest.TestCase):
         self.assertEqual(p.get_attribute('.rz2003-fx [data-fx="rate"][data-r="2"]', "aria-pressed"), "true")
         self.assertTrue(p.evaluate("() => { const a = document.querySelector('.rz2003-fx').getAnimations({subtree: true}); return a.length > 0 && a.every(x => x.playbackRate === 2); }"))
         self.assertIn("典型区间", p.inner_text(".rz2003-fx figcaption"))
-        self.assertTrue(p.is_visible('.rz2003-subnav [data-jump="sec-more"]'))
+        p.click("#sec-flow [data-lz]"); p.wait_for_timeout(300)
+        self.assertIn("光伏玻璃", p.inner_text("#sec-flow .rz2003-proc")); self.assertEqual(p.locator(".rz2003-fx").count(), 1)
+        p.goto(self.srv.url + "#/n/pv:aux/" + "胶膜"); p.wait_for_timeout(500)   # a sub-industry shows its own route
+        self.assertEqual(p.locator("#sec-flow .fx-lane").count(), 1); self.assertIn("EVA 粒子", p.inner_text("#sec-flow")); self.assertEqual(p.inner_text("#sec-flow h2"), "制造工艺")
+        p.goto(self.srv.url + "#/n/pv:aux/" + "银浆"); p.wait_for_timeout(500)   # one without a route: whose flow this is
+        self.assertIn("制造工艺 · 辅材", p.inner_text("#sec-flow h2"))
+        p.goto(self.srv.url + "#/n/pv:aux/flow"); p.wait_for_timeout(700); self.assertLess(p.locator("#sec-flow").bounding_box()["y"], 300)
+        p.goto(self.srv.url + "#/n/ess:material/" + "正极"); p.wait_for_timeout(500); self.assertEqual(p.locator("#sec-flow").count(), 0)   # no flow: the page starts with the prices
         self.assertEqual(p.errors, [])
 
     def test_process_flow_on_the_block_pages(self):
@@ -822,11 +831,11 @@ class SiteTest(unittest.TestCase):
         self.assertEqual(p.locator("#sec-flow .rz2003-fx").count(), 1); self.assertEqual(p.locator('#sec-flow [data-fxseg][aria-selected="true"]').count(), 1)
         p.click('#sec-flow [data-fxseg="pv:aux"]'); p.wait_for_timeout(200)
         self.assertEqual(p.get_attribute('#sec-flow [data-fxseg="pv:aux"]', "aria-selected"), "true")
-        self.assertEqual(p.locator("#sec-flow .rz2003-fx").count(), 1); self.assertEqual(p.get_attribute("#sec-flow .fx-to", "href"), "#/n/pv:aux")
+        self.assertEqual(p.locator("#sec-flow .rz2003-fx").count(), 1); self.assertEqual(p.get_attribute("#sec-flow .fx-to", "href"), "#/n/pv:aux/price")   # past the same flow, which opens that page
         self.assertIn("+ 纯碱", p.text_content('#sec-flow .fx-lane[data-lane="0"] .feed text'))
         self.assertFalse(p.is_visible("#sec-flow .fx-hint"))   # three steps fit: nothing to slide
         p.click('#sec-flow [data-fx="route"][data-i="1"]'); p.wait_for_timeout(100); self.assertTrue(p.is_visible('#sec-flow .fx-lane[data-lane="1"]'))
-        p.click("#sec-flow .fx-to"); p.wait_for_timeout(400); self.assertEqual(p.evaluate("location.hash"), "#/n/pv:aux")
+        p.click("#sec-flow .fx-to"); p.wait_for_timeout(400); self.assertEqual(p.evaluate("location.hash"), "#/n/pv:aux/price")
         p.go_back(); p.wait_for_timeout(500); self.assertEqual(p.get_attribute('#sec-flow [data-fxseg="pv:aux"]', "aria-selected"), "true")   # the 环节 last looked at
         p.goto(self.srv.url + "#/c/pv/flow"); p.wait_for_timeout(700); self.assertLess(p.locator("#sec-flow").bounding_box()["y"], 300)
         p.goto(self.srv.url + "#/c/power"); p.wait_for_timeout(400); self.assertEqual(p.locator("#sec-flow").count(), 0)
@@ -1124,7 +1133,7 @@ class SiteTest(unittest.TestCase):
         p = self.page(); p.goto(self.srv.url)
         self.unlock(p)
         p.goto(self.srv.url + "#/n/pv:aux"); p.wait_for_timeout(500)
-        self.assertEqual([" ".join(t.split()) for t in p.locator(".rz2003-subnav button").all_inner_texts()], ["价格 2", "产能产量 2", "工艺与工具"])
+        self.assertEqual([" ".join(t.split()) for t in p.locator(".rz2003-subnav button").all_inner_texts()], ["制造工艺", "价格 2", "产能产量 2"])
         self.assertEqual([x.strip() for x in p.locator(".rz2003-prods a").all_inner_texts()], ["全部", "光伏玻璃", "银浆"])
         self.assertEqual(p.locator(".rz2003-pt tbody tr").count(), 2)
         down = p.locator("#sec-price .rz2003-pt").nth(1).locator(".rz2003-chg.dn").first
@@ -1141,11 +1150,11 @@ class SiteTest(unittest.TestCase):
         self.assertEqual(p.locator("#sec-cap .rz2003-sc").first.locator("rect.b").count(), 2)  # a flow: bars
         self.assertEqual(p.locator("#sec-cap .rz2003-sc").nth(1).locator("path.l").count(), 1)  # a level: a line
         self.assertEqual(p.locator("#sec-cap .rz2003-sc rect.hit").nth(1).get_attribute("data-t"), "2026-10：148.8 万吨")
-        p.click('.rz2003-subnav [data-jump="sec-more"]'); p.wait_for_timeout(900)
+        p.click('.rz2003-subnav [data-jump="sec-cap"]'); p.wait_for_timeout(900)
         self.assertGreater(p.evaluate("scrollY"), 0)
-        y = p.locator("#sec-more").bounding_box()["y"]
+        y = p.locator("#sec-cap").bounding_box()["y"]
         self.assertTrue(p.locator(".rz2003-bar").bounding_box()["height"] - 2 <= y < 900, y)  # on screen, not under the sticky bar
-        p.click("#sec-more [data-lz]"); p.wait_for_timeout(300); self.assertIn("测试工艺来源", p.inner_text(".rz2003-proc"))
+        p.click("#sec-flow [data-lz]"); p.wait_for_timeout(300); self.assertIn("测试工艺来源", p.inner_text(".rz2003-proc"))
         # pointing at a chart shows that period's value with a guide line
         h = p.locator("#sec-cap .rz2003-sc >> nth=0").locator("rect.hit").nth(1)
         p.wait_for_function("() => new Promise(r => { const y = scrollY; setTimeout(() => r(scrollY === y), 300); })")  # smooth scrolling has stopped
