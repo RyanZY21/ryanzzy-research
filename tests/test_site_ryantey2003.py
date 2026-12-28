@@ -122,7 +122,36 @@ PM = {"generator": RT2003 + "-power-market", "updated": "2026-12-24",
       "retail": [dict(PM_SRC, p="山东", t="零售测试句", eff="2027-01-01", st="已印发")],
       "anc": [dict(PM_SRC, p="山东", t="调频测试句", st="征求意见")],
       "green": [dict(PM_SRC, t="绿证测试句")],
+      # what charging pays on top of the price, and the calculator's own settings: all invented
+      "fee": [dict(PM_SRC, p="山东", sys=.05, line=.01, m="2026-12", others="11 月 0.04", note="测试费用备注"), dict(PM_SRC, p="甘肃", sys=.03, line=.02, m="2026-11"), dict(PM_SRC, p="西藏", sys="x", line=.01, m=2026)],
+      "calc": {"def": {"eta": 85, "take": 80, "days": 300, "loss": .1, "other": 0, "om": 1, "fade": 2, "life": 12, "swap": .3, "loan": 70, "rate": 4, "term": 10, "tax": 25, "bogus": 9},
+               "lev": [{"take": 60}, {}, {"take": 95}], "fee0": {"sys": .06, "line": .01}, "epc": {"2": ["a1", .9], "4": ["a2", .8]}, "src": {"take": dict(PM_SRC, t="测试来源短句", n="测试参数说明")}},
       "over": [{"c": "DE", "n": "德国", "mk": "EPEX", "how": "日前拍卖测试", "pv": "负电价测试", "ess": "套利测试", "next": "容量市场测试", "ev": [dict(PM_SRC, f="how"), dict(PM_SRC, f="pv", ws=1, pub="检索来源", url="https://example.com/ws")]}]}
+# intraday curves and what they say per area (the private repo's tools/refresh_power_ryantey2003.py writes both files); every price is invented.
+# STORAGE_DAY and the profits in STORAGE_WANT are also in the private repo's tests: the page (JavaScript) and the script (Python) must agree
+STORAGE_DAY = [310, 300, 280, 260, 270, 300, 350, 420, 380, 240, 120, 60, 40, 50, 90, 200, 330, 480, 620, 590, 510, 450, 400, 340]
+STORAGE_WANT = {(1, 1): 571.1765, (2, 1): 1098.8235, (4, 1): 1875.2941, (2, 2): 1270.0}
+
+
+def _sum(days, avg, sp, inc, yn=340, neg=0, avg0=300.0, n30=30, to="2026-12-23", frm="2026-01-01"):
+    return {"to": to, "from": frm, "n": yn, "avg": avg, "avg0": avg0, "n30": n30, "shape": STORAGE_DAY, "neg": neg, "yn": yn, "sp": {"2": sp, "4": sp - 40}, "inc": inc, "inc30": inc,
+            "m": [["2026-%02d" % m, avg, 28] for m in range(1, 13)]}
+
+
+PCV = {"generator": RT2003 + "-power-curve", "updated": "2026-12-23", "areas": {
+    "山东": {"d0": "2026-10-01", "da": [STORAGE_DAY] * 84, "rt": [[v + 10 for v in STORAGE_DAY]] * 80 + [0] * 4},
+    "甘肃": {"d0": "2026-10-01", "da": [[v + k for v in STORAGE_DAY for k in (0, 1, 2, 3)]] * 84},
+    "四川": {"d0": "2026-10-01", "rt": [[90] * 24] * 84},
+    "江苏": {"d0": "2026-10-01", "da": [[1, 2, 3]] * 84}}}   # a broken curve: not 24 or 96 prices
+_INC = {"1": 571.2, "2": 1098.8, "4": 1875.3, "6": 2234.7, "8": 2300.0}
+PSUM = {"generator": RT2003 + "-power-sum", "updated": "2026-12-23", "ref": {"eta": .85, "h": [1, 2, 4, 6, 8]}, "sum": {
+    "山东": {"da": _sum(84, 311.7, 560.0, _INC), "rt": _sum(80, 321.7, 555.0, _INC, to="2026-12-19")},
+    "甘肃": {"da": _sum(84, 313.2, 210.0, {"1": 300.0, "2": 580.0, "4": 990.0})}, "四川": {"rt": _sum(84, 90.0, 40.0, {"1": 0, "2": 0, "4": 0})},
+    "江苏": {"da": _sum(84, 355.5, 100.0, {"1": 5000.0, "2": 9000.0, "4": 9900.0}, n30=3)}},   # three days in the last 30: must not lead a ranking
+    "over": [dict(_sum(84, 91.5, 60.0, {"1": 50.0, "2": 90.0}, neg=12), id="DE", c="DE", n="德国", z="德国-卢森堡", u="欧元/兆瓦时", k="日前", d0="2026-12-01", days=[90.0, None, 93.0, 88.5], src="测试电价来源", note="测试电价说明", ny={"2026": 12}),
+             dict(_sum(84, 41.5, 30.0, {"1": 20.0, "2": 40.0}), id="CAISO", c="US", n="美国加州", z="测试枢纽", u="美元/兆瓦时", k="实时", d0="2026-12-01", days=[40.0, 41.0, 43.0, 42.0], src="测试电价来源", note="", ny={"2026": 3}),
+             # a market with daily means only: no curve, no spreads
+             dict(_sum(84, 71.5, 0, {}), id="IT", c="IT", n="意大利", z="测试统一价", u="欧元/兆瓦时", k="日前", d0="2026-12-01", days=[70.0, 71.0, 73.0], src="测试电价来源", note="测试只有日均价", ny={}, shape=[], sp={"2": None, "4": None})]}
 # every icon the private repo's flow data may use (its tools/build_chain_data_ryantey2003.py FLOW_ICONS); the page must draw each one
 FLOW_ICONS = ["arc", "bag", "bandsaw", "bath", "bell", "cell", "chamber", "chips", "chunk", "coater", "column", "container", "crusher", "drum", "dryer",
               "fbr", "frame", "glass", "granule", "grid", "heap", "inverter", "kiln", "ladle", "laser", "melt", "mixer", "panel", "pond", "press", "print", "puller",
@@ -206,7 +235,8 @@ def make_data(folder, page=False):
     if page:
         for name, body in (("storage-teardown", PAGE_HTML), ("pv2027", PAGE_HTML.replace("拆解台测试页", "光伏2027测试页")), ("trade-tendata", TRADE_TD), ("trade-gtt", TRADE_GTT),
                            ("chain-knowledge", json.dumps(KNOW, ensure_ascii=False)), ("fin-pv", json.dumps(FIN, ensure_ascii=False)),
-                           ("chain-data", json.dumps(CD, ensure_ascii=False)), ("power-market", json.dumps(PM, ensure_ascii=False))):
+                           ("chain-data", json.dumps(CD, ensure_ascii=False)), ("power-market", json.dumps(PM, ensure_ascii=False)),
+                           ("power-sum", json.dumps(PSUM, ensure_ascii=False)), ("power-curve", json.dumps(PCV, ensure_ascii=False))):
             piv = os.urandom(12)
             with open(os.path.join(folder, "data", "page_" + name + "_" + RT2003 + ".enc"), "w") as f:
                 json.dump({"generator": RT2003 + "-research-site", "v": 1, "kid": key["kid"], "iv": b64(piv),
@@ -491,13 +521,18 @@ class SiteTest(unittest.TestCase):
         """ryantey2003 · 价格, 产能产量, 进出口, 成本 on every 环节 page, in that order, marked 暂无 where there is nothing; a block page is one table with the same four columns."""
         p = self.page(); p.goto(self.srv.url)
         self.unlock(p)
-        for h in ("pv:aux", "pv:module", "pv:equip", "ess:cell", "ess:material/" + "负极", "power:spot", "aidc:cool"):
+        for h in ("pv:aux", "pv:module", "pv:equip", "ess:cell", "ess:material/" + "负极", "aidc:cool"):
             p.goto(self.srv.url + "#/n/" + h); p.wait_for_timeout(350)
             self.assertEqual([x.strip() for x in p.locator("#sec-price h2, #sec-cap > .hd h2, #sec-trade > .hd h2, #sec-cost > .hd h2").all_inner_texts()][:4], ["价格", "产能产量", "进出口", "成本"], h)
             for sec in ("price", "cap", "trade", "cost"):
                 empty = "none" in p.get_attribute("#sec-" + sec, "class")
                 self.assertEqual(empty, "暂无数据" in p.inner_text("#sec-%s > .hd" % sec), h + " " + sec)
                 self.assertEqual(p.locator('.rz2003-subnav [data-jump="sec-%s"]' % sec).count(), 0 if empty else 1, h + " " + sec)
+        # 电力 has its own order: what is there, under its own names, and nothing marked 暂无
+        for h in ("power:spot", "power:tou", "power:mech", "power:supply", "power:contract", "power:capacity", "power:green", "power:overseas"):
+            p.goto(self.srv.url + "#/n/" + h); p.wait_for_timeout(350)
+            self.assertNotIn("暂无数据", p.inner_text("#view"), h); self.assertEqual(p.locator("#sec-cost, #sec-trade").count(), 0, h)
+            self.assertGreater(p.locator("#view section h2").count(), 0, h)
         # a price table without a single 规格 has no such column; the others keep it
         p.goto(self.srv.url + "#/n/aidc:idc"); p.wait_for_timeout(350)
         self.assertEqual(p.locator("#sec-price .rz2003-pt th").all_inner_texts()[:3], ["价格", "最新", "单位"]); self.assertEqual(p.locator("#sec-price .rz2003-pt td").count(), 9)
@@ -995,6 +1030,150 @@ class SiteTest(unittest.TestCase):
         self.assertEqual(p.evaluate("Object.keys(localStorage).filter(k => /find|trail|research-key/.test(k))"), [])
         self.assertEqual(p.errors, []); ctx.close()
 
+    def test_power_curves_and_storage(self):
+        """ryantey2003 · 分时电价曲线 and 储能收益测算: the arithmetic, the settings, the ranking, the Excel files."""
+        p = self.page(); p.goto(self.srv.url); self.unlock(p)
+        p.goto(self.srv.url + "#/c/power"); p.wait_for_timeout(600)
+        doors = p.inner_text(".pw-tools")
+        self.assertIn("2 小时储能套利最多：山东", doors); self.assertNotIn("江苏", doors)   # not the area with three days of data
+        self.assertEqual(p.locator(".pw-hub thead th").count(), 3)   # 环节 / 最新的数 / 最近的规则和变化: not the chain's 进出口 and 成本
+        hub = p.inner_text(".pw-hub"); self.assertIn("91.5", hub); self.assertIn("41.5", hub)
+        p.click('#pwBoard [data-pwm="sp2"]'); p.wait_for_timeout(200)
+        self.assertIn("560", p.inner_text('#pwBoard .t[href="#/m/%E5%B1%B1%E4%B8%9C"]'))
+        # the calculator
+        p.click('.pw-tools a[href="#/m/ess"]'); p.wait_for_selector("#pwEssOut .k", timeout=20000)
+        self.assertEqual(p.inner_text("#view h1"), "储能收益测算"); self.assertEqual(p.input_value("#pwEssP"), "山东")
+        for (h, cyc), want in STORAGE_WANT.items():
+            self.assertAlmostEqual(p.evaluate("([d, h, c]) => pwDayGain(d, h, .85, c)[0]", [STORAGE_DAY, h, cyc]), want, 3, (h, cyc))
+        self.assertEqual(p.evaluate("d => pwDayGain(d, 2, .85, 1)[0]", [100] * 12 + [50] * 12), 0)   # cheap hours after the dear ones earn nothing
+        self.assertAlmostEqual(p.evaluate("d => pwDayGain(d, 1, .8, 1)[0]", [-50] * 12 + [0] * 12), 62.5, 6)   # paid to charge
+        # three quarters of the spread and 60 yuan of fees per MWh sold: .75 × (620 + 590) − (.75 + 1 ÷ .85 − 1) × (.85 × 40 + .85 × 50 + .3 × 60) − 60 × 2
+        self.assertAlmostEqual(p.evaluate("d => pwDayGain(d, 2, .85, 1, null, [.75, 60])[0]", STORAGE_DAY), 699.9485, 3)
+        self.assertEqual(p.evaluate("d => pwDayGain(d, 2, .85, 1, null, [1, 600])[0]", STORAGE_DAY), 0)      # fees above the spread: it stays idle
+        self.assertEqual([p.input_value("#pwI-" + k) for k in ("fee", "take", "days", "life")], ["0.06", "80", "300", "12"])   # the province's own fee, the file's settings
+        self.assertIn("测试参数说明", p.inner_text("#view"))
+        self.assertEqual(p.input_value("#pwI-capex"), "1.02"); self.assertIn("不含税 0.90 × 1.13", p.inner_text('[data-pes="capex"]'))   # SMM's mean is without VAT, the incomes are with it
+        p.fill("#pwI-capex", "2"); p.wait_for_timeout(300); p.fill("#pwI-capex", ""); p.press("#pwI-capex", "Tab"); p.wait_for_timeout(300)
+        self.assertEqual(p.input_value("#pwI-capex"), "1.02")                                                                          # an emptied field goes back to the default
+        p.fill("#pwI-capex", ""); p.click('#pwEssIn [data-pe="h:4"]'); p.wait_for_timeout(400)                                          # leaving it by a click on a button: the click counts
+        self.assertEqual((p.get_attribute('#pwEssIn [data-pe="h:4"]', "aria-pressed"), p.input_value("#pwI-capex"), p.evaluate("document.activeElement.dataset.pe")), ("true", "0.9", "h:4"))
+        p.click('#pwEssIn [data-pe="h:2"]'); p.wait_for_timeout(200)
+        # months without prices: named, and left open in the chart
+        gap = p.evaluate("() => { const l = pwNoMs({from: '2025-11-20', to: '2026-06-20', m: [['2025-11', 1, 3], ['2025-12', 1, 31], ['2026-02', 1, 9], ['2026-04', 1, 30], ['2026-05', 1, 31], ['2026-06', 1, 5]]}); return [l, pwMsT(l), pwMsT(['2025-12', '2026-01', '2026-05'])]; }")
+        self.assertEqual(gap, [["2026-01", "2026-02", "2026-03"], "1–3 月", "12–1、5 月"])
+        bars = p.evaluate("() => seriesChart({n: 'x', u: 'y', k: 'bar', slots: ['2026-01', '2026-02', '2026-03', '2026-04'], p: [['2026-01', 1], ['2026-04', 2]]}, 400, 180, false)")
+        self.assertIn("没有数据", bars); xs = [float(x) for x in re.findall(r'<rect class="b[^>]* x="([\d.]+)"', bars)]; self.assertGreater(xs[1] - xs[0], 200)
+        # in January the overseas table still speaks of the year before
+        self.assertEqual(p.evaluate("() => ['2026-12-31', '2027-01-06', '2027-06-30'].map(to => pwOverYear({to, m: [...Array(+to.slice(0, 4) === 2027 ? 12 + +to.slice(5, 7) : 12).keys()].map(i => [(2026 + Math.floor(i / 12)) + '-' + String(i % 12 + 1).padStart(2, '0'), 1, 30])}))"), ["2026", "2026", "2027"])
+        p.click('#pwEssIn [data-pe="lev:2"]'); p.wait_for_timeout(300); self.assertEqual((p.input_value("#pwI-take"), p.input_value("#pwI-days")), ("95", "300"))
+        p.select_option("#pwEssP", "四川"); p.wait_for_timeout(300); self.assertEqual(p.input_value("#pwI-fee"), "0.07")        # no figure for this one: the national mean
+        p.select_option("#pwEssP", "山东"); p.click('#pwEssIn [data-pe="lev:1"]'); p.wait_for_timeout(300)
+        self.assertEqual(p.locator(".pw-dur tbody tr").count(), 5)
+        p.evaluate("document.querySelector('#pwEssIn details').open = true")
+        for k, v in (("capex", "1"), ("cap", "0"), ("fee", "0"), ("eta", "85"), ("take", "100"), ("days", "365"), ("loss", "0"), ("other", "0"), ("om", "0"), ("fade", "0"), ("life", "10"), ("loan", "0")):
+            p.fill("#pwI-" + k, v)
+        p.wait_for_timeout(400)
+        out = p.inner_text("#pwEssOut")
+        year = STORAGE_WANT[2, 1] * 365 / 1000   # yuan per kW a year, on 2,000 yuan per kW
+        lo, hi = 0.0, 1.0
+        for _ in range(60):
+            mid = (lo + hi) / 2
+            lo, hi = (mid, hi) if sum(year / (1 + mid) ** y for y in range(1, 11)) > 2000 else (lo, mid)
+        for t in ("401 元/千瓦", "%.1f 年" % (2000 / year), "%.1f%%" % (lo * 100), "%.2f 元/Wh" % (sum(year / 1.065 ** y for y in range(1, 11)) / 2000), "84 天", "不满一年"):
+            self.assertIn(t, out)
+        p.fill("#pwI-loss", "0.1"); p.wait_for_timeout(300)   # grid fees on the energy lost: 2 MWh × (1 ÷ 0.85 − 1) × 100 yuan a day
+        self.assertIn("%.0f 元/千瓦" % ((STORAGE_WANT[2, 1] - 2 * (1 / .85 - 1) * 100) * .365), p.inner_text("#pwEssOut"))
+        p.fill("#pwI-eta", "500"); p.wait_for_timeout(300)   # out of range: marked, not used
+        self.assertEqual(p.get_attribute("#pwI-eta", "aria-invalid"), "true")
+        rows = p.locator("#pwEssR tbody tr"); self.assertEqual(rows.count(), 3)   # 山东, 甘肃, 四川; the broken curve is left out
+        self.assertIn("甘肃", rows.nth(0).inner_text())   # its capacity price puts it first
+        self.assertIn("山东", p.inner_text("#pwEssR tbody tr.on")); self.assertIn("按实时价", p.locator("#pwEssR tbody tr", has_text="四川").inner_text())
+        with p.expect_download() as dl:
+            p.click(".rz2003-head [data-xl]")
+        book = read_xlsx(dl.value.path())
+        self.assertIn("ryantey2003", dl.value.suggested_filename); self.assertEqual(sorted(r[0] for r in book["各省对比"][1:]), sorted(["山东", "甘肃", "四川"]))
+        p.click('#pwEssIn [data-pe="reset:1"]'); p.wait_for_timeout(300)
+        p.select_option("#pwEssP", "甘肃"); p.wait_for_timeout(300)   # the province's own capacity price: 330 × 2 ÷ 6 × 0.8953, less 1.74%
+        self.assertEqual(p.input_value("#pwI-cap"), "97"); self.assertIn("#/m/ess/", p.evaluate("location.hash"))
+        self.assertEqual(p.evaluate("() => { const k = pwCapK('甘肃'); return [k(1), k(.9), pwCapK('山东')(.5)]; }"), [1, .9, 1])   # paid by the hours the battery still lasts
+        paid = p.locator(".pw-dur tbody tr", has_text="4 小时").locator("td").nth(3).inner_text(); p.fill("#pwI-cap", "150"); p.wait_for_timeout(300)
+        self.assertEqual([p.locator(".pw-dur tbody tr", has_text=h + " 小时").locator("td").nth(3).inner_text() for h in ("2", "4")], ["150", paid])   # a typed price belongs to its duration
+        p.click('.pw-dur [data-pe="h:4"]'); p.wait_for_timeout(300); self.assertEqual(p.input_value("#pwI-cap"), paid); self.assertIn("4 小时储能按", p.inner_text("#pwCv"))
+        p.click('#pwEssIn [data-pe="h:2"]'); p.wait_for_timeout(200)
+        p.select_option("#pwEssP", "山东"); p.wait_for_timeout(300)   # a draft without the hours it is paid for: not counted, and said so
+        self.assertEqual(p.input_value("#pwI-cap"), "0"); self.assertIn("没计入", p.inner_text('[data-pes="cap"]'))
+        # the day below follows the calculator: its market, its fees
+        self.assertIn("扣完费", p.inner_text("#pwCv")); p.click('#pwEssIn [data-pe="mk:rt"]'); p.wait_for_timeout(300); p.fill("#pwCvD", "2026-12-10"); p.wait_for_timeout(300); self.assertIn("按实时价", p.inner_text("#pwCv"))
+        p.fill("#pwI-fee", "1"); p.wait_for_timeout(400); self.assertIn("不充", p.inner_text("#pwCv")); p.click('#pwEssIn [data-pe="reset:1"]'); p.click('#pwEssIn [data-pe="mk:da"]'); p.fill("#pwCvD", "2026-12-23"); p.wait_for_timeout(300)
+        # the assistant reads the same numbers, and leaves the page's own settings alone
+        ask = p.evaluate("async () => ({a: await powerMarket({topic: 'storage', hours: 4, capex: 1}), b: await powerMarket({topic: 'curve', province: '山东', date: '2026-12-10'}), c: await powerMarket({market: '德国'})})")
+        self.assertEqual((ask["a"]["hours"], ask["a"]["settings"]["投资成本，含税（元/Wh）"], len(ask["a"]["rows"])), (4, 1, 4)); self.assertIn("算不了", str(ask["a"]["rows"]))
+        self.assertEqual((ask["b"]["rows"][0]["2026-12-10"]["日前"][:2], ask["b"]["rows"][0]["2026-12-10"]["实时"][:2]), ([310, 300], [320, 310]))
+        self.assertEqual((len(ask["c"]["markets"]), ask["c"]["prices"][0]["avg_30d"]), (1, 91.5))
+        p.evaluate("() => pwEssRedraw()"); p.wait_for_timeout(200)
+        self.assertEqual(p.get_attribute('#pwEssIn [data-pe="h:2"]', "aria-pressed"), "true"); self.assertNotEqual(p.input_value("#pwI-capex"), "1")
+        # the curves
+        p.goto(self.srv.url + "#/m/curve/" + "山东"); p.wait_for_selector("#pwCv svg path.pl", timeout=20000)
+        self.assertEqual(p.input_value("#pwCvD"), "2026-12-23"); self.assertEqual(p.locator("#pwCv svg path.pl").count(), 1)   # real-time prices end four days earlier
+        self.assertEqual(p.locator("#pwCv svg rect.bd.d").count(), 1); self.assertIn("18–20 点放", p.inner_text("#pwCv"))
+        p.fill("#pwCvD", "2026-12-10"); p.wait_for_timeout(300); self.assertEqual(p.locator("#pwCv svg path.pl").count(), 2)
+        self.assertGreater(p.locator("#pwHeat rect.hc").count(), 24 * 10)
+        # a date typed on the keyboard counts once it is finished; half of it does not move the page
+        p.evaluate("() => { const e = document.getElementById('pwCvD'); e.focus(); e.dispatchEvent(new KeyboardEvent('keydown', {key: '1', bubbles: true})); e.value = '2026-11-02'; e.dispatchEvent(new Event('change', {bubbles: true})); }")
+        self.assertEqual(p.locator("#pwCv svg path.pl").count(), 2); p.evaluate("() => { document.getElementById('pwCvD').value = '2026-12-23'; }"); p.locator("#pwCvD").press("Enter"); p.wait_for_timeout(200)
+        self.assertEqual((p.locator("#pwCv svg path.pl").count(), p.input_value("#pwCvD")), (1, "2026-12-23"))
+        # back to where he was: the curves are there at once
+        for h in ("#/m/curve/", "#/m/ess/", "#/m/"):
+            p.goto(self.srv.url + "#/c/ess"); p.wait_for_timeout(200)
+            if h == "#/m/ess/":   # also after another province was picked on the page
+                p.goto(self.srv.url + h + "甘肃"); p.wait_for_selector("#pwEssP"); p.select_option("#pwEssP", "山东"); p.evaluate("() => scrollTo(0, 600)"); p.wait_for_timeout(300)
+                p.evaluate("() => { location.hash = '#/c/pv'; }"); p.wait_for_timeout(400); p.go_back(); p.wait_for_timeout(500); self.assertEqual((p.input_value("#pwEssP"), round(p.evaluate("scrollY"))), ("山东", 600)); p.goto(self.srv.url + "#/c/ess"); p.wait_for_timeout(200)
+            p.goto(self.srv.url + h + "山东"); p.wait_for_selector("#pwCv svg path.pl"); p.evaluate("() => scrollTo(0, 700)"); p.wait_for_timeout(300); y = p.evaluate("Math.round(scrollY)")
+            p.evaluate("() => { location.hash = '#/c/pv'; }"); p.wait_for_timeout(400); p.go_back(); p.wait_for_timeout(500); self.assertAlmostEqual(p.evaluate("scrollY"), y, delta=3, msg=h)
+        p.goto(self.srv.url + "#/m/curve/" + "山东"); p.wait_for_selector("#pwCv svg path.pl"); p.fill("#pwCvD", "2026-12-10"); p.wait_for_timeout(200)
+        p.click("#pwCv [data-pv='mode:avg']"); p.wait_for_timeout(200); self.assertIn("2026-12 平均的一天", p.inner_text("#pwCv"))
+        self.assertEqual(p.locator(".pw-cmp tbody tr").count(), 4)
+        with p.expect_download() as dl:
+            p.click(".rz2003-head [data-xl]")
+        book = read_xlsx(dl.value.path()); self.assertEqual(book["日前（每小时）"][1][1:4], [310.0, 300.0, 280.0])
+        # a province's page and the boards carry them too; overseas has a price table
+        p.goto(self.srv.url + "#/m/" + "山东"); p.wait_for_selector("#pwCv svg path.pl", timeout=20000)
+        self.assertIn("401", p.inner_text("#pw-ess")); self.assertNotIn("带 *", p.inner_text("#pw-ess"))
+        p.goto(self.srv.url + "#/n/power:overseas"); p.wait_for_timeout(500)
+        with p.expect_download() as dl:
+            p.click(".rz2003-head [data-xl]")
+        book = read_xlsx(dl.value.path()); self.assertEqual((len(book["海外电价"]), len(book["海外电价·月均"])), (4, 13))
+        self.assertTrue(p.evaluate("() => document.querySelector('#pwOver .pw-ovf').getBoundingClientRect().top < document.querySelector('#pwOver .pw-ov').getBoundingClientRect().top"))   # the chart of the chosen market comes first
+        self.assertEqual(p.locator(".pw-ov tbody tr").count(), 3); self.assertIn("测试电价说明", p.inner_text("#pwOver"))
+        p.click('.pw-ov [data-pwo="CAISO"]'); p.wait_for_timeout(200); self.assertIn("测试枢纽", p.inner_text(".pw-ovf"))
+        p.click('.pw-ov [data-pwo="IT"]'); p.wait_for_timeout(200); self.assertEqual(p.locator(".pw-ovf figure").count(), 1); self.assertIn("测试只有日均价", p.inner_text("#pwOver"))
+        # 刷新 keeps his place; the order he sorted by and the focus outlive a change
+        p.goto(self.srv.url + "#/m/ess/" + "山东"); p.wait_for_selector("#pwEssR th"); p.click('#pwEssR th:has-text("容量电价") button'); first = lambda: p.locator("#pwEssR tbody tr td").first.inner_text().split("\n")[0]; self.assertEqual(first(), "甘肃")
+        p.fill("#pwI-capex", "1.1"); p.wait_for_timeout(300); self.assertEqual((first(), p.locator("#pwEssR th[aria-sort]").inner_text().split("\n")[0], p.evaluate("document.activeElement.id")), ("甘肃", "容量电价", "pwI-capex"))
+        p.focus("#pwDraft"); p.keyboard.press("Space"); p.wait_for_timeout(200); self.assertEqual(p.evaluate("document.activeElement.id"), "pwDraft"); p.keyboard.press("Space")
+        p.evaluate("() => scrollTo(0, 650)"); p.wait_for_timeout(200); p.click("#refreshBtn"); p.wait_for_function("() => /最新|已刷新/.test(document.getElementById('refreshBtn').textContent)"); p.wait_for_timeout(300)
+        self.assertEqual((round(p.evaluate("scrollY")), p.locator("#pwEssOut .k b").count()), (650, 4)); p.click('#pwEssIn [data-pe="reset:1"]')
+        # the rules file is missing: said, not shown as no capacity price
+        p.route("**/page_power-market_*", lambda x: x.abort()); p.click("#refreshBtn"); p.wait_for_function("() => document.querySelector('#pwEssOut') && /没读到/.test(document.querySelector('#pwEssOut').innerText)"); p.unroute("**/page_power-market_*")
+        p.wait_for_function("() => !document.getElementById('refreshBtn').disabled"); p.click("#refreshBtn"); p.wait_for_function("() => document.querySelector('#pwEssOut') && !/没读到/.test(document.querySelector('#pwEssOut').innerText)")
+        p.goto(self.srv.url + "#/m/curve/" + "北京"); p.wait_for_selector("#pwCv svg"); self.assertIn("北京没有分时电价", p.inner_text("#view"))
+        p.goto(self.srv.url + "#/m/ess/" + "山东省"); p.wait_for_selector("#pwEssP"); self.assertEqual(p.input_value("#pwEssP"), "山东"); self.assertNotIn("没有分时电价，算不了", p.inner_text("#view"))
+        p.goto(self.srv.url + "#/m/ess/北京"); p.wait_for_selector("#pwEssP"); self.assertIn("北京没有分时电价，算不了", p.inner_text("#view"))
+        self.assertEqual(p.evaluate("() => pwYm('2026-12<b>x')"), "2026-12&lt;b&gt;x")
+        p.set_viewport_size({"width": 1200, "height": 900})
+        for h in ("#/m", "#/m/curve", "#/m/ess", "#/n/power:overseas"):
+            p.goto(self.srv.url + h); p.wait_for_timeout(500); self.assertLessEqual(p.evaluate("document.documentElement.scrollWidth - document.documentElement.clientWidth"), 1, h)
+        for a in ("北京", "山东", "甘肃"):   # an empty date is left out, not printed
+            p.goto(self.srv.url + "#/m/" + a); p.wait_for_timeout(300); self.assertNotIn("undefined", p.inner_text("#view"), a)
+        ph = self.page(390, 844); ph.goto(self.srv.url); self.unlock(ph)
+        # on a phone the result stays in sight while a setting further down is changed
+        ph.goto(self.srv.url + "#/m/ess/" + "山东"); ph.wait_for_selector("#pwEssB b"); ph.evaluate("() => document.getElementById('pwI-other').scrollIntoView({block: 'center'})"); ph.wait_for_timeout(200)
+        bar = ph.inner_text("#pwEssB"); ph.fill("#pwI-other", "100"); ph.wait_for_timeout(400); self.assertNotEqual(ph.inner_text("#pwEssB"), bar)
+        self.assertTrue(ph.evaluate("() => { const r = document.getElementById('pwEssB').getBoundingClientRect(); return r.top > 0 && r.bottom < innerHeight / 2 && document.getElementById('pwEssB').contains(document.elementFromPoint(60, r.top + r.height / 2)); }"))
+        for h in ("#/m/ess", "#/m/curve", "#/c/power", "#/n/power:overseas"):
+            ph.goto(self.srv.url + h); ph.wait_for_timeout(900)
+            self.assertLessEqual(ph.evaluate("document.documentElement.scrollWidth - document.documentElement.clientWidth"), 1, h)
+
     def test_power_market(self):
         """ryantey2003 · 电力市场 is a line of its own: a board of the 33 grid areas, every area side by side, one page per province, the rules."""
         p = self.page(); p.goto(self.srv.url)
@@ -1008,10 +1187,10 @@ class SiteTest(unittest.TestCase):
         self.assertIn("正式", p.inner_text('#pwBoard .t[href="#/m/%E5%B1%B1%E4%B8%9C"]'))
         side = p.inner_text("#pwBoard .side")
         self.assertTrue(side.find("正式运行") < side.find("连续结算试运行") < side.find("未启动"), side)
-        p.click('#pwBoard [data-pwm="da"]'); p.wait_for_timeout(200)   # 30-day average of the day-ahead price; Inner Mongolia's western grid only has the real-time one
-        self.assertIn("400.0", p.inner_text('#pwBoard .t[href="#/m/%E5%B1%B1%E4%B8%9C"]'))
+        p.click('#pwBoard [data-pwm="da"]'); p.wait_for_timeout(200)   # 30-day average: from the intraday curves where there are any, from SMM's daily means elsewhere (蒙西, real-time only)
+        self.assertIn("311.7", p.inner_text('#pwBoard .t[href="#/m/%E5%B1%B1%E4%B8%9C"]'))
         self.assertIn("290", p.inner_text('#pwBoard .t[href="#/m/%E8%92%99%E8%A5%BF"]'))
-        self.assertEqual(p.locator("#pwBoard .bars a").count(), 2)
+        self.assertEqual(p.locator("#pwBoard .bars a").count(), 4)   # 山东, 甘肃, 四川, 蒙西; 江苏 has three days only
         p.click('#pwBoard [data-pwm="cap"]'); p.wait_for_timeout(200)   # a draft standard carries a star
         self.assertIn("343*", p.inner_text("#pwBoard .bars")); self.assertIn("330", p.inner_text("#pwBoard .bars")); self.assertNotIn("330*", p.inner_text("#pwBoard .bars"))
         p.click('#pwBoard [data-pwm="cap4"]'); p.wait_for_timeout(200)   # what a 4-hour battery gets: only where the rule gives the hours
@@ -1022,7 +1201,7 @@ class SiteTest(unittest.TestCase):
         self.assertEqual(p.locator(".rz2003-blk tbody tr").count(), 8)
         self.assertIn("全国市场交易电量测试句", p.inner_text("#view"))
         # every area side by side; a heading sorts
-        p.click('.rz2003-tools a[href="#/m"]'); p.wait_for_timeout(500)
+        p.click('.pw-tools a[href="#/m"]'); p.wait_for_timeout(500)
         self.assertEqual(p.locator(".pw-cmp tbody tr").count(), 33)
         p.click(".pw-cmp th:nth-child(4) button"); p.wait_for_timeout(200)   # 峰谷价差, largest first
         self.assertEqual(p.inner_text(".pw-cmp tbody tr:first-child td:first-child").strip(), "山东")
@@ -1035,13 +1214,13 @@ class SiteTest(unittest.TestCase):
         p.click('.pw-cmp tbody a[href="#/m/%E5%B1%B1%E4%B8%9C"]'); p.wait_for_timeout(600)
         self.assertEqual(p.inner_text("#view h1"), "山东电力市场")
         kp = p.inner_text(".pw-kp")
-        for t in ("正式运行", "400.0", "0.9762", "0.2610", "0.3100", "343", "征求意见，2027-01 起", "96.2", "比前 30 天"):
+        for t in ("正式运行", "311.7", "0.9762", "0.2610", "0.3100", "343", "征求意见，2027-01 起", "96.2", "比前 30 天"):
             self.assertIn(t, kp)
         self.assertNotIn("0.38", kp)   # the deep-sea round is not the province's wind price
         view = p.inner_text("#view")
         for t in ("-100 ～ 1,500", "-80 ～ 1,300", "限价测试备注", "零售测试句", "存量项目：存量机制电价测试句", "低谷测试第一行", "深谷测试第二行", "调频测试句", "煤电容量电价 165", "1.2139", "0.2377", "测试来源 2026-12-01"):
             self.assertIn(t, view)
-        self.assertEqual(p.locator(".pw-fig svg path.pl").count(), 2)   # day-ahead and real-time on one axis
+        self.assertEqual(p.locator("#pw-spot .pw-fig svg path.pl").count(), 2)   # day-ahead and real-time on one axis
         self.assertEqual(p.locator(".pw-tar > div").count(), 5)
         self.assertEqual(p.get_attribute('.pw-sec a.pw-src[href="https://example.com/pm"]', "target"), "_blank")
         self.assertIn("原文：测试原文摘录", p.locator('.pw-sec a.pw-src').first.get_attribute("title"))

@@ -14,7 +14,7 @@
 | `tools/build_world_map_ryantey2003.mjs` | 重新生成地图文件的脚本（用法写在文件开头） |
 | `data/key_ryantey2003.json` | 用密码包好的数据钥匙（PBKDF2-SHA256 600,000 次 → AES-GCM），没有原始钥匙 |
 | `data/library_ryantey2003.enc` | 全部条目：JSON → gzip → AES-GCM |
-| `data/page_<名字>_ryantey2003.enc` | 用同一把钥匙加密的独立页面和数据：`storage-teardown`（储能拆解平台，整页 HTML）、`trade-flow`（光伏贸易流向，整页 HTML）、`pv-projects`（光伏终端项目库，整页 HTML）、`ess-atlas`（储能研究图谱，整页 HTML）、`chain-knowledge`（产业链核心数据，JSON）、`chain-data`（各环节 SMM 价格、指标、工艺与材料，JSON）、`fin-pv`（A 股光伏上市公司财报，JSON）、`power-market`（电力市场专题的规则、限价、竞价结果、容量电价、海外市场，JSON）、`trade-tendata` / `trade-gtt`（腾道 / GTT 贸易明细，按列压缩的 JSON `{cfg, dict, cols}`，网站自己画平台）。明文原稿在私有仓库 `site-pages/` |
+| `data/page_<名字>_ryantey2003.enc` | 用同一把钥匙加密的独立页面和数据：`storage-teardown`（储能拆解平台，整页 HTML）、`trade-flow`（光伏贸易流向，整页 HTML）、`pv-projects`（光伏终端项目库，整页 HTML）、`ess-atlas`（储能研究图谱，整页 HTML）、`chain-knowledge`（产业链核心数据，JSON）、`chain-data`（各环节 SMM 价格、指标、工艺与材料，JSON）、`fin-pv`（A 股光伏上市公司财报，JSON）、`power-market`（电力市场专题的规则、限价、竞价结果、容量电价、海外市场、系统运行费、储能测算默认参数，JSON）、`power-sum` / `power-curve`（各省分时电价：前者 0.1 MB，是近 30 天均价、价差、各时长储能的套利收入和海外价区日均价，解锁时读；后者 3 MB，是每省每天的曲线，只有曲线页、测算页和省份页打开时才读，JSON）、`trade-tendata` / `trade-gtt`（腾道 / GTT 贸易明细，按列压缩的 JSON `{cfg, dict, cols}`，网站自己画平台）。明文原稿在私有仓库 `site-pages/` |
 | `data/cost_ryantey2003.enc`、`data/trade/` | 成本库、贸易库的加密数据（同一把钥匙），由每小时同步写在这里：两个网站从 `/ryanzzy-research/data/` 读（同一个 ryanzy21.github.io），定时任务只需推本仓库。不是本站用的，不要删 |
 | `tests/test_site_ryantey2003.py` | 浏览器测试，自带测试密码和测试数据，不碰 `data/` |
 | `.github/workflows/site-test_ryantey2003.yml` | 每次推送自动跑测试 |
@@ -65,7 +65,13 @@
   - `#/m` 按省份查（`pwProvinces`，对比表点表头排序）；`#/m/<省>` 一个省（`pwProvView`：7 个数字卡、现货进展和限价、日前 / 实时走势、机制电价各轮、分时电价、容量电价和 4 小时储能能拿多少、辅助服务、发电与消纳）；`#/m/冀南`、`#/m/山东省` 会跳到正式名字，`#/m/河北`、`#/m/内蒙古` 列出两个电网（`pwFind`）；`#/m/rules` 市场规则（`pwRulesView`：`PW_FLOW` 七步、全国文件按类筛选）。
   - 板块页 `#/n/power:<板块>` 先放这个板块自己的表（`pwNodeTop`：现货进展表、机制电价按年度和类型筛选 `pwMechBox`、容量电价表、海外市场…），再是 SMM 价格和指标，再是相关文件和核心数据；长文字的表格每行只露两行，点一下展开（`.pw-t.clamp`）。
   - SMM 的地区名和 33 个区域的对应在 `PW_ALIAS`（一般）、`PW_WIDE`（发电量、消纳率：河北、内蒙古各算两个电网）、`PW_TOU`（分时电价：SMM 的「内蒙古」峰谷价差是蒙东的数）。分时电价取高峰、平段、低谷都到齐的最新月份（`pwTariff`），0 当作没有这个时段。4 小时储能 = 标准 × 4 ÷ 满额时长 × 供需系数 × (1 − 厂用电)（`pwCap4`）。
-  - 价格滚动条里电力放各省日前均价；首页流程框多一条「电力市场」，每个板块的要点由数据算出来（`pwHead`）；搜索里只打省名或「省名 + 电价 / 现货…」时先给该省的页面；问资料库多一个工具 `power_market`；每页导出 Excel（`xlPwAll`、`xlProv`、`xlPwNode`）。测试 `test_power_market`。
+  - 2026-12-28 加了储能测算、分时曲线、海外走势，并重排版式（Ryan：「帮我加上，顺便完善电力方面的数据以及版式」）：
+    - `#/m/ess[/<省>]` 储能收益测算（`pwEssView`、`pwRun`、`pwMoney`）：选省、市场（日前 / 实时）、充放次数、时长，参数都能改，马上重算一年收入、回本年数、IRR、投资成本上限，下面是每月收入、换个时长、全部省份排名和当天怎么充放。算法：按过去一年每天的曲线找最赚的充放窗口（`pwWin`，和私有仓库 `refresh_power` 的 `window` 同一套），乘「价差拿到几成」和「一年几天」，减充电要交的费；加容量电价（剩下的时长低于满额时长后跟着降，`pwCapK`）。投资成本取 SMM EPC 中标均价（不含税）× 1.13，因为电价和容量电价都含税（`pwCapexDef`）。默认参数、三档、来源在 power-market 的 `calc`，代码里的 `PW_DEF` 只在读不到时用。缺的月份写出来，图上留空位（`pwNoMs`、`seriesChart` 的 `slots`）。
+    - `#/m/curve[/<省>]` 分时电价曲线：一天的日前 / 实时两条线和充放时段、全年热力图、各省对比。
+    - 首页总表、各省对比和板块页只放有数据的列和段（`PW_SECS`），电力页不再出现「暂无数据」；海外板块先是走势图，再是 17 个价区的表。手机上测算结果有一行固定在顶上（`pwEssBar`）。
+    - 容易改坏的几处：按「刷新」时旧曲线留在页上，新的读到了再换（`PWC.stale`）；重画测算页要保住排序（`PW_SORT`）、焦点和还没点完的按钮（空输入框离开后晚 200 毫秒重画）；日期框用键盘打完按回车才算数（`PWV.typing`）；换省用 `replaceState` 时同时改 `posHash`，返回才回得到原处；规则文件没读到要写出来，不能显示成「没有容量电价」（`pwNoRules`）。
+    - 每张小图（`seriesSvg`）按卡片实际宽度画，坐标字不小于 11.8px。
+  - 价格滚动条里电力放各省日前均价；首页流程框多一条「电力市场」，每个板块的要点由数据算出来（`pwHead`）；搜索里只打省名或「省名 + 电价 / 现货…」时先给该省的页面；问资料库多一个工具 `power_market`；每页导出 Excel（`xlPwAll`、`xlProv`、`xlPwNode`）。测试 `test_power_market`、`test_power_curves_and_storage`。
 - 大块页 `#/c/<pv|ess|power|aidc>`（`blockView`）：一张表，一行一个环节，四列是价格、产能产量、进出口、成本，每格写最新数、涨跌和月份，点一格到那个环节的那一段；没有数据的环节写最新一条要点。下面是工具（成本拆解、2027 全景等整页）、最新要点 6 条、资料列表。电力多各省一览。导出 Excel 的「总表」把数、单位、日期分列（`xlBlock`）。
 - 产业链页（`#/c/…`）先是「环节与细分产业」卡片：每个环节的细分产业、领头价格和近 1 月涨跌、价格 / 数据 / 资料数量。
 - **环节页** `#/n/<环节>[/<细分产业>][/<price|cap|trade|cost|know|rel|more|flow>]`（`segView`，2026-12-25，Ryan：「知识库太乱了…帮我整理成一样的…分环节后，要看 价格，产能产量，进出口，成本」）：每个环节同一个版式、同一个顺序：制造工艺（有流程图的环节才有，2026-12-26 Ryan：「环节页工艺也置顶」；`flowTop`，直接画出来，材料与设备收在下面的按钮里）→ 价格 → 产能产量 → 进出口 → 成本 → （电力：规则与文件）→ 要点 → 资料 → 工具（没有流程图的环节是「材料与工具」）。每段先放几个主要的数，其余在「展开全部 N 组」后面，点了才画（`lazyHtml` / `lazyOpen`，后退回来会重新打开）；没有数据的段写「暂无」。SMM 指标归到哪一段看 `secOf`（按小标题和名称），主要的数看 `keySeries` / `tradeKeys`（SMM 把全国数排在最前；`TRADE_LEAD`、`IMPORT_FIRST` 处理一个环节有几种产品的情况），从别的环节借来的看 `BORROW`。进出口、成本两段右上角跳到贸易库、成本库的同一环节。锂矿 / 锂盐、正极 / 负极 / 电解液 / 隔膜 / 集流体 / 钠电材料各是一个环节（数据仍在 `ess:lithium`、`ess:material`，`SEG_SPLIT`，要点和资料按 `SPLIT_RE` 分）；组件的几个细分产业合成一页（`SEG_WHOLE`）。旧地址 `#/n/<环节>/<序号>`、`#/n/ess:aidc` 自动跳。
