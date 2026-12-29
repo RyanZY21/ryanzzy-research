@@ -151,7 +151,8 @@ PCV = {"generator": RT2003 + "-power-curve", "updated": "2026-12-23", "areas": {
 _INC = {"1": 571.2, "2": 1098.8, "4": 1875.3, "6": 2234.7, "8": 2300.0}
 PSUM = {"generator": RT2003 + "-power-sum", "updated": "2026-12-23", "ref": {"eta": .85, "h": [1, 2, 4, 6, 8]}, "sum": {
     "山东": {"da": _sum(84, 311.7, 560.0, _INC), "rt": _sum(80, 321.7, 555.0, _INC, to="2026-12-19")},
-    "甘肃": {"da": _sum(84, 313.2, 210.0, {"1": 300.0, "2": 580.0, "4": 990.0})}, "四川": {"rt": _sum(84, 90.0, 40.0, {"1": 0, "2": 0, "4": 0})},
+    "甘肃": {"da": _sum(84, 313.2, 210.0, {"1": 300.0, "2": 580.0, "4": 990.0})}, "四川": {"rt": _sum(84, 90.0, 40.0, {"1": 0, "2": 0, "4": 0}, to="2026-12-11")},
+    "蒙西": {"rt": _sum(60, 777.0, 888.0, {"1": 600.0, "2": 7000.0, "4": 9000.0}, to="2026-07-24")},   # the source stopped in July: not "the last 30 days"
     "江苏": {"da": _sum(84, 355.5, 100.0, {"1": 5000.0, "2": 9000.0, "4": 9900.0}, n30=3)}},   # three days in the last 30: must not lead a ranking
     "over": [dict(_sum(84, 91.5, 60.0, {"1": 50.0, "2": 90.0}, neg=12), id="DE", c="DE", n="德国", z="德国-卢森堡", u="欧元/兆瓦时", k="日前", d0="2026-12-01", days=[90.0, None, 93.0, 88.5], src="测试电价来源", note="测试电价说明", ny={"2026": 12}),
              dict(_sum(84, 41.5, 30.0, {"1": 20.0, "2": 40.0}), id="CAISO", c="US", n="美国加州", z="测试枢纽", u="美元/兆瓦时", k="实时", d0="2026-12-01", days=[40.0, 41.0, 43.0, 42.0], src="测试电价来源", note="", ny={"2026": 3}),
@@ -1068,8 +1069,11 @@ class SiteTest(unittest.TestCase):
         self.assertIn("2 小时储能套利最多：山东", doors); self.assertNotIn("江苏", doors)   # not the area with three days of data
         self.assertEqual(p.locator(".pw-hub thead th").count(), 3)   # 环节 / 最新的数 / 最近的规则和变化: not the chain's 进出口 and 成本
         hub = p.inner_text(".pw-hub"); self.assertIn("91.5", hub); self.assertIn("41.5", hub)
+        p.click('#pwBoard [data-pwm="da"]'); p.wait_for_timeout(200)          # which areas have real-time prices only is read from the data
+        self.assertTrue(p.inner_text("#pwBoard .side .cap").endswith("近 30 天平均；蒙西、四川为实时价"), p.inner_text("#pwBoard .side .cap"))
         p.click('#pwBoard [data-pwm="sp2"]'); p.wait_for_timeout(200)
-        self.assertIn("560", p.inner_text('#pwBoard .t[href="#/m/%E5%B1%B1%E4%B8%9C"]'))
+        self.assertIn("560", p.inner_text('#pwBoard .t[href="#/m/%E5%B1%B1%E4%B8%9C"]')); self.assertNotIn("888", p.inner_text("#pwBoard"))   # 蒙西's curves end in July
+        self.assertTrue(p.inner_text("#pwBoard .side .cap").endswith("近 30 天平均；蒙西的数据停在 07-24，没有画"), p.inner_text("#pwBoard .side .cap"))
         # the calculator
         p.click('.pw-tools a[href="#/m/ess"]'); p.wait_for_selector("#pwEssOut .k", timeout=20000)
         self.assertEqual(p.inner_text("#view h1"), "储能收益测算"); self.assertEqual(p.input_value("#pwEssP"), "山东")
@@ -1137,7 +1141,7 @@ class SiteTest(unittest.TestCase):
         p.fill("#pwI-fee", "1"); p.wait_for_timeout(400); self.assertIn("不充", p.inner_text("#pwCv")); p.click('#pwEssIn [data-pe="reset:1"]'); p.click('#pwEssIn [data-pe="mk:da"]'); p.fill("#pwCvD", "2026-12-23"); p.wait_for_timeout(300)
         # the assistant reads the same numbers, and leaves the page's own settings alone
         ask = p.evaluate("async () => ({a: await powerMarket({topic: 'storage', hours: 4, capex: 1}), b: await powerMarket({topic: 'curve', province: '山东', date: '2026-12-10'}), c: await powerMarket({market: '德国'})})")
-        self.assertEqual((ask["a"]["hours"], ask["a"]["settings"]["投资成本，含税（元/Wh）"], len(ask["a"]["rows"])), (4, 1, 4)); self.assertIn("算不了", str(ask["a"]["rows"]))
+        self.assertEqual((ask["a"]["hours"], ask["a"]["settings"]["投资成本，含税（元/Wh）"], len(ask["a"]["rows"])), (4, 1, 5)); self.assertIn("算不了", str(ask["a"]["rows"]))
         self.assertEqual((ask["b"]["rows"][0]["2026-12-10"]["日前"][:2], ask["b"]["rows"][0]["2026-12-10"]["实时"][:2]), ([310, 300], [320, 310]))
         self.assertEqual((len(ask["c"]["markets"]), ask["c"]["prices"][0]["avg_30d"]), (1, 91.5))
         p.evaluate("() => pwEssRedraw()"); p.wait_for_timeout(200)
@@ -1162,7 +1166,7 @@ class SiteTest(unittest.TestCase):
             p.evaluate("() => { location.hash = '#/c/pv'; }"); p.wait_for_timeout(400); p.go_back(); p.wait_for_timeout(500); self.assertAlmostEqual(p.evaluate("scrollY"), y, delta=3, msg=h)
         p.goto(self.srv.url + "#/m/curve/" + "山东"); p.wait_for_selector("#pwCv svg path.pl"); p.fill("#pwCvD", "2026-12-10"); p.wait_for_timeout(200)
         p.click("#pwCv [data-pv='mode:avg']"); p.wait_for_timeout(200); self.assertIn("2026-12 平均的一天", p.inner_text("#pwCv"))
-        self.assertEqual(p.locator(".pw-cmp tbody tr").count(), 4)
+        self.assertEqual(p.locator(".pw-cmp tbody tr").count(), 5); t = p.inner_text(".pw-cmp tbody"); self.assertEqual([k for k in ("至 07-24", "至 12-11", "至 12-19", "至 12-23") if k in t], ["至 07-24", "至 12-11"])   # more than ten days behind
         with p.expect_download() as dl:
             p.click(".rz2003-head [data-xl]")
         book = read_xlsx(dl.value.path()); self.assertEqual(book["日前（每小时）"][1][1:4], [310.0, 300.0, 280.0])
