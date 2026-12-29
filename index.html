@@ -1103,6 +1103,20 @@ svg .xd{fill:var(--surface);stroke:var(--ink);stroke-width:2;pointer-events:none
 .rz2003-fx .rates button{min-height:30px;min-width:2.6rem;padding:0 .5rem;border:0;border-left:1px solid var(--line);background:var(--surface);font:600 .78rem/1 var(--f-num);color:var(--ink-2);cursor:pointer}
 .rz2003-fx .rates button:first-child{border-left:0}
 .rz2003-fx .rates button[aria-pressed="true"]{background:var(--c);color:var(--on-c)}
+/* 电池选型 (chain-data "fit"): one tile per battery and use, deeper = a better fit; the best of a column has a ring. Text on each step is chosen for 4.5:1 in both themes */
+.rz2003-fit{--f1:color-mix(in srgb,var(--c) 5%,var(--surface));--f2:color-mix(in srgb,var(--c) 14%,var(--surface));--f3:color-mix(in srgb,var(--c) 30%,var(--surface));--f4:light-dark(color-mix(in srgb,var(--c) 56%,var(--surface)),color-mix(in srgb,var(--c) 74%,var(--surface)));--f5:var(--c)}
+.rz2003-fit table{width:100%;border-collapse:separate;border-spacing:.3rem;table-layout:fixed;margin:0 -.3rem;width:calc(100% + .6rem)}.rz2003-fit col.n{width:21%}
+.rz2003-fit :is(th,td){padding:0;border:0;background:none;text-align:center;font-weight:400;vertical-align:middle}.rz2003-fit thead th{vertical-align:bottom;position:static}
+.rz2003-fit button{all:unset;box-sizing:border-box;display:block;width:100%;cursor:pointer;border-radius:6px;font-family:var(--f-body);color:var(--ink)}.rz2003-fit button:focus-visible{outline:2px solid var(--c);outline-offset:1px}
+.rz2003-cd.rz2003-fit .hd{justify-content:flex-start;gap:.2rem .9rem}.rz2003-cd.rz2003-fit .hd span{font-size:max(13px,1rem);color:var(--ink-2)}.rz2003-fit b :is(span,i){white-space:nowrap;font-style:normal}.rz2003-fit thead button{padding:.5rem .3rem .55rem;text-align:center}.rz2003-fit thead b{display:block;font-size:max(12px,.98rem);line-height:1.35}.rz2003-fit thead small{display:block;margin-top:.15rem;font-size:max(12px,.82rem);line-height:1.35;color:var(--c)}
+.rz2003-fit tbody button{padding:.35rem .5rem;text-align:left}.rz2003-fit tbody b{display:block;font-size:max(12px,1rem);line-height:1.35}.rz2003-fit tbody small{display:block;font-size:max(12px,.82rem);line-height:1.35;color:var(--ink-3);font-family:var(--f-num);font-variant-numeric:tabular-nums}
+.rz2003-fit button:hover b{color:var(--c)}.rz2003-fit thead button[aria-pressed=true]{background:var(--c)}.rz2003-fit thead button[aria-pressed=true] :is(b,small){color:var(--on-c)}.rz2003-fit tbody button[aria-pressed=true]{background:var(--surface-2)}
+.rz2003-fit td{cursor:pointer;transition:opacity .18s ease}.rz2003-fit td span{display:grid;place-items:center;height:max(40px,3.1rem);border-radius:6px;font:500 1.15rem/1 var(--f-num);font-variant-numeric:tabular-nums;color:var(--ink)}
+.rz2003-fit .s1{background:var(--f1);color:var(--ink-3)}.rz2003-fit .s2{background:var(--f2)}.rz2003-fit .s3{background:var(--f3)}.rz2003-fit .s4{background:var(--f4);color:light-dark(var(--ink),var(--on-c))}.rz2003-fit .s5{background:var(--f5);color:var(--on-c)}
+.rz2003-fit td .top{font-weight:700;box-shadow:inset 0 0 0 2px var(--surface),0 0 0 2px var(--c)}.rz2003-fit td.off{opacity:.34}
+.rz2003-fit .ft{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5rem 1.4rem;margin-top:.8rem}.rz2003-fit .say{margin:0;flex:1 1 24rem;min-height:1.6em;font-size:max(13px,.95rem);color:var(--ink-2)}.rz2003-fit .say b{color:var(--ink)}.rz2003-fit .say a{white-space:nowrap;margin-left:.3em}
+.rz2003-fit .key{display:flex;align-items:center;gap:.25rem;font-size:max(12px,.82rem);color:var(--ink-3)}.rz2003-fit .key i{width:1.15rem;height:.8rem;border-radius:3px}.rz2003-fit .rz2003-cdsrc{margin:.45rem 0 0}.rz2003-fit .key i.top{margin-left:.9rem;background:none;box-shadow:inset 0 0 0 2px var(--c)}
+@media (max-width:760px){.rz2003-fit table{border-spacing:3px;margin:0 -3px;width:calc(100% + 6px)}.rz2003-fit col.n{width:27%}.rz2003-fit :is(small,b i){display:none}.rz2003-fit thead b,.rz2003-fit tbody b{font-size:12.5px;font-weight:600}.rz2003-fit thead button{padding:.4rem 0}.rz2003-fit tbody button{padding:.2rem 0}.rz2003-fit td span{height:44px}.rz2003-fit .say{flex-basis:100%}}
 .rz2003-fxsegs{display:flex;flex-wrap:wrap;gap:.4rem;margin:0 0 .8rem}.rz2003-fxsegs button{padding:.38rem 1rem;border:1px solid var(--line);border-radius:999px;background:var(--surface);font:600 max(12px,.9rem)/1.4 var(--f-body);color:var(--ink-2);cursor:pointer}
 .rz2003-fxsegs button[aria-selected="true"]{background:var(--c);border-color:var(--c);color:var(--on-c)}.rz2003-fxsegs button:not([aria-selected="true"]):hover{border-color:var(--c);color:var(--c)}
 #fxSeg .rz2003-fx{margin:0}.rz2003-fx .fx-to{margin-left:auto;font-size:max(12px,.84rem);font-weight:600;color:var(--c);text-decoration:none;white-space:nowrap}.rz2003-fx .fx-to:hover{text-decoration:underline}
@@ -3717,6 +3731,43 @@ function flowHtml(key, color, sub, to){
     '<div class="fx-scroll">' + rs.map((r, i) => fxLane(r, i, FX_ROUTE_COLORS[i] || color)).join("") + "</div>" +
     (S.cd && S.cd.flow_note ? "<figcaption>" + esc(S.cd.flow_note) + "</figcaption>" : "") + "</figure>";
 }
+/* 电池选型, first thing on the storage page (Ryan 2026-12-29: 「可以帮我把这个概念放在我的储能的最上边吗，re-design一下」: a table of six batteries by six uses). The scores are data (chain-data "fit", hand-written in the private repo).
+   A click on a use puts the batteries in its order; a click on a battery says where it fits best; the same click again puts everything back. */
+const FIT = {ch: "", use: -1, tech: -1};
+const fitOf = ch => { const f = S.cd && S.cd.fit && S.cd.fit[ch.k]; return f && arr(f.tech).length && arr(f.use).length && arr(f.score).length === f.tech.length ? f : null; };
+const fitTop = (f, u) => Math.max(...f.score.map(r => +r[u] || 0)), fitBest = (f, u) => f.tech.filter((t, i) => +f.score[i][u] === fitTop(f, u));
+const fitOrder = f => f.tech.map((t, i) => i).sort((a, b) => FIT.use < 0 ? a - b : f.score[b][FIT.use] - f.score[a][FIT.use] || a - b);
+const fitPx = t => { if (!t.px || !S.cd) return null; for (const n of Object.values(S.cd.nodes)) for (const z of arr(n.subs)) for (const p of arr(z.prices)) if (p.c === t.px && p.v != null) return p; return null; };
+function fitSay(f){
+  const L = a => a.map(z => esc(z.n)).join("、"), pts = (a, v) => (a.length > 1 ? "，都是 " : "，") + v + " 分";
+  if (FIT.use >= 0) { const u = f.use[FIT.use], b = fitBest(f, FIT.use), href = /^#\//.test(u.href || "") ? u.href : fxTarget(u.to, u.l); return "<b>" + esc(u.n) + "</b>最适合用" + L(b) + pts(b, fitTop(f, FIT.use)) + "。" + (href ? '<a href="' + esc(href) + '">' + esc(u.l || "去这个环节") + " →</a>" : ""); }
+  if (FIT.tech >= 0) { const t = f.tech[FIT.tech], r = f.score[FIT.tech], hi = Math.max(...r), lo = Math.min(...r), at = v => f.use.filter((u, i) => r[i] === v), p = fitPx(t), href = fxTarget(t.to, t.l || "价格");
+    return "<b>" + esc(t.n) + "</b>最适合" + L(at(hi)) + pts(at(hi), hi) + (lo < hi ? "；分最低的是" + L(at(lo)) + pts(at(lo), lo) : "") + "。" + (p ? "SMM " + esc(p.n) + " " + fmtV(p.v) + " " + esc(p.u) + "（" + esc(String(p.d || "").slice(5)) + "）。" : "") + (href ? '<a href="' + esc(href) + '">' + esc(t.l || "看价格") + " →</a>" : ""); }
+  return "点一个场景，电池按适合程度重新排；点一种电池，看它最适合哪里。";
+}
+function blockFit(ch){
+  const f = fitOf(ch); if (!f) return ""; if (FIT.ch !== ch.k) { FIT.ch = ch.k; FIT.use = FIT.tech = -1; }
+  const name = z => arr(z.w).length > 1 ? z.w.map(s => "<span>" + esc(s) + "</span>").join(z.sep ? "<i>" + esc(z.sep) + "</i><wbr>" : z.n.includes(" ") && z.n === z.w.join(" ") ? " " : "<wbr>") : esc(z.n);   // breaks only between its parts
+  return '<section class="rz2003-cd rz2003-fit" id="sec-fit" style="--c:' + ch.c + '" data-ryantey2003="block-fit">' + secHead(f.title || "电池选型", esc(f.lead || "")) +
+    '<table data-noxl aria-label="' + esc((f.title || "电池选型") + "：每种电池在每个场景的适配度，1 低 5 高") + '"><colgroup><col class="n">' + f.use.map(() => "<col>").join("") + "</colgroup><thead><tr><td></td>" +
+    f.use.map((u, i) => '<th scope="col"><button type="button" data-fituse="' + i + '" aria-pressed="false"><b>' + name(u) + "</b><small>" + fitBest(f, i).map(t => esc(t.s || t.n)).join("、") + "</small></button></th>").join("") + "</tr></thead><tbody>" +
+    f.tech.map((t, i) => { const p = fitPx(t); return '<tr data-i="' + i + '"><th scope="row"><button type="button" data-fittech="' + i + '" aria-pressed="false"><b>' + name(t) + "</b>" + (p ? '<small title="SMM ' + esc(p.n + "，" + (p.d || "")) + '">SMM ' + fmtV(p.v) + " " + esc(p.u) + "</small>" : "") + "</button></th>" +
+      f.use.map((u, j) => { const v = +f.score[i][j] || 0; return '<td data-u="' + j + '"><span class="s' + v + (v === fitTop(f, j) ? " top" : "") + '" title="' + esc(t.n + " × " + u.n + "：" + v + " 分") + '">' + v + "</span></td>"; }).join("") + "</tr>"; }).join("") + "</tbody></table>" +
+    '<div class="ft"><p class="say" id="fitSay" aria-live="polite"></p><span class="key">低' + [1, 2, 3, 4, 5].map(v => '<i class="s' + v + '"></i>').join("") + '高<i class="top"></i>该场景最高分</span></div>' +
+    '<p class="rz2003-cdsrc">适配度 1–5 分，来源 ' + esc(f.src || "") + (f.asof ? "，" + esc(f.asof) + " 收录" : "") + "；价格来自 SMM</p></section>";
+}
+// what is chosen, on the table that is there: rows glide to their new place, nothing is drawn again, so the focus stays on the button
+function fitDraw(move){
+  const box = $("sec-fit"), ch = CHAINS.find(z => z.k === FIT.ch), f = ch && fitOf(ch); if (!box || !f) return;
+  const tb = box.querySelector("tbody"), rows = [...tb.rows], from = new Map(rows.map(r => [r, r.offsetTop])), byI = new Map(rows.map(r => [+r.dataset.i, r]));
+  const want = fitOrder(f).map(i => byI.get(i)); if (want.some((r, i) => r !== rows[i])) { const a = document.activeElement; want.forEach(r => tb.appendChild(r)); if (a && a !== document.activeElement && tb.contains(a)) a.focus({preventScroll: true}); }
+  box.querySelectorAll("[data-fituse]").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.fituse === FIT.use))); box.querySelectorAll("[data-fittech]").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.fittech === FIT.tech)));
+  rows.forEach(r => r.querySelectorAll("td").forEach(d => d.classList.toggle("off", (FIT.use >= 0 && +d.dataset.u !== FIT.use) || (FIT.tech >= 0 && +r.dataset.i !== FIT.tech))));
+  $("fitSay").innerHTML = fitSay(f);
+  if (move && !matchMedia("(prefers-reduced-motion: reduce)").matches) rows.forEach(r => { const dy = from.get(r) - r.offsetTop; if (dy) r.animate([{transform: "translateY(" + dy + "px)"}, {transform: "none"}], {duration: 320, easing: "cubic-bezier(.22,1,.36,1)"}); });
+}
+document.addEventListener("click", ev => { const box = ev.target.closest && ev.target.closest(".rz2003-fit"); if (!box) return; const u = ev.target.closest("[data-fituse],tbody td"), t = ev.target.closest("[data-fittech]"); if (!u && !t) return;
+  if (t) { const i = +t.dataset.fittech; FIT.tech = FIT.tech === i ? -1 : i; FIT.use = -1; } else { const i = +(u.dataset.fituse || u.dataset.u); FIT.use = FIT.use === i ? -1 : i; FIT.tech = -1; } fitDraw(true); });
 /* 制造工艺 on a block page (Ryan 2026-12-25: 「之前那个制造工艺，光伏和储能的，你帮我在点开产业链汇总那个部分，加上去」, first thing on the page): one flow at a time, a button per 环节 that has one */
 const flowSegs = ch => SEG_ALL.filter(s => s.b.k === ch.k && flowRoutes(s.key, s.sub).length);
 const flowSeg = (s, color) => flowHtml(s.key, color, s.sub, '<a class="fx-to" href="' + segHref(s) + '/price">' + esc(s.n) + "的价格、产能、成本 →</a>");
@@ -3919,6 +3970,7 @@ function findTargets(){
   for (const src of TRADE_SRC) { add(src.n + "贸易数据", src.lead, "#/x/" + src.k, "page", src.full); for (const sg of tradeSegs(src)) add(src.n + " · " + sg.n, "贸易数据", "#/x/" + src.k + "/" + sg.k, "node", "进出口 出口"); }
   const cost = costOf();
   if (cost) for (const m of cost.models) add(m.n + " 成本拆解", (m.chain === "ess" ? "储能" : "光伏") + "成本树 · 价格联动测算" + (m.tax ? " · " + m.tax : ""), ctAddr(m.k), "page", "成本 成本树 联动 测算 " + (m.chain === "ess" ? "储能成本拆解 电芯 系统" : "组件成本拆解 硅片 电池片"));
+  for (const ch of CHAINS) { const f = fitOf(ch); if (f) add(f.title || "电池选型", "哪种电池适合哪个场景", "#/c/" + ch.k + "/fit", "page", "适配度 技术路线 场景 " + [...f.tech, ...f.use].map(z => z.n).join(" ")); }
   for (const ch of CHAINS) { const ss = flowSegs(ch); if (ss.length) add(ch.n + "制造工艺", ss.map(s => s.n).join(" · "), "#/c/" + ch.k + "/flow", "page", "工艺流程 生产工艺 工序 设备"); }
   for (const [k, pg] of Object.entries(PAGES)) add(pg.n, "整页工具", "#/p/" + k, "page", pg.lead || "");
   for (const ch of CHAINS) { const name = ch.n.replace("产业链", "");
@@ -4982,15 +5034,16 @@ function blockTable(b){
 function xlBlock(ch){
   const b = RZMAP.find(z => z.k === ch.k), extra = {cap: ch.k === "power" ? "光伏消纳率" : "开工率", cost: "利润"}, rows = [["环节", ...SECS.flatMap(([k, t]) => [t + "指标", t, "单位", "日期", "较上期", ...(extra[k] ? [extra[k]] : [])])],
     ...SEG_ALL.filter(s => s.b === b).map(s => { const r = blockCells(s).raw; return [s.n, ...SECS.flatMap(([k]) => { const z = r[k] || ["", null, "", ""]; return [z[0], z[1] == null ? null : xlNum(z[1]), z[2], String(z[3]), z[4] == null ? "" : xlPct(z[4]), ...(extra[k] ? [z[5] == null ? "" : k === "cap" ? xlPct(z[5]) : xlNum(z[5])] : [])]; })]; })], px = xlChain(ch);
-  return {title: ch.n + " 总表", src: XL_SRC(), sheets: [{name: "总表", rows}, ...px.sheets]};
+  const f = fitOf(ch), fit = f ? [{name: f.title || "电池选型", rows: [["电池", ...f.use.map(u => u.n), "SMM 价格", "单位", "日期"], ...f.tech.map((t, i) => { const p = fitPx(t); return [t.n, ...f.score[i].map(xlNum), p ? xlNum(p.v) : null, p ? p.u : "", p ? String(p.d || "") : ""]; }), ["适配度 1–5 分，来源 " + (f.src || "")]]}] : [];
+  return {title: ch.n + " 总表", src: XL_SRC(), sheets: [{name: "总表", rows}, ...fit, ...px.sheets]};
 }
 function blockView(ch, list, filterType){
   const b = RZMAP.find(z => z.k === ch.k), segs = SEG_ALL.filter(s => s.b === b), tools = Object.entries(PAGES).filter(([, pg]) => pg.chain === ch.k).map(([k, pg]) => ["#/p/" + k, pg.n]);
   if (S.fin && finChainStages(ch.k).length) tools.push(["#/f", "上市公司财报"]);
   const picks = [], seen = new Set(); for (const s of segs) { const f = segFact(s); if (f && !seen.has(f.t)) { seen.add(f.t); picks.push([s, f]); } }
   const at = f => { const e = S.byId.get(f.src); return String((e && e.date) || f.asof || ""); }; picks.sort((x, y) => at(y[1]).localeCompare(at(x[1])));
-  const flow = blockFlow(ch);
-  return '<div class="rz2003-head"><h1>' + esc(ch.n) + "</h1>" + (ch.k === "power" ? xlBtn(xlPwAll) : segs.some(s => cdSubs(s.key).length) ? xlBtn(() => xlBlock(ch)) : "") + '</div><p class="rz2003-note">' + esc(ch.lead) + "</p>" + (flow ? '<nav class="rz2003-subnav" aria-label="本页">' + [["flow", "制造工艺"], ["tbl", "各环节总表"], picks.length ? ["picks", "最新要点"] : null, list.length ? ["rel", "资料"] : null].filter(Boolean).map(([k, t]) => '<button type="button" class="rz2003-chip" data-jump="sec-' + k + '">' + t + "</button>").join("") + "</nav>" : "") + flow + (ch.k === "power" ? pwDoorCards() : "") + (flow || ch.k === "power" ? '<div class="rz2003-sec" id="sec-tbl"><h2>各环节总表</h2><span class="n">点一格直接到那一段</span></div>' : "") + (ch.k === "power" ? pwHubTable(b) : blockTable(b)) + (segs.some(s => cdSubs(s.key).length) ? (ch.k === "power" ? pwSource() : cdSource()) : "") +
+  const fit = blockFit(ch), flow = blockFlow(ch);
+  return '<div class="rz2003-head"><h1>' + esc(ch.n) + "</h1>" + (ch.k === "power" ? xlBtn(xlPwAll) : segs.some(s => cdSubs(s.key).length) ? xlBtn(() => xlBlock(ch)) : "") + '</div><p class="rz2003-note">' + esc(ch.lead) + "</p>" + (flow || fit ? '<nav class="rz2003-subnav" aria-label="本页">' + [fit ? ["fit", fitOf(ch).title || "电池选型"] : null, flow ? ["flow", "制造工艺"] : null, ["tbl", "各环节总表"], picks.length ? ["picks", "最新要点"] : null, list.length ? ["rel", "资料"] : null].filter(Boolean).map(([k, t]) => '<button type="button" class="rz2003-chip" data-jump="sec-' + k + '">' + t + "</button>").join("") + "</nav>" : "") + fit + flow + (ch.k === "power" ? pwDoorCards() : "") + (flow || fit || ch.k === "power" ? '<div class="rz2003-sec" id="sec-tbl"><h2>各环节总表</h2><span class="n">点一格直接到那一段</span></div>' : "") + (ch.k === "power" ? pwHubTable(b) : blockTable(b)) + (segs.some(s => cdSubs(s.key).length) ? (ch.k === "power" ? pwSource() : cdSource()) : "") +
     (tools.length ? '<div class="rz2003-tools"><span>工具</span>' + tools.map(([h, n]) => '<a class="rz2003-chip pg" href="' + h + '">' + esc(n) + " →</a>").join("") + "</div>" : "") +
     (ch.k === "power" ? pwBoardBox() + (pwRows("traded").length ? '<div class="rz2003-sec"><h2>全国交易数字</h2></div>' + pwFacts(pwRows("traded")) : "") : "") +
     (picks.length ? '<div class="rz2003-sec" id="sec-picks"><h2>最新要点</h2></div><div class="rz2003-know nl rz2003-picks">' + picks.slice(0, 6).map(([s, f]) => '<div><a class="rz2003-chip" href="' + segHref(s) + '/know">' + esc(s.n) + "</a>" + factHtml(f) + "</div>").join("") + "</div>" : "") +
@@ -5151,7 +5204,7 @@ function route(){
   const hash = decodeURIComponent(location.hash.replace(/^#\/?/, "")), [kind, ...rest] = hash.split("/");
   let arg = rest.join("/"), sub = "", sec = "";
   if (kind === "k") { location.replace(ctAddr(arg)); return; }   // the cost pages of their own became the 成本 part of the 环节 pages
-  if (kind === "c" && /\/flow$/.test(arg)) { arg = arg.slice(0, -5); sec = "flow"; }
+  if (kind === "c" && /\/(flow|fit)$/.test(arg)) { const p = arg.split("/"); sec = p.pop(); arg = p.join("/"); }
   if (kind === "n") { const p = arg.split("/"); arg = p.shift(); CM.mk = p.length > 1 && p[p.length - 2] === "cost" ? p.pop() : ""; if (/^(price|cap|trade|cost|know|rel|rule|more|flow|curve)$/.test(p[p.length - 1])) sec = p.pop(); sub = p.join("/");
     // old addresses: a sub-industry by its number, and the module's subs, which are parts of one page now
     if (/^\d+$/.test(sub) || (sub && SEG_WHOLE.has(arg))) { const z = SEG_WHOLE.has(arg) ? null : cdSubs(arg)[+sub]; location.replace("#/n/" + arg + (z && cdSubs(arg).length > 1 ? "/" + encodeURIComponent(z.n) : "") + (sec ? "/" + sec : "")); return; }
@@ -5215,7 +5268,7 @@ function route(){
   if (RZFIND.pending()) $("view").querySelectorAll("[data-lz]").forEach(lazyOpen);   // what he picked may sit in a part that is drawn on demand
   const landed = findAfter(kind), kept = keepY;
   if (TI.mount) { const m = TI.mount; TI.mount = null; m(); }
-  if ($("ctTree")) ctMount(); else CM.key = "";
+  if ($("sec-fit")) fitDraw(); if ($("ctTree")) ctMount(); else CM.key = "";
   if ($("pwEss")) pwEssMount(); else if ($("pwCv")) pwCvMount();
   document.body.dataset.page = page;
   $("crumb").innerHTML = crumb.length ? '<a href="#/">首页</a>' + crumb.map(([t, href]) => "<i>/</i>" + (href ? '<a href="' + href + '">' + esc(t) + "</a>" : "<span>" + esc(t) + "</span>")).join("") : "<span>资料库首页</span>";
@@ -5463,7 +5516,8 @@ function chainNode(inp){
     return {sub: z.n, price_count: ps.length, series_count: ss.length,
       prices: ps.slice(0, detail ? 60 : 25).map(r => Object.assign({name: r.n, spec: r.s, unit: r.u, latest: r.v, date: r.d, chg_1m_pct: r.m1, chg_3m_pct: r.m3}, detail ? {recent: arr(r.p).slice(-10)} : {})),
       series: ss.slice(0, detail ? 80 : 30).map(sr => { const pts = arr(sr.p); return Object.assign({name: sr.n, group: sr.m || "", unit: sr.u, freq: sr.f, latest: pts[pts.length - 1] || null}, detail ? {recent: pts.slice(/分企业/.test(sr.m || "") ? -2 : -8)} : {}); })}; }) : [];
-  return {node: key, name: nodeLabel(key), subs_available: d ? arr(d.subs).map(z => z.n) : [],
+  const fit = key === "ess:cell" && fitOf(CHAINS.find(z => z.k === "ess"));
+  return {node: key, name: nodeLabel(key), ...(fit ? {battery_fit: {source: fit.src, scale: "适配度 1 低 5 高", scores: fit.tech.map((t, i) => ({battery: t.n, ...Object.fromEntries(fit.use.map((u, j) => [u.n, fit.score[i][j]]))}))}} : {}), subs_available: d ? arr(d.subs).map(z => z.n) : [],
     note: detail ? "" : "概览：每个细分产业最多列 25 个价格、30 组指标的最新值。要走势或其余条目，再带 sub（细分产业名）或 query（关键词，如 碳酸锂、出口、新疆）查",
     subs, core_facts: k && !q ? arr(k.facts).map(f => ({kind: f.k, text: f.t, asof: f.asof, source_id: f.src})) : [],
     shares: k && !q ? arr(k.mix).map(m => ({title: m.title, parts: m.parts, asof: m.asof})) : []};
@@ -5538,7 +5592,7 @@ const TOOLS = [
   {name: "search_library", description: "在 Ryan 的 SMM 光伏储能资料库里按关键词找条目（会议小结、研究报告、价格、政策、知识条目等）。中文关键词用空格分开。返回 id、标题、类型、日期、摘要。",
     input_schema: {type: "object", properties: {query: {type: "string"}, type: {type: "string", enum: Object.keys(TN)}, sector: {type: "string", enum: ["pv", "ess", "pvess", "other"]}, limit: {type: "integer"}}, required: ["query"]}, run: searchLibrary},
   {name: "read_entry", description: "按 id 读一个资料库条目的全文（摘要、要点、数据、表格、走势、正文）。", input_schema: {type: "object", properties: {id: {type: "string"}}, required: ["id"]}, run: readEntry},
-  {name: "chain_node", description: "读一个产业链环节的 SMM 数据和核心数据要点。只带 node 返回概览（各细分产业的价格和指标最新值）；带 sub（细分产业名）或 query（关键词，如 碳酸锂、出口、新疆、成本）返回匹配条目和最近走势。node 不对时返回全部环节的 key。",
+  {name: "chain_node", description: "读一个产业链环节的 SMM 数据和核心数据要点。只带 node 返回概览（各细分产业的价格和指标最新值）；带 sub（细分产业名）或 query（关键词，如 碳酸锂、出口、新疆、成本）返回匹配条目和最近走势。node 不对时返回全部环节的 key。ess:cell 另带 battery_fit：六种电池在六个储能场景的适配度评分。",
     input_schema: {type: "object", properties: {node: {type: "string", description: "如 pv:cell、pv:aux、ess:lithium、ess:cell"}, sub: {type: "string", description: "细分产业名，概览里 subs_available 列出的"}, query: {type: "string", description: "按名称、规格或分组筛选的关键词"}}, required: ["node"]}, run: chainNode},
   {name: "power_market", description: "中国各省电力市场和全国规则：现货进展与限价、现货均价、峰谷价差、分时电价、机制电价竞价结果、容量电价（含 4 小时储能能拿多少）、辅助服务、2027 年交易方案、绿电绿证，以及海外电力市场。province 填省名（如 山东、蒙西、河北南网、冀南）返回该省全部；topic 填 compare（各省对比）、rules（全国规则文件）、spot、mech（默认最新年度，可带 year）、cap、coal、tou、retail、anc、stock、green、over 之一返回这一类的全部地区；topic 填 fee（各省系统运行费和线损费）；topic 填 curve（各省分时电价：均价、2 小时和 4 小时价差、零价占比、每小时平均价，可带 date 看某一天）或 storage（储能收益测算：一年套利、容量电价、回本年限、IRR，可带 hours 放电小时数 1 / 2 / 4 / 6 / 8 和 capex 投资成本 元/Wh），都可以带 province；market 填海外市场名（如 德国、ERCOT、澳大利亚）返回该市场的规则、出处和近一年电价。每条带来源网址。",
     input_schema: {type: "object", properties: {province: {type: "string"}, topic: {type: "string"}, market: {type: "string"}, year: {type: "integer"}, hours: {type: "number"}, capex: {type: "number"}, date: {type: "string"}}}, run: powerMarket},

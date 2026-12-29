@@ -82,7 +82,12 @@ CD = {"generator": RT2003 + "-chain-data", "updated": "2026-12-10", "source": "S
         {"c": "T-LFP-1", "n": "磷酸铁锂（测试）", "s": "", "u": "元/吨", "d": "2026-12-10", "v": 40585, "m1": -2.1, "m3": -6.5,
          "p": [["2026-12-02", 41100], ["2026-12-03", 41000], ["2026-12-09", 40700], ["2026-12-10", 40585]]}]}]},
     "ess:system": {"subs": [], "proc": {"src": "储能拆解平台", "levels": [{"v": "5.016 MWh", "n": "储能系统", "m": "含 12 个电池簇"}, {"v": "418 kWh", "n": "电池簇", "m": ""}]}}},
-    "flow_note": "温度是该工序的典型区间（测试）"}
+    "flow_note": "温度是该工序的典型区间（测试）",
+    # 电池选型: which battery suits which use (names and scores made up)
+    "fit": {"ess": {"title": "电池选型", "lead": "测试导语", "src": "测试机构", "asof": "2026-12-01",
+        "tech": [{"n": "甲电池 大号", "w": ["甲电池", "大号"], "s": "甲大", "px": "T-LFP-1", "to": "ess:cell"}, {"n": "乙电池", "s": "乙", "px": "T-NONE"}, {"n": "丙<电池", "s": "丙"}],
+        "use": [{"n": "场景一", "w": ["场景", "一"], "href": "#/m/ess", "l": "去测算"}, {"n": "场景二 / 三", "w": ["场景二", "三"], "sep": " / ", "to": "ess:system", "l": "看系统价格"}, {"n": "场景四", "href": "javascript:alert(1)"}],
+        "score": [[4, 2, 3], [1, 5, 3], [4, 3, 1]]}}}
 # the 电力市场 topic: SMM series under power:* and the hand-kept rules page (site-pages/power-market_ryantey2003.json in the private repo)
 DAYS = ["2026-%02d-%02d" % (m, d) for m in (10, 11, 12) for d in range(1, 29)][:80]
 CD["nodes"].update({
@@ -859,7 +864,7 @@ class SiteTest(unittest.TestCase):
         for k in ("ess", "pv"):
             p.goto(self.srv.url + "#/c/" + k); p.wait_for_timeout(500)
             self.assertLess(p.locator("#sec-flow").bounding_box()["y"], p.locator("#sec-blk").bounding_box()["y"])
-            self.assertEqual(p.locator(".rz2003-subnav [data-jump]").first.get_attribute("data-jump"), "sec-flow")
+            self.assertEqual(p.locator(".rz2003-subnav [data-jump]").nth(int(k == "ess")).get_attribute("data-jump"), "sec-flow")   # 储能 opens with 电池选型
             p.click('.rz2003-subnav [data-jump="sec-tbl"]'); p.wait_for_timeout(900); self.assertLess(p.locator("#sec-tbl").bounding_box()["y"], 300)
         p.goto(self.srv.url + "#/c/pv"); p.wait_for_timeout(500)
         tabs = p.locator("#sec-flow [data-fxseg]"); names = tabs.all_inner_texts(); self.assertIn("辅材", names); self.assertEqual(len(names), len(set(names)))
@@ -875,6 +880,31 @@ class SiteTest(unittest.TestCase):
         p.goto(self.srv.url + "#/c/pv/flow"); p.wait_for_timeout(700); self.assertLess(p.locator("#sec-flow").bounding_box()["y"], 300)
         p.goto(self.srv.url + "#/c/power"); p.wait_for_timeout(400); self.assertEqual(p.locator("#sec-flow").count(), 0)
         self.assertEqual(p.errors, [])
+
+    def test_battery_fit(self):
+        """ryantey2003 · Ryan 2026-12-29: which battery suits which use, first on the 储能 page; a use sorts the batteries, a battery says where it fits best"""
+        p = self.page(); p.goto(self.srv.url); self.unlock(p); p.goto(self.srv.url + "#/c/ess"); p.wait_for_selector("#sec-fit")
+        self.assertEqual(p.locator("#view > section").first.get_attribute("id"), "sec-fit"); self.assertEqual(p.locator(".rz2003-subnav [data-jump]").first.get_attribute("data-jump"), "sec-fit")
+        names = lambda: [t.split("\n")[0] for t in p.locator("#sec-fit tbody th").all_inner_texts()]; say = lambda: p.inner_text("#fitSay")
+        order = ["甲电池 大号", "乙电池", "丙<电池"]; self.assertEqual(names(), order)
+        self.assertEqual(p.locator("#sec-fit thead b").all_inner_texts(), ["场景一", "场景二 / 三", "场景四"]); self.assertEqual(p.locator("#sec-fit thead small").all_inner_texts(), ["甲大、丙", "乙", "甲大、乙"])   # the best of each use, ties and all
+        self.assertEqual(p.locator("#sec-fit td .top").all_inner_texts(), ["4", "3", "5", "3", "4"]); self.assertIn("SMM 40,585 元/吨", p.inner_text("#sec-fit tbody th >> nth=0")); self.assertIn("测试机构", p.inner_text("#sec-fit .rz2003-cdsrc"))
+        p.click('[data-fituse="1"]'); p.wait_for_timeout(500); self.assertEqual(names(), ["乙电池", "丙<电池", "甲电池 大号"]); self.assertIn("场景二 / 三最适合用乙电池，5 分", say())
+        self.assertEqual((p.locator("#sec-fit td.off").count(), p.get_attribute('[data-fituse="1"]', "aria-pressed"), p.evaluate("document.activeElement.dataset.fituse")), (6, "true", "1"))
+        self.assertEqual(p.get_attribute("#fitSay a", "href"), "#/n/ess:system/price")
+        p.click("#sec-fit tbody tr >> nth=0 >> td >> nth=0"); self.assertEqual(names(), ["甲电池 大号", "丙<电池", "乙电池"]); self.assertIn("甲电池 大号、丙<电池，都是 4 分", say()); self.assertEqual(p.get_attribute("#fitSay a", "href"), "#/m/ess")   # a tile picks its use
+        p.click('[data-fituse="2"]'); self.assertEqual(p.locator("#fitSay a").count(), 0)   # only addresses of this site become links
+        p.click('[data-fittech="0"]'); self.assertEqual(names(), order); self.assertIn("甲电池 大号最适合场景一，4 分；分最低的是场景二 / 三，2 分", say()); self.assertIn("磷酸铁锂（测试） 40,585 元/吨（12-10）", say()); self.assertEqual(p.locator("#sec-fit td.off").count(), 6)
+        p.click("#fitSay a"); p.wait_for_timeout(400); self.assertEqual(p.evaluate("location.hash"), "#/n/ess:cell/price"); p.go_back(); p.wait_for_selector("#sec-fit"); self.assertEqual(p.get_attribute('[data-fittech="0"]', "aria-pressed"), "true")   # as he left it
+        p.click('[data-fittech="0"]'); self.assertEqual(p.locator("#sec-fit td.off").count(), 0); self.assertIn("点一个场景", say())
+        p.focus('[data-fittech="2"]'); p.keyboard.press("Enter"); self.assertIn("丙<电池最适合场景一", say())
+        p.goto(self.srv.url + "#/c/pv"); p.wait_for_selector("#sec-flow"); self.assertEqual(p.locator("#sec-fit").count(), 0)
+        p.goto(self.srv.url + "#/c/ess/fit"); p.wait_for_selector("#sec-fit"); p.wait_for_timeout(500); self.assertLess(p.locator("#sec-fit").bounding_box()["y"], 400)
+        with p.expect_download(timeout=30000) as d: p.click(".rz2003-head .rz2003-xlb")
+        x = read_xlsx(d.value.path())["电池选型"]; self.assertEqual(x[0][:4], ["电池", "场景一", "场景二 / 三", "场景四"]); self.assertEqual(x[1][:6], ["甲电池 大号", 4, 2, 3, 40585, "元/吨"])
+        self.assertEqual(p.evaluate("() => chainNode({node: 'ess:cell'}).battery_fit.scores[1]"), {"battery": "乙电池", "场景一": 1, "场景二 / 三": 5, "场景四": 3})   # 问资料库 can read it too
+        p.set_viewport_size({"width": 390, "height": 844}); p.wait_for_timeout(200); self.assertFalse(p.evaluate("() => document.documentElement.scrollWidth > innerWidth"))
+        self.assertGreaterEqual(p.locator("#sec-fit td span").first.bounding_box()["height"], 44); self.assertEqual(p.errors, [])
 
     def test_series_groups_and_country_ranking(self):
         p = self.page(); p.goto(self.srv.url)
